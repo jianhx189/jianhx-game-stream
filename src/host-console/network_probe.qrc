@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>network_probe_ca.pem</file>
+    </qresource>
+</RCC>

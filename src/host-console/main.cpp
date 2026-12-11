@@ -8,6 +8,7 @@
 #include "ui_components.h"
 #include "host_setup.h"
 #include "invitation_pairing.h"
+#include "network_probe.h"
 
 class ConnectionPulse final : public QWidget {
     QVariantAnimation animation;
@@ -88,6 +89,7 @@ static QString number(QJsonValue value, int precision = 1, const QString &suffix
 }
 
 class Console final : public QMainWindow {
+    enum Route { Undetected, Lan, PublicIpv4, Frp };
     QString root;
     QStackedWidget *pages = nullptr;
     QLabel *headline = nullptr, *subtitle = nullptr, *heroTitle = nullptr, *heroDetail = nullptr;
@@ -116,8 +118,18 @@ class Console final : public QMainWindow {
     QPushButton *serviceNav = nullptr, *checkButton = nullptr;
     QLabel *checkResult = nullptr, *stepHint = nullptr, *routeStatus = nullptr;
     QLabel *summary = nullptr, *setupNotice = nullptr, *mappingStatus = nullptr;
-    QWidget *lanFields = nullptr, *frpFields = nullptr;
+    QWidget *automaticFields = nullptr, *lanFields = nullptr, *directFields = nullptr, *frpFields = nullptr;
     QTabBar *templateMode = nullptr;
+    QComboBox *manualRoute = nullptr;
+    QLabel *automaticResult = nullptr, *directMapping = nullptr;
+    QPushButton *detectAutomatic = nullptr, *detectDirect = nullptr, *verifyDirect = nullptr;
+    NetworkProbe networkProbe{this};
+    NetworkProbe::Discovery network;
+    Route automaticRoute = Undetected;
+    bool networkBusy = false;
+    QString portCheckResult;
+    QString verifiedRoute;
+    QElapsedTimer verificationAge;
     QCheckBox *advancedMapping = nullptr;
     QWidget *mappingFields = nullptr;
     QComboBox *lanAddress = nullptr;
@@ -137,7 +149,7 @@ class Console final : public QMainWindow {
     bool identityLimited = false;
     qint64 previousHistoryMs = 0;
 
-    QString cfg(const QString &file, const QString &key, const QString &fallback) {
+    QString cfg(const QString &file, const QString &key, const QString &fallback) const {
         QFile f(root + "/" + file);
         if (!f.open(QIODevice::ReadOnly)) return fallback;
         QString result = fallback;
@@ -438,13 +450,112 @@ class Console final : public QMainWindow {
             QCryptographicHash::Sha256).toHex()) + '/' + name;
     }
 
+    Route selectedRoute() const
+    {
+        return templateMode->currentIndex() == 0 ? automaticRoute : Route(manualRoute->currentData().toInt());
+    }
+
+    void selectManualRoute(Route route)
+    {
+        manualRoute->setCurrentIndex(manualRoute->findData(int(route)));
+        templateMode->setCurrentIndex(1);
+    }
+
+    QString mappingAddress() const
+    {
+        const auto bind = cfg("mslink-host.ini", "bind", "0.0.0.0");
+        if (bind != "0.0.0.0") return lanAddress->findData(bind) >= 0 ? bind : QString();
+        const QHostAddress detected(network.localIp);
+        if (!detected.isNull() && QNetworkInterface::allAddresses().contains(detected)) return network.localIp;
+        return lanAddress->currentData().toString();
+    }
+
+    QString directRouteKey(int tcpPort, int udpPort, const QString &local) const
+    {
+        return QString("%1|%2|%3|%4").arg(network.publicIp, local).arg(tcpPort).arg(udpPort);
+    }
+
+    void detectNetwork(bool automatic)
+    {
+        if (networkBusy) return;
+        verifiedRoute.clear();
+        network = {};
+        portCheckResult.clear();
+        networkBusy = true;
+        if (automatic) automaticRoute = Undetected;
+        automaticResult->setText("正在向 MiniStream 检测服务查询出口 IPv4 和 STUN UDP 响应…");
+        refreshSetup();
+        networkProbe.discover([this, automatic](const NetworkProbe::Discovery &result) {
+            network = result;
+            networkBusy = false;
+            const QSignalBlocker blocker(lanAddress);
+            HostSetup::populateLanAddresses(lanAddress, cfg("mslink-host.ini", "bind", "0.0.0.0"));
+            const auto lan = mappingAddress();
+            QStringList lines;
+            if (!lan.isEmpty()) lines << QString("同一网络可选局域网直连 · %1").arg(lan);
+            if (network.publicIp.isEmpty()) {
+                lines << "未确认公网 IPv4。跨网可选择已配置的 FRP，或稍后重新检测。";
+                automaticRoute = Undetected;
+            } else {
+                lines << QString("跨网 · 已识别出口 IPv4 %1，校验两条端口后可使用公网直连。").arg(network.publicIp);
+                automaticRoute = PublicIpv4;
+            }
+            if (network.stunIp.isEmpty())
+                lines << "STUN UDP 未收到响应，暂时无法判断 P2P 条件。";
+            else if (!network.publicIp.isEmpty() && network.stunIp != network.publicIp)
+                lines << "STUN 与 HTTPS 的出口地址不同。当前只校验 HTTPS 所见的 IPv4；P2P 需要两端互测。";
+            else if (network.stunIp != lan)
+                lines << "STUN 检测到 NAT 映射，P2P 可作为候选。能否直连需两端交换地址并互测。";
+            else
+                lines << "STUN UDP 可达，网卡与出口 IPv4 一致。可先验证公网直连。";
+            automaticResult->setText(lines.join('\n'));
+            refreshSetup();
+            if (automatic && automaticRoute == PublicIpv4) checkPublicPorts();
+        });
+    }
+
+    void checkPublicPorts()
+    {
+        if (networkBusy || !verifyDirect->isEnabled()) return;
+        const int tcpPort = cfg("mslink-host.ini", "tcp_port", "14738").toInt();
+        const int udpPort = cfg("mslink-host.ini", "udp_port", "14739").toInt();
+        const auto key = directRouteKey(tcpPort, udpPort, mappingAddress());
+        networkBusy = true;
+        verifiedRoute.clear();
+        portCheckResult = "正在从外网校验 TCP 和 UDP…";
+        refreshSetup();
+        networkProbe.check(network.publicIp, tcpPort, udpPort, [this, key](const NetworkProbe::PortCheck &result) {
+            networkBusy = false;
+            if (!result.error.isEmpty()) portCheckResult = result.error;
+            else {
+                portCheckResult = QString("外网校验 · TCP %1 · UDP %2")
+                    .arg(result.tcp ? "通过" : "未通过", result.udp ? "通过" : "未通过");
+                if (result.tcp && result.udp) {
+                    verifiedRoute = key;
+                    verificationAge.start();
+                    QTimer::singleShot(300001, this, [this] { refreshSetup(); });
+                } else {
+                    portCheckResult += "。核对映射和防火墙后重试。若无法映射，可改用 FRP。";
+                }
+            }
+            refreshSetup();
+        });
+    }
+
     void refreshSetup()
     {
-        const bool frp = templateMode->currentIndex() == 1;
+        const bool automatic = templateMode->currentIndex() == 0;
+        const auto route = selectedRoute();
+        const bool frp = route == Frp;
+        const bool direct = route == PublicIpv4;
         const bool custom = frp && advancedMapping->isChecked();
-        lanFields->setVisible(!frp);
+        automaticFields->setVisible(automatic);
+        manualRoute->setVisible(!automatic);
+        lanFields->setVisible(route == Lan);
+        directFields->setVisible(direct);
         frpFields->setVisible(frp);
-        connectionAddress = frp ? publicAddress->text().trimmed() : lanAddress->currentData().toString();
+        connectionAddress = frp ? publicAddress->text().trimmed() : direct ? network.publicIp :
+            route == Lan ? lanAddress->currentData().toString() : QString();
         const QHostAddress parsed(connectionAddress);
         if (parsed.protocol() != QAbstractSocket::IPv4Protocol || parsed == QHostAddress::AnyIPv4 ||
             parsed == QHostAddress::Broadcast || parsed.isMulticast()) connectionAddress.clear();
@@ -468,18 +579,50 @@ class Console final : public QMainWindow {
         connectionUdp = custom ? publicUdp->value() : localUdp;
         const bool distinctTargets = targetTcp != targetUdp;
         const bool targetsMatch = targetTcp == localTcp && targetUdp == localUdp;
-        const bool endpointReady = localPortsValid && targetsMatch && !connectionAddress.isEmpty();
+        const auto mappingIp = direct ? mappingAddress() : QString();
+        const auto routeKey = directRouteKey(localTcp, localUdp, mappingIp);
+        const bool canCheck = direct && !networkBusy && localPortsValid && !connectionAddress.isEmpty() && !mappingIp.isEmpty();
+        const bool checked = direct && verifiedRoute == routeKey && verificationAge.isValid() && verificationAge.elapsed() <= 300000;
+        const bool endpointReady = localPortsValid && targetsMatch && !connectionAddress.isEmpty() && (!direct || checked);
+        detectAutomatic->setEnabled(!networkBusy);
+        detectDirect->setEnabled(!networkBusy);
+        detectDirect->setVisible(!automatic);
+        verifyDirect->setEnabled(canCheck);
+        if (direct) {
+            auto instructions = QString("公网 IPv4 · %1\n").arg(connectionAddress.isEmpty() ? "待检测" : connectionAddress);
+            if (mappingIp.isEmpty() || !localPortsValid) {
+                instructions += "等待网卡地址和有效的本机隧道端口。";
+            } else if (mappingIp == connectionAddress) {
+                instructions += QString("本机拥有此公网 IPv4。请放行 TCP %1、UDP %2。\n").arg(localTcp).arg(localUdp);
+            } else {
+                instructions += QString("在路由器分别转发到这台电脑\nTCP %1 → %2:%1\nUDP %3 → %2:%3\n")
+                    .arg(localTcp).arg(mappingIp).arg(localUdp);
+            }
+            directMapping->setText(instructions);
+        }
+        stepHint->setVisible(route != Undetected);
         stepHint->setText(frp ? "使用自己的 FRP 服务，将两条代理加入现有 frpc 配置。"
-            : "主控端和本机使用同一个网络时，分享此地址。");
+            : direct ? "只开放上述 mslink 端口。公网直连沿用现有串流协议，媒体流未加密。"
+                     : "主控端和本机使用同一个网络时，分享此地址。");
         mappingStatus->setText(!distinctTargets ? "MiniStream 的 TCP 和 UDP 内网监听端口必须不同。"
             : !targetsMatch ? QString("当前主机监听配置为 TCP %1 / UDP %2。请应用内网端口后再生成邀请。").arg(localTcp).arg(localUdp)
             : QString());
         mappingStatus->setVisible(!distinctTargets || !targetsMatch);
         applyMapping->setVisible(custom && distinctTargets && !targetsMatch);
-        routeStatus->setText(endpointReady ? frp ? "请在主控端测试公网 TCP 和 UDP。" : "局域网地址已就绪。"
-            : connectionAddress.isEmpty() ? "请先确认连接地址。" : "请先核对本机隧道端口。");
+        if (direct) {
+            if (checked) routeStatus->setText("公网直连已就绪 · TCP、UDP 均通过外网校验。");
+            else if (!verifiedRoute.isEmpty()) routeStatus->setText("外网校验已过期或配置已变更，请重新校验端口。");
+            else if (!portCheckResult.isEmpty()) routeStatus->setText(portCheckResult);
+            else routeStatus->setText("映射完成后校验 TCP 和 UDP，通过后即可生成邀请。");
+        } else if (route == Undetected) {
+            routeStatus->setText("自动检测后按建议继续，或手动选择连接方式。");
+        } else {
+            routeStatus->setText(endpointReady ? frp ? "请在主控端测试公网 TCP 和 UDP。" : "局域网地址已就绪。"
+                : connectionAddress.isEmpty() ? "请先确认连接地址。" : "请先核对本机隧道端口。");
+        }
+        summary->setVisible(route != Undetected && !direct);
         summary->setText(QString("%1  ·  TCP %2  ·  UDP %3")
-            .arg(connectionAddress.isEmpty() ? "待填写" : connectionAddress)
+            .arg(connectionAddress.isEmpty() ? "待配置" : connectionAddress)
             .arg(connectionTcp).arg(connectionUdp));
         copyEndpoint->setEnabled(!connectionAddress.isEmpty());
         copyConnection->setEnabled(endpointReady);
@@ -503,11 +646,16 @@ class Console final : public QMainWindow {
         refreshSetup();
         if (!copyConnection->isEnabled()) return;
         const auto password = cfg("mslink-host.ini", "password", "");
-        if (!HostSetup::validPassword(password, 1)) { setupNotice->setText("请先设置有效的隧道口令。"); return; }
-        const bool frp = templateMode->currentIndex() == 1;
+        const auto route = selectedRoute();
+        if (!HostSetup::validPassword(password, route == PublicIpv4 ? 12 : 1)) {
+            setupNotice->setText(route == PublicIpv4 ? "生成公网邀请前，请设置至少 12 位的独立隧道口令。" : "请先设置有效的隧道口令。");
+            return;
+        }
         const auto ip = connectionAddress;
         const int tcpPort = connectionTcp, udpPort = connectionUdp;
-        QJsonObject invite{{"v",1},{"mode",frp ? "frp" : "lan"},{"ip",ip},{"tcp",tcpPort},{"udp",udpPort},{"key",password}};
+        // Keep v1's cross-network transport value so existing browsers and clients can open the invitation.
+        QJsonObject invite{{"v",1},{"mode",route == Lan ? "lan" : "frp"},{"ip",ip},{"tcp",tcpPort},{"udp",udpPort},{"key",password}};
+        if (route == PublicIpv4) invite.insert("route", "public-ipv4");
         const auto approval = cfg("mslink-host.ini", "target", "127.0.0.1") == "127.0.0.1"
             ? pairing.issue(root) : QJsonObject();
         for (auto item = approval.begin(); item != approval.end(); ++item) invite.insert(item.key(), item.value());
@@ -541,10 +689,36 @@ class Console final : public QMainWindow {
         templateMode->setObjectName("connectionTabs");
         templateMode->setExpanding(false);
         templateMode->setDrawBase(false);
-        templateMode->addTab("局域网直连");
-        templateMode->addTab("FRP 穿透");
-        templateMode->setAccessibleName("网络模板");
+        templateMode->addTab("自动检测");
+        templateMode->addTab("手动选择");
+        templateMode->setAccessibleName("连接方式设置");
         page->layout()->addWidget(templateMode);
+
+        automaticFields = new QWidget;
+        automaticFields->setObjectName("connectionFields");
+        auto *automaticForm = new QVBoxLayout(automaticFields);
+        automaticForm->setContentsMargins(0, 0, 0, 0);
+        automaticResult = Ui::text("检测本机网络和公网 IPv4，按结果选择连接方式。", "connectionHelp");
+        automaticResult->setWordWrap(true);
+        automaticForm->addWidget(automaticResult);
+        auto *automaticActions = new QHBoxLayout;
+        detectAutomatic = button("自动检测网络", [this] { detectNetwork(true); }, "primary");
+        automaticActions->addWidget(detectAutomatic);
+        automaticActions->addWidget(button("使用局域网", [this] { selectManualRoute(Lan); }));
+        automaticActions->addWidget(button("配置 FRP", [this] { selectManualRoute(Frp); }));
+        automaticActions->addStretch();
+        automaticForm->addLayout(automaticActions);
+        form->addWidget(automaticFields);
+
+        manualRoute = new QComboBox;
+        manualRoute->setAccessibleName("手动连接方式");
+        manualRoute->addItem("局域网直连", int(Lan));
+        manualRoute->addItem("公网 IPv4 直连", int(PublicIpv4));
+        manualRoute->addItem("FRP 穿透", int(Frp));
+        const int rememberedRoute = manualRoute->findData(QSettings().value(settingsKey("connection/manualRoute"), int(Lan)));
+        manualRoute->setCurrentIndex(qMax(rememberedRoute, 0));
+        form->addWidget(manualRoute);
+
         auto *lan = new QWidget;
         lanFields = lan;
         lan->setObjectName("connectionFields");
@@ -561,6 +735,23 @@ class Console final : public QMainWindow {
         lanRow->addWidget(button("刷新网卡", [this] { HostSetup::populateLanAddresses(lanAddress, cfg("mslink-host.ini", "bind", "0.0.0.0")); refreshSetup(); }));
         lanForm->addRow("本机 IPv4", lanRow);
         form->addWidget(lan);
+
+        directFields = new QWidget;
+        directFields->setObjectName("connectionFields");
+        auto *directForm = new QVBoxLayout(directFields);
+        directForm->setContentsMargins(0, 0, 0, 0);
+        directMapping = Ui::text("", "connectionLabel");
+        directMapping->setWordWrap(true);
+        directMapping->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        directForm->addWidget(directMapping);
+        auto *directActions = new QHBoxLayout;
+        detectDirect = button("检测公网 IPv4", [this] { detectNetwork(false); });
+        verifyDirect = button("校验端口映射", [this] { checkPublicPorts(); }, "primary");
+        directActions->addWidget(detectDirect);
+        directActions->addWidget(verifyDirect);
+        directActions->addStretch();
+        directForm->addLayout(directActions);
+        form->addWidget(directFields);
         auto *frp = new QWidget;
         frpFields = frp;
         frp->setObjectName("connectionFields");
@@ -680,7 +871,13 @@ class Console final : public QMainWindow {
         page->layout()->addWidget(connectedDevices());
         qobject_cast<QVBoxLayout *>(page->layout())->addStretch();
         connect(templateMode, &QTabBar::currentChanged, this, [this](int index) {
-            QSettings().setValue(settingsKey("template"), index);
+            QSettings().setValue(settingsKey("connection/manual"), index == 1);
+            setupNotice->clear();
+            refreshSetup();
+        });
+        connect(manualRoute, &QComboBox::currentIndexChanged, this, [this] {
+            QSettings().setValue(settingsKey("connection/manualRoute"), manualRoute->currentData());
+            setupNotice->clear();
             refreshSetup();
         });
         connect(lanAddress, &QComboBox::currentIndexChanged, this, [this] {
@@ -692,7 +889,7 @@ class Console final : public QMainWindow {
         connect(publicAddress, &QLineEdit::editingFinished, this, [this] {
             QSettings().setValue(settingsKey("frp/address"), publicAddress->text().trimmed());
         });
-        templateMode->setCurrentIndex(QSettings().value(settingsKey("template"), 0).toInt() == 1 ? 1 : 0);
+        templateMode->setCurrentIndex(QSettings().value(settingsKey("connection/manual"), false).toBool() ? 1 : 0);
         refreshSetup();
         return page;
     }

@@ -71,7 +71,7 @@ ApplicationWindow {
         return page instanceof PcView ? page.computerModel.nameForEndpoint(MslinkTunnel.localServiceEndpoint) : ""
     }
     function showConnectedDevice(id, action) {
-        window.showWorkspacePage("devices")
+        window.showDevices()
         stackView.currentItem.openDevice(id, action)
     }
     property var activeStream: null
@@ -235,7 +235,6 @@ ApplicationWindow {
     }
 
     function openPreferences() {
-        workspacePage = "devices"
         navigateTo("qrc:/gui/ClientPreferences.qml", ClientPreferences)
     }
     Shortcut { sequence: StandardKey.Preferences; onActivated: window.openPreferences() }
@@ -251,17 +250,11 @@ ApplicationWindow {
         }
     }
 
-    function openDirectAddress() { addPcDialog.open() }
 
     readonly property bool compact: width < 980
     readonly property bool shortWindow: height < 620
-    readonly property var liveMetrics: MslinkTunnel.telemetry
-    readonly property var mediaMetrics: liveMetrics.media || ({})
-    property string workspacePage: "devices"
-    function metric(value, suffix, digits) { return typeof value === "number" && isFinite(value) ? value.toFixed(digits) + suffix : "—" }
-    function showWorkspacePage(page) {
+    function showDevices() {
         if (stackView.depth > 1) stackView.pop(null)
-        workspacePage = page
     }
 
     Rectangle {
@@ -272,8 +265,7 @@ ApplicationWindow {
         ColumnLayout {
             anchors.fill: parent; anchors.margins: window.compact ? 10 : 20; spacing: 10
             Text { visible: !window.compact; text: "CONTROL / 主控工作台"; color: theme.primary; font.pixelSize: 9; font.letterSpacing: 1.6; Layout.topMargin: 16; Layout.bottomMargin: 16 }
-            BrandButton { label: window.compact ? "" : "我的设备"; iconSource: "qrc:/res/devices.svg"; ToolTip.text: "我的设备"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: window.workspacePage === "devices" && stackView.depth === 1; onClicked: window.showWorkspacePage("devices") }
-            BrandButton { label: window.compact ? "" : "体验监测"; iconSource: "qrc:/res/activity.svg"; ToolTip.text: "体验监测"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: window.workspacePage === "experience"; onClicked: window.showWorkspacePage("experience") }
+            BrandButton { label: window.compact ? "" : "我的设备"; iconSource: "qrc:/res/devices.svg"; ToolTip.text: "我的设备"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: stackView.depth === 1; onClicked: window.showDevices() }
             RowLayout {
                 visible: window.releaseVersion !== ""
                 Layout.fillWidth: true
@@ -293,7 +285,7 @@ ApplicationWindow {
                     onClicked: releaseChecker.dismiss(window.releaseVersion)
                 }
             }
-            BrandButton { label: window.compact ? "" : "串流偏好"; iconSource: "qrc:/res/sliders.svg"; ToolTip.text: "串流偏好"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: stackView.currentItem instanceof ClientPreferences; onClicked: window.openPreferences() }
+            BrandButton { label: window.compact ? "" : "画质设置"; iconSource: "qrc:/res/sliders.svg"; ToolTip.text: "画质设置"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: stackView.currentItem instanceof ClientPreferences; onClicked: window.openPreferences() }
             Item { Layout.fillHeight: true }
             Rectangle { Layout.fillWidth: true; height: 1; color: theme.borderSoft }
             BrandButton { label: window.compact ? "" : "使用教程"; iconSource: "qrc:/res/help.svg"; Layout.fillWidth: true; onClicked: Qt.openUrlExternally("https://ministream.jianhx.com/tutorial.html") }
@@ -303,15 +295,8 @@ ApplicationWindow {
         }
     }
 
-    ExperienceView {
-        anchors.left: workspaceNav.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
-        visible: window.workspacePage === "experience"
-        focus: visible
-    }
-
     StackView {
         id: stackView
-        visible: window.workspacePage === "devices"
         anchors.left: workspaceNav.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
         focus: visible
         // StackView 是 Control，会自带一层 style 的浅色 background，
@@ -537,13 +522,13 @@ ApplicationWindow {
 
             BrandButton {
                 visible: stackView.currentItem instanceof PcView && stackView.currentItem.count > 0
-                label: "添加设备"
+                label: "导入邀请"
                 iconSource: "qrc:/res/plus.svg"
                 accent: true
                 onClicked: window.importLink()
             }
             Shortcut {
-                enabled: window.workspacePage === "devices" && toolBar.visible
+                enabled: toolBar.visible
                 sequence: StandardKey.New
                 onActivated: window.importLink()
             }
@@ -615,49 +600,6 @@ ApplicationWindow {
             // StreamSegue assumes its dialog will be re-created each time we
             // start streaming, so fake it by wiping out the text each time.
             text = ""
-        }
-    }
-
-    NavigableDialog {
-        id: addPcDialog
-        property string label: "输入被控端的局域网地址"
-
-        standardButtons: Dialog.Ok | Dialog.Cancel
-
-        onOpened: {
-            // Force keyboard focus on the textbox so keyboard navigation works
-            editText.forceActiveFocus()
-        }
-
-        onClosed: {
-            editText.clear()
-        }
-
-        onAccepted: {
-            if (editText.text) {
-                ComputerManager.addNewHostManually(editText.text.trim())
-            }
-        }
-
-        ColumnLayout {
-            Label {
-                text: addPcDialog.label
-                font.bold: true
-            }
-
-            TextField {
-                id: editText
-                Layout.fillWidth: true
-                focus: true
-
-                Keys.onReturnPressed: {
-                    addPcDialog.accept()
-                }
-
-                Keys.onEnterPressed: {
-                    addPcDialog.accept()
-                }
-            }
         }
     }
 

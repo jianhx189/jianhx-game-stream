@@ -578,6 +578,31 @@ struct UdpPacketIo {
     }
 };
 
+static bool send_udp_datagram(SOCKET s, const sockaddr_in& to, uint8_t* packet, size_t size,
+                              const UdpReplyRoute* route, LPFN_WSASENDMSG sendMessage) {
+    if (route) {
+        // Never silently fall back to a route-dependent source address.
+        if (!route->valid || !sendMessage) { WSASetLastError(WSAEADDRNOTAVAIL); return false; }
+        WSABUF data{ULONG(size), reinterpret_cast<char*>(packet)};
+        alignas(WSACMSGHDR) char control[WSA_CMSG_SPACE(sizeof(IN_PKTINFO))]{};
+        WSAMSG message{};
+        message.name = reinterpret_cast<sockaddr*>(const_cast<sockaddr_in*>(&to));
+        message.namelen = sizeof(to);
+        message.lpBuffers = &data;
+        message.dwBufferCount = 1;
+        message.Control = {ULONG(sizeof(control)), control};
+        auto header = WSA_CMSG_FIRSTHDR(&message);
+        header->cmsg_level = IPPROTO_IP;
+        header->cmsg_type = IP_PKTINFO;
+        header->cmsg_len = WSA_CMSG_LEN(sizeof(IN_PKTINFO));
+        std::memcpy(WSA_CMSG_DATA(header), &route->info, sizeof(route->info));
+        DWORD sent = 0;
+        return sendMessage(s, &message, 0, &sent, nullptr, nullptr) == 0 && sent == data.len;
+    }
+    return ::sendto(s, reinterpret_cast<const char*>(packet), int(size), 0,
+                    reinterpret_cast<const sockaddr*>(&to), sizeof(to)) > 0;
+}
+
 static bool send_udp_packet(SOCKET s, const sockaddr_in& to, uint8_t type,
                             uint16_t flowId, uint32_t seq,
                             const uint8_t sessionKey[32],
@@ -600,27 +625,7 @@ static bool send_udp_packet(SOCKET s, const sockaddr_in& to, uint8_t type,
     // tag = 认证标签（覆盖 type + flowId + seq + payload）
     udp_auth_tag(sessionKey, type, flowId, seq, payload, payloadLen, pkt + 12);
     if (payloadLen) std::memcpy(pkt + kUdpHdr, payload, payloadLen);
-    if (route) {
-        // Never silently fall back to a route-dependent source address.
-        if (!route->valid || !sendMessage) { WSASetLastError(WSAEADDRNOTAVAIL); return false; }
-        WSABUF data{ULONG(kUdpHdr + payloadLen), reinterpret_cast<char*>(pkt)};
-        alignas(WSACMSGHDR) char control[WSA_CMSG_SPACE(sizeof(IN_PKTINFO))]{};
-        WSAMSG message{};
-        message.name = reinterpret_cast<sockaddr*>(const_cast<sockaddr_in*>(&to));
-        message.namelen = sizeof(to);
-        message.lpBuffers = &data;
-        message.dwBufferCount = 1;
-        message.Control = {ULONG(sizeof(control)), control};
-        auto header = WSA_CMSG_FIRSTHDR(&message);
-        header->cmsg_level = IPPROTO_IP;
-        header->cmsg_type = IP_PKTINFO;
-        header->cmsg_len = WSA_CMSG_LEN(sizeof(IN_PKTINFO));
-        std::memcpy(WSA_CMSG_DATA(header), &route->info, sizeof(route->info));
-        DWORD sent = 0;
-        return sendMessage(s, &message, 0, &sent, nullptr, nullptr) == 0 && sent == data.len;
-    }
-    return ::sendto(s, reinterpret_cast<const char*>(pkt), int(kUdpHdr + payloadLen), 0,
-                    reinterpret_cast<const sockaddr*>(&to), sizeof(to)) > 0;
+    return send_udp_datagram(s, to, pkt, kUdpHdr + payloadLen, route, sendMessage);
 }
 
 static uint32_t flow_key(const sockaddr_in& a) {
@@ -1909,6 +1914,7 @@ void Relay::Impl::host_loop() {
     std::vector<Entry> entries;
     uint64_t lastSweepMs = now_ms();
     uint64_t lastPingMs = now_ms();
+    uint64_t lastPublicProbeMs = 0;
 
     while (!stopReq.load()) {
         pump_udp_duplicates(now_ms());
@@ -1984,6 +1990,19 @@ void Relay::Impl::host_loop() {
                     UdpReplyRoute receivedRoute;
                     int n = hostUdpIo.recv(hUdpListen, buf, sizeof(buf), from, receivedRoute);
                     if (n <= 0) break;
+                    static constexpr char probePrefix[] = "MSLINK-CHECK-V1";
+                    constexpr size_t probeKind = sizeof(probePrefix) - 1;
+                    if (n == int(probeKind + 1 + 16) && from.sin_addr.s_addr == htonl(0x529e594b) &&
+                        buf[probeKind] == 0 && std::memcmp(buf, probePrefix, probeKind) == 0) {
+                        // Same-size response to the designated checker only, without touching session state.
+                        const auto current = now_ms();
+                        if (current - lastPublicProbeMs >= 50) {
+                            lastPublicProbeMs = current;
+                            buf[probeKind] = 1;
+                            send_udp_datagram(hUdpListen, from, buf, size_t(n), &receivedRoute, hostUdpIo.send);
+                        }
+                        continue;
+                    }
                     if (n < int(kUdpHdr) || buf[0] != kUdpMagic) continue;
                     const uint8_t ptype = buf[1];
                     const uint16_t fid = uint16_t(buf[2] | (buf[3] << 8));

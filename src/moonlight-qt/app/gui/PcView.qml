@@ -90,7 +90,7 @@ CenteredGridView {
         spacing: 12
         visible: pcGrid.count === 0
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: "还没有设备"; color: theme.text; font.pixelSize: 21 }
-        BrandButton { anchors.horizontalCenter: parent.horizontalCenter; accent: true; label: "添加设备"; onClicked: window.importLink() }
+        BrandButton { anchors.horizontalCenter: parent.horizontalCenter; accent: true; label: "导入邀请"; onClicked: window.importLink() }
     }
 
     delegate: NavigableItemDelegate {

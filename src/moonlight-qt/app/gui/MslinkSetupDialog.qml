@@ -20,7 +20,7 @@ Dialog {
 
     modal: true
     closePolicy: busy ? Popup.NoAutoClose : Popup.CloseOnEscape
-    title: step === "import" ? "添加设备" : step === "switch" ? "切换设备" : "连接设备"
+    title: step === "import" ? "导入邀请链接" : step === "switch" ? "切换设备" : "连接设备"
     width: Math.min(480, parent.width - 32)
     anchors.centerIn: parent
     padding: 20
@@ -226,11 +226,6 @@ Dialog {
         RowLayout {
             Layout.fillWidth: true
             visible: !dialog.busy
-            BrandButton {
-                visible: dialog.step === "import"
-                label: "手动添加地址"
-                onClicked: { dialog.close(); window.openDirectAddress() }
-            }
             Item { Layout.fillWidth: true }
             BrandButton {
                 label: dialog.step === "switch" ? "继续当前连接" : "关闭"
