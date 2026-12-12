@@ -1,24 +1,24 @@
 {
-  "tag_name": "v2.3.3",
-  "published_at": "2026-11-21T16:22:56.961021+00:00",
+  "tag_name": "v2.3.5",
+  "published_at": "2026-12-12T03:53:01.997015+00:00",
   "assets": [
     {
       "name": "MiniStream-Client-Setup.exe",
-      "size": 49381528,
-      "sha256": "db99d6e5f7fb80087e03e003d77771c367b01939395ab505c14a8023378dba93",
-      "browser_download_url": "https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.3/MiniStream-Client-Setup.exe"
+      "size": 49465833,
+      "sha256": "fdad7def0cf689707ec0efa1981bef8e89dea03435722e0944873d6f358249e3",
+      "browser_download_url": "https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.5/MiniStream-Client-Setup.exe"
     },
     {
       "name": "MiniStream-Host-Setup.exe",
-      "size": 63539841,
-      "sha256": "40dfc03f5fc709623db694572de76b2d136f097061264f914fb4967537dafd2a",
-      "browser_download_url": "https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.3/MiniStream-Host-Setup.exe"
+      "size": 65304448,
+      "sha256": "01e7c045c4fb28d44f676c728b11dcde71fe8dcc877888131096d91f3aaeb1db",
+      "browser_download_url": "https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.5/MiniStream-Host-Setup.exe"
     },
     {
-      "name": "MiniStream-2.3.3-Source.zip",
-      "size": 3162685,
-      "sha256": "fcd560513659b9fc2a0bd55947bc7f8537b7efe818f39150c6146afe6fac9bac",
-      "browser_download_url": "https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.3/MiniStream-2.3.3-Source.zip"
+      "name": "MiniStream-2.3.5-Source.zip",
+      "size": 3180366,
+      "sha256": "89d18338cead232e6c8c27352aa778bbe6738daaa8d9fa19b680faa9d046a36d",
+      "browser_download_url": "https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.5/MiniStream-2.3.5-Source.zip"
     }
   ]
 }
