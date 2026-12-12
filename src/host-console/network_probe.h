@@ -34,6 +34,8 @@ public:
             (ip >> 17) != 0x6309 && (ip >> 8) != 0xc63364 && (ip >> 8) != 0xcb0071;
     }
 
+    static QHostAddress verifierAddress() { return QHostAddress(VerifierAddress); }
+
     void discover(std::function<void(Discovery)> done)
     {
         struct State {
@@ -122,12 +124,18 @@ public:
 
 private:
     static constexpr auto VerifierAddress = "82.158.89.75";
+    static constexpr int VerifierHttpsPort = 8443;
     static constexpr quint32 StunCookie = 0x2112a442;
     QNetworkAccessManager manager;
 
     static QNetworkRequest request(const QString &path)
     {
-        QNetworkRequest req(QUrl(QStringLiteral("https://") + VerifierAddress + path));
+        QUrl url;
+        url.setScheme(QStringLiteral("https"));
+        url.setHost(QString::fromLatin1(VerifierAddress));
+        url.setPort(VerifierHttpsPort);
+        url.setPath(path);
+        QNetworkRequest req(url);
         req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
         req.setTransferTimeout(7000);
         auto tls = QSslConfiguration::defaultConfiguration();

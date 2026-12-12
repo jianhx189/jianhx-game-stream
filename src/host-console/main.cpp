@@ -9,6 +9,7 @@
 #include "host_setup.h"
 #include "invitation_pairing.h"
 #include "network_probe.h"
+#include "upnp_mapping.h"
 
 class ConnectionPulse final : public QWidget {
     QVariantAnimation animation;
@@ -123,13 +124,18 @@ class Console final : public QMainWindow {
     QComboBox *manualRoute = nullptr;
     QLabel *automaticResult = nullptr, *directMapping = nullptr;
     QPushButton *detectAutomatic = nullptr, *detectDirect = nullptr, *verifyDirect = nullptr;
+    QPushButton *mapWithUpnp = nullptr, *stopUpnpRenewal = nullptr;
+    QCheckBox *automaticUpnp = nullptr;
+    QLabel *upnpStatus = nullptr;
     NetworkProbe networkProbe{this};
     NetworkProbe::Discovery network;
     Route automaticRoute = Undetected;
     bool networkBusy = false;
     QString portCheckResult;
     QString verifiedRoute;
-    QElapsedTimer verificationAge;
+    QString upnpLeaseKey;
+    QTimer upnpRenewal;
+    QElapsedTimer verificationAge, lastPublicCheck;
     QCheckBox *advancedMapping = nullptr;
     QWidget *mappingFields = nullptr;
     QComboBox *lanAddress = nullptr;
@@ -166,7 +172,7 @@ class Console final : public QMainWindow {
         return result;
     }
 
-    bool listening(int port, const QString &expected) {
+    bool listening(int port, const QString &expected, const QHostAddress &address = {}, DWORD owner = 0) {
         DWORD size = 0;
         GetExtendedTcpTable(nullptr, &size, FALSE, AF_INET, TCP_TABLE_OWNER_PID_LISTENER, 0);
         QByteArray buffer(int(size), 0);
@@ -174,6 +180,8 @@ class Console final : public QMainWindow {
         auto table = reinterpret_cast<PMIB_TCPTABLE_OWNER_PID>(buffer.data());
         for (DWORD i = 0; i < table->dwNumEntries; ++i)
             if (ntohs((u_short)table->table[i].dwLocalPort) == port &&
+                (!owner || table->table[i].dwOwningPid == owner) &&
+                (address.isNull() || !table->table[i].dwLocalAddr || ntohl(table->table[i].dwLocalAddr) == address.toIPv4Address()) &&
                 processMatches(table->table[i].dwOwningPid, expected)) return true;
         return false;
     }
@@ -475,6 +483,105 @@ class Console final : public QMainWindow {
         return QString("%1|%2|%3|%4").arg(network.publicIp, local).arg(tcpPort).arg(udpPort);
     }
 
+    QHostAddress upnpGateway(const QHostAddress &local) const
+    {
+        if (local.protocol() != QAbstractSocket::IPv4Protocol) return {};
+        MIB_IPFORWARDROW route{};
+        if (GetBestRoute(htonl(NetworkProbe::verifierAddress().toIPv4Address()), htonl(local.toIPv4Address()), &route) != NO_ERROR ||
+            !route.dwForwardNextHop) return {};
+        const QHostAddress gateway(ntohl(route.dwForwardNextHop));
+        if (gateway.isLoopback() || gateway.isMulticast() || gateway == local) return {};
+        for (const auto &address : QNetworkInterface::interfaceFromIndex(int(route.dwForwardIfIndex)).addressEntries()) {
+            if (address.ip() == local && address.prefixLength() > 0 && gateway.isInSubnet(local, address.prefixLength())) return gateway;
+        }
+        return {};
+    }
+
+    bool upnpTunnelReady(int tcpPort, int udpPort, const QHostAddress &local)
+    {
+        const auto pid = DWORD(current.value("pid").toInteger());
+        const auto age = QDateTime::currentMSecsSinceEpoch() - current.value("updated_unix_ms").toInteger();
+        if (!pid || age < 0 || age >= 5000 || !listening(tcpPort, "mslink.exe", local, pid)) return false;
+        DWORD size = 0;
+        GetExtendedUdpTable(nullptr, &size, FALSE, AF_INET, UDP_TABLE_OWNER_PID, 0);
+        QByteArray buffer(int(size), 0);
+        if (GetExtendedUdpTable(buffer.data(), &size, FALSE, AF_INET, UDP_TABLE_OWNER_PID, 0) != NO_ERROR) return false;
+        const auto *table = reinterpret_cast<const MIB_UDPTABLE_OWNER_PID *>(buffer.constData());
+        for (DWORD i = 0; i < table->dwNumEntries; ++i) {
+            const auto &row = table->table[i];
+            if (row.dwOwningPid == pid && ntohs(u_short(row.dwLocalPort)) == udpPort &&
+                (!row.dwLocalAddr || ntohl(row.dwLocalAddr) == local.toIPv4Address())) return true;
+        }
+        return false;
+    }
+
+    void useUpnp(bool renewing = false)
+    {
+        if (renewing && networkBusy) { upnpRenewal.start(1500); return; }
+        if (!renewing && !mapWithUpnp->isEnabled()) return;
+        if (selectedRoute() != PublicIpv4) {
+            upnpLeaseKey.clear();
+            refreshSetup();
+            return;
+        }
+        const int tcpPort = connectionTcp, udpPort = connectionUdp;
+        const QHostAddress local(mappingAddress());
+        const QHostAddress gateway = upnpGateway(local);
+        const auto key = directRouteKey(tcpPort, udpPort, local.toString());
+        const auto leaseKey = key + '|' + gateway.toString();
+        if (renewing && upnpLeaseKey != leaseKey) {
+            upnpLeaseKey.clear();
+            upnpStatus->setText("网络或端口已变更，UPnP 旧租约将自动到期。");
+            refreshSetup();
+            return;
+        }
+        upnpRenewal.stop();
+        upnpLeaseKey.clear();
+        if (gateway.isNull()) upnpStatus->setText("没有找到与当前网卡同网段的 IPv4 网关，可改用 FRP。");
+        else if (!HostSetup::validPassword(cfg("mslink-host.ini", "password", ""), 12))
+            upnpStatus->setText("请先设置至少 12 位的独立隧道口令，再向外网开放端口。");
+        else if (!upnpTunnelReady(tcpPort, udpPort, local))
+            upnpStatus->setText("请先启动被控端隧道，并确认当前 TCP 和 UDP 端口都已监听。");
+        else {
+            QSettings settings;
+            const auto ownership = settingsKey("connection/upnpOwner");
+            auto owner = settings.value(ownership).toString();
+            if (owner.isEmpty()) {
+                owner = "MiniStream-" + QUuid::createUuid().toString(QUuid::Id128).left(12);
+                settings.setValue(ownership, owner);
+            }
+            networkBusy = true;
+            if (!renewing) verifiedRoute.clear();
+            upnpStatus->setText(renewing ? "正在续租 UPnP 映射…" : "正在检查路由器并申请临时 TCP、UDP 映射…");
+            refreshSetup();
+            auto *mapper = new UpnpMapping(local, gateway, QHostAddress(network.publicIp), tcpPort, udpPort, owner,
+                [this, key, leaseKey, renewing](const UpnpMapping::Result &result) {
+                    networkBusy = false;
+                    if (!result.problem.isEmpty()) {
+                        upnpStatus->setText(result.problem);
+                        if (renewing) verifiedRoute.clear();
+                    } else {
+                        upnpStatus->setText(result.ownsMapping ? "UPnP 临时映射已确认。控制台在运行时会自动续租。"
+                            : "路由器已有对应端口映射，已复用原规则。");
+                        if (result.ownsMapping && selectedRoute() == PublicIpv4) {
+                            upnpLeaseKey = leaseKey;
+                            upnpRenewal.start(result.renewalSeconds * 1000);
+                        }
+                    }
+                    refreshSetup();
+                    if (result.problem.isEmpty() && !renewing && verifyDirect->isEnabled()) {
+                        const int delay = lastPublicCheck.isValid() ? int(qMax<qint64>(0, 4400 - lastPublicCheck.elapsed())) : 0;
+                        QTimer::singleShot(delay, this, [this, key] {
+                            if (key == directRouteKey(connectionTcp, connectionUdp, mappingAddress())) checkPublicPorts();
+                        });
+                    }
+                }, this);
+            mapper->start();
+            return;
+        }
+        refreshSetup();
+    }
+
     void detectNetwork(bool automatic)
     {
         if (networkBusy) return;
@@ -510,21 +617,22 @@ class Console final : public QMainWindow {
                 lines << "STUN UDP 可达，网卡与出口 IPv4 一致。可先验证公网直连。";
             automaticResult->setText(lines.join('\n'));
             refreshSetup();
-            if (automatic && automaticRoute == PublicIpv4) checkPublicPorts();
+            if (automatic && automaticRoute == PublicIpv4) checkPublicPorts(automaticUpnp->isChecked());
         });
     }
 
-    void checkPublicPorts()
+    void checkPublicPorts(bool allowUpnp = false)
     {
         if (networkBusy || !verifyDirect->isEnabled()) return;
         const int tcpPort = cfg("mslink-host.ini", "tcp_port", "14738").toInt();
         const int udpPort = cfg("mslink-host.ini", "udp_port", "14739").toInt();
         const auto key = directRouteKey(tcpPort, udpPort, mappingAddress());
         networkBusy = true;
+        lastPublicCheck.start();
         verifiedRoute.clear();
         portCheckResult = "正在从外网校验 TCP 和 UDP…";
         refreshSetup();
-        networkProbe.check(network.publicIp, tcpPort, udpPort, [this, key](const NetworkProbe::PortCheck &result) {
+        networkProbe.check(network.publicIp, tcpPort, udpPort, [this, key, allowUpnp](const NetworkProbe::PortCheck &result) {
             networkBusy = false;
             if (!result.error.isEmpty()) portCheckResult = result.error;
             else {
@@ -539,6 +647,7 @@ class Console final : public QMainWindow {
                 }
             }
             refreshSetup();
+            if (allowUpnp && automaticUpnp->isChecked() && result.error.isEmpty() && (!result.tcp || !result.udp)) useUpnp();
         });
     }
 
@@ -588,6 +697,10 @@ class Console final : public QMainWindow {
         detectDirect->setEnabled(!networkBusy);
         detectDirect->setVisible(!automatic);
         verifyDirect->setEnabled(canCheck);
+        mapWithUpnp->setEnabled(canCheck && mappingIp != connectionAddress && !checked);
+        stopUpnpRenewal->setVisible(!upnpLeaseKey.isEmpty());
+        stopUpnpRenewal->setEnabled(!networkBusy);
+        upnpStatus->setVisible(direct && !upnpStatus->text().isEmpty());
         if (direct) {
             auto instructions = QString("公网 IPv4 · %1\n").arg(connectionAddress.isEmpty() ? "待检测" : connectionAddress);
             if (mappingIp.isEmpty() || !localPortsValid) {
@@ -701,6 +814,9 @@ class Console final : public QMainWindow {
         automaticResult = Ui::text("检测本机网络和公网 IPv4，按结果选择连接方式。", "connectionHelp");
         automaticResult->setWordWrap(true);
         automaticForm->addWidget(automaticResult);
+        automaticUpnp = new QCheckBox("外网校验未通过时，自动尝试 UPnP 端口映射");
+        automaticUpnp->setToolTip("向路由器申请有限期的 TCP 与 UDP 映射，控制台运行时续租。");
+        automaticForm->addWidget(automaticUpnp);
         auto *automaticActions = new QHBoxLayout;
         detectAutomatic = button("自动检测网络", [this] { detectNetwork(true); }, "primary");
         automaticActions->addWidget(detectAutomatic);
@@ -747,10 +863,24 @@ class Console final : public QMainWindow {
         auto *directActions = new QHBoxLayout;
         detectDirect = button("检测公网 IPv4", [this] { detectNetwork(false); });
         verifyDirect = button("校验端口映射", [this] { checkPublicPorts(); }, "primary");
+        mapWithUpnp = button("用 UPnP 自动映射", [this] { useUpnp(); });
+        stopUpnpRenewal = button("停止 UPnP 续租", [this] {
+            upnpRenewal.stop();
+            upnpLeaseKey.clear();
+            upnpStatus->setText("已停止续租，路由器映射将在租约结束后到期。");
+            refreshSetup();
+        });
         directActions->addWidget(detectDirect);
         directActions->addWidget(verifyDirect);
+        directActions->addWidget(mapWithUpnp);
+        directActions->addWidget(stopUpnpRenewal);
         directActions->addStretch();
         directForm->addLayout(directActions);
+        upnpStatus = Ui::text("", "connectionHelp");
+        upnpStatus->setWordWrap(true);
+        directForm->addWidget(upnpStatus);
+        upnpRenewal.setSingleShot(true);
+        connect(&upnpRenewal, &QTimer::timeout, this, [this] { useUpnp(true); });
         form->addWidget(directFields);
         auto *frp = new QWidget;
         frpFields = frp;

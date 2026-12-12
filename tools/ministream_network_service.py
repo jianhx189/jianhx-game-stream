@@ -170,7 +170,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bind", default="0.0.0.0")
     parser.add_argument("--stun-port", default=3478, type=int)
-    parser.add_argument("--https-port", default=443, type=int)
+    parser.add_argument("--https-port", default=8443, type=int)
     parser.add_argument("--cert", required=True)
     parser.add_argument("--key", required=True)
     args = parser.parse_args()
