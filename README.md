@@ -6,7 +6,11 @@
 
 MiniStream 基于 **Sunshine + Moonlight-Qt**，为个人游戏与桌面串流提供连接向导、两端原生界面和 **mslink 隧道**：把多路服务复用到 **1 个 TCP + 1 个 UDP 对外端口**，适合端口受限的 FRP 部署。
 
-不需要 MiniStream 云账号。你管理自己的主机、凭据和网络；跨网络需自备可达的 FRP 或可信网络。项目不提供公共服务器，也不等同于自动 NAT 打洞服务。
+不需要 MiniStream 云账号。你管理自己的主机、凭据和网络；跨网可选公网 IPv4、IPv6 或自建 FRP。检测服务器只做公网地址识别、STUN 和 IPv4 外网校验，不中转串流。
+
+## v2.3.5
+
+被控端可自动检测网络、申请 UPnP 临时映射，或启用指定 IPv6 地址的监听。导入双栈邀请后，主控端验证 IPv6 的 TCP 和 UDP 回程，再选择 IPv4 或 IPv6。详见[连接教程](docs/USAGE.md)与[验证范围](docs/RELEASE_NOTES.md)。
 
 ## v2.3.3
 

@@ -143,6 +143,7 @@ struct HostConfig {
     uint16_t    listenUdpPort = 0;   // 监听 FRP 转发进来的 UDP
     std::string password;
     std::string bindAddr = "0.0.0.0";
+    std::string bind6; // Opt in for one specific IPv6 address; never bind ::.
 
     // 拆回本机 Sunshine 的目标主机（默认本机）
     std::string targetHost = "127.0.0.1";

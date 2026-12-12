@@ -178,7 +178,8 @@ static bool resolve_v4(const std::string& host, uint16_t port, sockaddr_in& out)
 // 被控端目标若不可达（丢包而不是立即拒绝），阻塞 connect 会按系统默认重试近 21 秒，
 // 期间整个事件循环都被卡住，隧道里其它流全部停摆。
 // stopFlag 非空时每 100 ms 检查一次：客户端 stop() 不必等 connect 自己超时。
-static bool connect_v4(SOCKET s, const sockaddr_in& addr, int timeoutMs,
+template <class Address>
+static bool connect_peer(SOCKET s, const Address& addr, int timeoutMs,
                        const std::atomic<bool>* stopFlag = nullptr) {
     if (!set_nonblocking(s)) return false;
     if (::connect(s, (const sockaddr*)&addr, sizeof(addr)) == 0) return true;
@@ -528,6 +529,52 @@ static constexpr size_t kUdpHdr = 20;  // 1+1+2+4+4+8 = 20
 // A wildcard UDP socket must reply from the address that received the packet.
 // sendto() alone can select another local address on multi-homed Windows hosts,
 // which connected UDP forwarders then discard as an unexpected source endpoint.
+struct Peer {
+    SOCKADDR_INET addr{};
+    Peer() = default;
+    Peer(const sockaddr_in& v4) { addr.Ipv4 = v4; }
+    bool ipv6() const { return addr.si_family == AF_INET6; }
+    int length() const { return ipv6() ? sizeof(sockaddr_in6) : sizeof(sockaddr_in); }
+    const sockaddr* data() const { return reinterpret_cast<const sockaddr*>(&addr); }
+    std::string text() const {
+        char str[INET6_ADDRSTRLEN]{};
+        if (ipv6()) inet_ntop(AF_INET6, &addr.Ipv6.sin6_addr, str, sizeof(str));
+        else inet_ntop(AF_INET, &addr.Ipv4.sin_addr, str, sizeof(str));
+        return str;
+    }
+    unsigned port() const { return ntohs(ipv6() ? addr.Ipv6.sin6_port : addr.Ipv4.sin_port); }
+    bool resolve(const std::string& host, uint16_t port) {
+        if (inet_pton(AF_INET6, host.c_str(), &addr.Ipv6.sin6_addr) == 1) {
+            addr.Ipv6.sin6_family = AF_INET6;
+            addr.Ipv6.sin6_port = htons(port);
+            return true;
+        }
+        return resolve_v4(host, port, addr.Ipv4);
+    }
+};
+
+// Equal-size, domain-separated authenticated challenge before opening a session.
+// Do not let arbitrary UDP senders elicit a response or consume the active session.
+static bool answer_v6_probe(uint8_t* packet, int n, const std::string& password) {
+    if (n != 56 || memcmp(packet, "MS6TEST?", 8)) return false;
+    BCRYPT_ALG_HANDLE alg = nullptr;
+    if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, BCRYPT_ALG_HANDLE_HMAC_FLAG) < 0)
+        return false;
+    auto mac = [&](uint8_t* out) {
+        return BCryptHash(alg, (PUCHAR)password.data(), ULONG(password.size()), packet, 24, out, 32) >= 0;
+    };
+    uint8_t expected[32]{};
+    bool ok = mac(expected);
+    unsigned diff = 0;
+    for (int i=0; i<32; ++i) diff |= expected[i] ^ packet[24+i];
+    if (ok && diff == 0) {
+        packet[7] = '!';
+        ok = mac(packet+24);
+    } else ok = false;
+    BCryptCloseAlgorithmProvider(alg, 0);
+    return ok;
+}
+
 struct UdpReplyRoute {
     IN_PKTINFO info{};
     bool valid = false;
@@ -578,7 +625,33 @@ struct UdpPacketIo {
     }
 };
 
-static bool send_udp_packet(SOCKET s, const sockaddr_in& to, uint8_t type,
+static bool send_udp_datagram(SOCKET s, const Peer& to, uint8_t* packet, size_t size,
+                              const UdpReplyRoute* route, LPFN_WSASENDMSG sendMessage) {
+    if (to.ipv6()) return ::sendto(s, (const char*)packet, int(size), 0, to.data(), to.length()) == int(size);
+    if (route) {
+        // Never silently fall back to a route-dependent source address.
+        if (!route->valid || !sendMessage) { WSASetLastError(WSAEADDRNOTAVAIL); return false; }
+        WSABUF data{ULONG(size), reinterpret_cast<char*>(packet)};
+        alignas(WSACMSGHDR) char control[WSA_CMSG_SPACE(sizeof(IN_PKTINFO))]{};
+        WSAMSG message{};
+        message.name = const_cast<sockaddr*>(to.data());
+        message.namelen = to.length();
+        message.lpBuffers = &data;
+        message.dwBufferCount = 1;
+        message.Control = {ULONG(sizeof(control)), control};
+        auto header = WSA_CMSG_FIRSTHDR(&message);
+        header->cmsg_level = IPPROTO_IP;
+        header->cmsg_type = IP_PKTINFO;
+        header->cmsg_len = WSA_CMSG_LEN(sizeof(IN_PKTINFO));
+        std::memcpy(WSA_CMSG_DATA(header), &route->info, sizeof(route->info));
+        DWORD sent = 0;
+        return sendMessage(s, &message, 0, &sent, nullptr, nullptr) == 0 && sent == data.len;
+    }
+    return ::sendto(s, reinterpret_cast<const char*>(packet), int(size), 0,
+                    to.data(), to.length()) > 0;
+}
+
+static bool send_udp_packet(SOCKET s, const Peer& to, uint8_t type,
                             uint16_t flowId, uint32_t seq,
                             const uint8_t sessionKey[32],
                             const void* payload, size_t payloadLen,
@@ -600,27 +673,7 @@ static bool send_udp_packet(SOCKET s, const sockaddr_in& to, uint8_t type,
     // tag = 认证标签（覆盖 type + flowId + seq + payload）
     udp_auth_tag(sessionKey, type, flowId, seq, payload, payloadLen, pkt + 12);
     if (payloadLen) std::memcpy(pkt + kUdpHdr, payload, payloadLen);
-    if (route) {
-        // Never silently fall back to a route-dependent source address.
-        if (!route->valid || !sendMessage) { WSASetLastError(WSAEADDRNOTAVAIL); return false; }
-        WSABUF data{ULONG(kUdpHdr + payloadLen), reinterpret_cast<char*>(pkt)};
-        alignas(WSACMSGHDR) char control[WSA_CMSG_SPACE(sizeof(IN_PKTINFO))]{};
-        WSAMSG message{};
-        message.name = reinterpret_cast<sockaddr*>(const_cast<sockaddr_in*>(&to));
-        message.namelen = sizeof(to);
-        message.lpBuffers = &data;
-        message.dwBufferCount = 1;
-        message.Control = {ULONG(sizeof(control)), control};
-        auto header = WSA_CMSG_FIRSTHDR(&message);
-        header->cmsg_level = IPPROTO_IP;
-        header->cmsg_type = IP_PKTINFO;
-        header->cmsg_len = WSA_CMSG_LEN(sizeof(IN_PKTINFO));
-        std::memcpy(WSA_CMSG_DATA(header), &route->info, sizeof(route->info));
-        DWORD sent = 0;
-        return sendMessage(s, &message, 0, &sent, nullptr, nullptr) == 0 && sent == data.len;
-    }
-    return ::sendto(s, reinterpret_cast<const char*>(pkt), int(kUdpHdr + payloadLen), 0,
-                    reinterpret_cast<const sockaddr*>(&to), sizeof(to)) > 0;
+    return send_udp_datagram(s, to, pkt, kUdpHdr + payloadLen, route, sendMessage);
 }
 
 static uint32_t flow_key(const sockaddr_in& a) {
@@ -695,7 +748,7 @@ struct Relay::Impl {
     // stop() 需要它才能 shutdown 掉阻塞中的 connect/recv，否则退出要等系统超时。
     std::atomic<SOCKET> connectingSock{INVALID_SOCKET};
     SOCKET udpTunnel = INVALID_SOCKET;
-    sockaddr_in serverUdpAddr{};
+    Peer serverUdpAddr{};
     std::vector<SOCKET> tcpListeners;
     std::vector<SOCKET> udpListeners;
     std::vector<uint16_t> tcpListenPorts;
@@ -725,11 +778,12 @@ struct Relay::Impl {
     OutQueue tunnelOutQ;
 
     // ---- 被控端 ----
+    SOCKET tcp6 = INVALID_SOCKET, udp6 = INVALID_SOCKET;
     SOCKET hTcpListen = INVALID_SOCKET;
     SOCKET hUdpListen = INVALID_SOCKET;
     SOCKET hTunnel = INVALID_SOCKET;
     FrameReader hTcpIn;
-    sockaddr_in clientUdpAddr{};
+    Peer clientUdpAddr{};
     bool clientUdpKnown = false;
     UdpPacketIo hostUdpIo;
     UdpReplyRoute clientUdpRoute;
@@ -765,7 +819,7 @@ struct Relay::Impl {
         SOCKET sock = INVALID_SOCKET;
         FrameReader in;
         OutQueue outQ;
-        sockaddr_in from{};
+        Peer from{};
         uint32_t nonce = 0;
         uint64_t deadlineMs = 0;
         State state = State::WaitToken;
@@ -789,7 +843,7 @@ struct Relay::Impl {
     struct PendingUdpDup {
         uint64_t dueMs = 0;
         SOCKET sock = INVALID_SOCKET;
-        sockaddr_in to{};
+        Peer to{};
         UdpReplyRoute route{};
         bool hasRoute = false;
         bool useSendMsg = false;
@@ -815,7 +869,7 @@ struct Relay::Impl {
             default:                     return false;
         }
     }
-    void queue_udp_duplicate(SOCKET sock, const sockaddr_in& to, const UdpReplyRoute* route,
+    void queue_udp_duplicate(SOCKET sock, const Peer& to, const UdpReplyRoute* route,
                              bool useSendMsg, uint8_t ptype, uint16_t flowId, uint32_t seq,
                              const void* payload, size_t len, uint16_t targetPort) {
         if (!redundancy_for(targetPort)) return;
@@ -895,7 +949,7 @@ struct Relay::Impl {
     bool process_client_frames();
     void client_drop_tunnel(const char* why);
 
-    void host_accept_tunnel();
+    void host_accept_tunnel(SOCKET listener);
     bool host_handle_frame(uint16_t type, uint16_t sid, const std::vector<uint8_t>& pl);
     bool process_host_frames();
     void host_drop_tunnel(const char* why);
@@ -974,13 +1028,12 @@ bool Relay::Impl::start_client(const ClientConfig& cfg, std::string& err) {
         logf("客户端：本机 UDP 监听 %s:%u", ccfg.listenAddr.c_str(), port);
     }
 
-    udpTunnel = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (!serverUdpAddr.resolve(ccfg.serverHost, ccfg.serverUdpPort)) return fail("解析服务器 UDP 地址失败");
+    udpTunnel = ::socket(serverUdpAddr.addr.si_family, SOCK_DGRAM, IPPROTO_UDP);
     if (!sock_valid(udpTunnel)) { udpTunnel = INVALID_SOCKET; return fail("创建隧道 UDP socket 失败"); }
     set_nonblocking(udpTunnel);
     tune_buffers(udpTunnel, "隧道 UDP");
-    if (!resolve_v4(ccfg.serverHost, ccfg.serverUdpPort, serverUdpAddr)) {
-        return fail("解析服务器 UDP 地址失败");
-    }
+
 
     stopReq.store(false);
     runningFlag.store(true);
@@ -999,11 +1052,11 @@ bool Relay::Impl::client_connect_tunnel() {
     tunnelOutQ = OutQueue{};
     sessionValid = false;
 
-    sockaddr_in addr{};
-    if (!resolve_v4(ccfg.serverHost, ccfg.serverTcpPort, addr)) return false;
+    Peer addr;
+    if (!addr.resolve(ccfg.serverHost, ccfg.serverTcpPort)) return false;
     if (stopReq.load()) return false;
 
-    SOCKET s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    SOCKET s = ::socket(addr.addr.si_family, SOCK_STREAM, IPPROTO_TCP);
     if (!sock_valid(s)) return false;
     // 握手阶段的阻塞读写用短超时（250 ms），read_frame 自己按 8 秒总预算循环；
     // 这样 stop() 最多等一个 250 ms 片，而不是整个 8 秒。
@@ -1014,7 +1067,8 @@ bool Relay::Impl::client_connect_tunnel() {
     // 发布给 stop()：连接期间 stop() 也能看到这个 socket。
     connectingSock.store(s);
     // 连接 3 秒、握手 8 秒是两个独立预算：连不上时重连周期不会被拖到 8 秒。
-    const bool connected = connect_v4(s, addr, 3000, &stopReq);
+    const bool connected = addr.ipv6() ? connect_peer(s, addr.addr.Ipv6, 3000, &stopReq)
+                                       : connect_peer(s, addr.addr.Ipv4, 3000, &stopReq);
     connectingSock.store(INVALID_SOCKET);
     if (!connected) {
         logf("客户端[#%d]：隧道 TCP 连接失败（WSA=%d）", conn, ::WSAGetLastError());
@@ -1409,7 +1463,7 @@ void Relay::Impl::client_loop() {
             } else if (e.kind == kUdpTunnel) {
                 for (;;) {
                     uint8_t buf[kUdpHdr + kMaxUdpPayload + 64];
-                    sockaddr_in from{};
+                    sockaddr_storage from{};
                     int fl = sizeof(from);
                     int n = ::recvfrom(udpTunnel, (char*)buf, sizeof(buf), 0, (sockaddr*)&from, &fl);
                     if (n <= 0) break;
@@ -1598,6 +1652,27 @@ bool Relay::Impl::start_host(const HostConfig& cfg, std::string& err) {
     set_nonblocking(hUdpListen);
     tune_buffers(hUdpListen, "被控端 UDP 监听");
 
+    // A stale delegated prefix must not take down the existing IPv4 service.
+    if (!hcfg.bind6.empty() && hcfg.password.size() >= 12) {
+        sockaddr_in6 address{};
+        address.sin6_family = AF_INET6;
+        auto bind6 = [&](SOCKET& socket, int type, uint16_t port) {
+            socket = ::socket(AF_INET6, type, 0);
+            DWORD only = 1;
+            address.sin6_port = htons(port);
+            return sock_valid(socket) &&
+                setsockopt(socket, IPPROTO_IPV6, IPV6_V6ONLY, (char*)&only, sizeof(only)) == 0 &&
+                ::bind(socket, (sockaddr*)&address, sizeof(address)) == 0 && set_nonblocking(socket);
+        };
+        if (inet_pton(AF_INET6, hcfg.bind6.c_str(), &address.sin6_addr) != 1 ||
+            (!IN6_IS_ADDR_LOOPBACK(&address.sin6_addr) && (address.sin6_addr.u.Byte[0] & 0xe0) != 0x20) ||
+            !bind6(tcp6, SOCK_STREAM, hcfg.listenTcpPort) || ::listen(tcp6, 8) ||
+            !bind6(udp6, SOCK_DGRAM, hcfg.listenUdpPort)) {
+            sock_close(tcp6); sock_close(udp6);
+            tcp6 = udp6 = INVALID_SOCKET;
+            logf("IPv6 监听不可用，保留 IPv4 服务，请重新检测地址");
+        } else tune_buffers(udp6, "IPv6 UDP");
+    }
     logf("被控端：监听 TCP %u / UDP %u -> 转发目标 %s",
          hcfg.listenTcpPort, hcfg.listenUdpPort, hcfg.targetHost.c_str());
 
@@ -1610,16 +1685,16 @@ bool Relay::Impl::start_host(const HostConfig& cfg, std::string& err) {
     return true;
 }
 
-void Relay::Impl::host_accept_tunnel() {
+void Relay::Impl::host_accept_tunnel(SOCKET listener) {
     for (;;) {
-        sockaddr_in from{};
-        int fl = sizeof(from);
-        SOCKET c = ::accept(hTcpListen, (sockaddr*)&from, &fl);
+        Peer from;
+        int fl = sizeof(from.addr);
+        SOCKET c = ::accept(listener, (sockaddr*)&from.addr, &fl);
         if (!sock_valid(c)) return;
 
         // 单客户端：已有认证会话时直接拒绝新连接，本轮不做接管。
         if (sock_valid(hTunnel)) {
-            logf("被控端：已有认证会话，拒绝新连接 %s:%u", inet_ntoa(from.sin_addr), ntohs(from.sin_port));
+            logf("被控端：已有认证会话，拒绝新连接 %s:%u", from.text().c_str(), from.port());
             sock_close(c);
             continue;
         }
@@ -1654,7 +1729,7 @@ void Relay::Impl::host_accept_tunnel() {
             pendingHandshakes.emplace(c, std::move(p));
         }
         logf("被控端：新连接 %s:%u 已发送 nonce（非阻塞握手）",
-             inet_ntoa(from.sin_addr), ntohs(from.sin_port));
+             from.text().c_str(), from.port());
     }
 }
 
@@ -1759,7 +1834,7 @@ void Relay::Impl::host_promote_pending_locked(
     sessionValid = true;
     set_tunnel_up(true);
     logf("被控端：隧道已建立并认证（%s:%u）",
-         inet_ntoa(p.from.sin_addr), ntohs(p.from.sin_port));
+         p.from.text().c_str(), p.from.port());
 
     // 单认证客户端：其余还在握手的连接全部拒绝。
     for (auto o = pendingHandshakes.begin(); o != pendingHandshakes.end();) {
@@ -1822,7 +1897,7 @@ bool Relay::Impl::host_handle_frame(uint16_t type, uint16_t sid,
                 s = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
                 if (!sock_valid(s)) { s = INVALID_SOCKET; why = "创建目标 socket 失败"; }
             }
-            if (!why && !connect_v4(s, a, 1500)) {
+            if (!why && !connect_peer(s, a, 1500)) {
                 sock_close(s);
                 why = "连接目标失败";
             }
@@ -1909,6 +1984,7 @@ void Relay::Impl::host_loop() {
     std::vector<Entry> entries;
     uint64_t lastSweepMs = now_ms();
     uint64_t lastPingMs = now_ms();
+    uint64_t lastPublicProbeMs = 0;
 
     while (!stopReq.load()) {
         pump_udp_duplicates(now_ms());
@@ -1930,6 +2006,12 @@ void Relay::Impl::host_loop() {
 
         fds.clear();
         entries.clear();
+        if (sock_valid(tcp6)) {
+            fds.push_back({ tcp6, POLLRDNORM, 0 });
+            entries.push_back({ tcp6, kHTcpListen, 0 });
+            fds.push_back({ udp6, POLLRDNORM, 0 });
+            entries.push_back({ udp6, kHUdpListen, 0 });
+        }
         fds.push_back({ hTcpListen, POLLRDNORM, 0 });
         entries.push_back({ hTcpListen, kHTcpListen, 0 });
         fds.push_back({ hUdpListen, POLLRDNORM, 0 });
@@ -1970,7 +2052,7 @@ void Relay::Impl::host_loop() {
             const Entry& e = entries[i];
 
             if (e.kind == kHTcpListen) {
-                host_accept_tunnel();
+                host_accept_tunnel(e.s);
             } else if (e.kind == kHPending) {
                 std::lock_guard<std::mutex> lk(pendingMtx);
                 auto it = pendingHandshakes.find(e.s);
@@ -1980,10 +2062,38 @@ void Relay::Impl::host_loop() {
             } else if (e.kind == kHUdpListen) {
                 for (;;) {
                     uint8_t buf[kUdpHdr + kMaxUdpPayload + 64];
-                    sockaddr_in from{};
+                    Peer from;
                     UdpReplyRoute receivedRoute;
-                    int n = hostUdpIo.recv(hUdpListen, buf, sizeof(buf), from, receivedRoute);
+                    int fl = sizeof(from.addr);
+                    int n;
+                    if (e.s == udp6) {
+                        n = ::recvfrom(udp6, (char*)buf, sizeof(buf), 0, (sockaddr*)&from.addr, &fl);
+                        receivedRoute.valid = true; // Bound to a single IPv6 address.
+                        if (n == 56 && !memcmp(buf, "MS6TEST?", 8)) {
+                            static thread_local uint64_t lastCheck = 0;
+                            const auto now = now_ms();
+                            if (now - lastCheck >= 50) {
+                                lastCheck = now;
+                                if (answer_v6_probe(buf, n, hcfg.password))
+                                    ::sendto(udp6, (char*)buf, n, 0, from.data(), from.length());
+                            }
+                            continue;
+                        }
+                    } else n = hostUdpIo.recv(hUdpListen, buf, sizeof(buf), from.addr.Ipv4, receivedRoute);
                     if (n <= 0) break;
+                    static constexpr char probePrefix[] = "MSLINK-CHECK-V1";
+                    constexpr size_t probeKind = sizeof(probePrefix) - 1;
+                    if (n == int(probeKind + 1 + 16) && !from.ipv6() && from.addr.Ipv4.sin_addr.s_addr == htonl(0x529e594b) &&
+                        buf[probeKind] == 0 && std::memcmp(buf, probePrefix, probeKind) == 0) {
+                        // Same-size response to the designated checker only, without touching session state.
+                        const auto current = now_ms();
+                        if (current - lastPublicProbeMs >= 50) {
+                            lastPublicProbeMs = current;
+                            buf[probeKind] = 1;
+                            send_udp_datagram(hUdpListen, from, buf, size_t(n), &receivedRoute, hostUdpIo.send);
+                        }
+                        continue;
+                    }
                     if (n < int(kUdpHdr) || buf[0] != kUdpMagic) continue;
                     const uint8_t ptype = buf[1];
                     const uint16_t fid = uint16_t(buf[2] | (buf[3] << 8));
@@ -2026,7 +2136,7 @@ void Relay::Impl::host_loop() {
 
                     if (ptype == kUdpHello) {
                         udpHelloReceived.fetch_add(1);
-                        if (send_udp_packet(hUdpListen, from, kUdpHelloAck, 0, 0,
+                        if (send_udp_packet(e.s, from, kUdpHelloAck, 0, 0,
                                             sessionKey, nullptr, 0, &receivedRoute, hostUdpIo.send)) {
                             udpHelloAckSent.fetch_add(1);
                             lastUdpSendError.store(0);
@@ -2161,7 +2271,7 @@ void Relay::Impl::host_loop() {
                         }
                     } else if (clientUdpKnown) {
                         const uint32_t seq = ++udpSeq;
-                        if (!send_udp_packet(hUdpListen, clientUdpAddr, kUdpData, fid,
+                        if (!send_udp_packet(clientUdpAddr.ipv6() ? udp6 : hUdpListen, clientUdpAddr, kUdpData, fid,
                                         seq, sessionKey,
                                         buf, size_t(n), &clientUdpRoute, hostUdpIo.send)) {
                             udpReplyErrors.fetch_add(1);
@@ -2169,7 +2279,7 @@ void Relay::Impl::host_loop() {
                             continue;
                         }
                         // 抗丢包：下行副本（视频是丢包的主要受害者）。被控端可开关。
-                        queue_udp_duplicate(hUdpListen, clientUdpAddr, &clientUdpRoute, true,
+                        queue_udp_duplicate(clientUdpAddr.ipv6() ? udp6 : hUdpListen, clientUdpAddr, &clientUdpRoute, true,
                                             kUdpData, fid, seq, buf, size_t(n),
                                             it->second.targetPort);
                     } else {
@@ -2214,6 +2324,8 @@ void Relay::Impl::host_loop() {
     sock_close(hTunnel);
     sock_close(hTcpListen);
     sock_close(hUdpListen);
+    sock_close(tcp6); sock_close(udp6);
+    tcp6 = udp6 = INVALID_SOCKET;
     {
         std::lock_guard<std::mutex> lk(pendingMtx);
         host_close_pending_locked();

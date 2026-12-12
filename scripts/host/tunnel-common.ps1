@@ -99,6 +99,7 @@ function Get-MslinkHostSettings {
         Password = $password
         Target   = $target
         Bind     = $bind
+        Bind6    = [string]$cfg['bind6']
         Root     = $Root
     }
 }
@@ -107,7 +108,7 @@ function Get-MslinkHostSettings {
 function Get-MslinkHostArguments {
     param([Parameter(Mandatory = $true)]$Settings)
 
-    return @(
+    $arguments = @(
         'host',
         '--tcp', [string]$Settings.TcpPort,
         '--udp', [string]$Settings.UdpPort,
@@ -115,6 +116,14 @@ function Get-MslinkHostArguments {
         '--target', [string]$Settings.Target,
         '--bind', [string]$Settings.Bind
     )
+    if ($Settings.Bind6 -and $Settings.Bind6 -ne 'off' -and $Settings.Password.Length -ge 12) {
+        $v6 = $null
+        if ([Net.IPAddress]::TryParse($Settings.Bind6,[ref]$v6) -and
+            $v6.AddressFamily -eq 'InterNetworkV6' -and ($v6.GetAddressBytes()[0] -band 224) -eq 32) {
+            $arguments += @('--bind6',$v6.ToString())
+        }
+    }
+    return $arguments
 }
 
 function Start-MslinkTunnel {

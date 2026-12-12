@@ -11,7 +11,7 @@
   <link rel="alternate" hreflang="en" href="https://ministream.jianhx.com/en.html">
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js?v=2.3.3" defer></script>
+  <script src="script.js?v=2.3.5" defer></script>
   <title>MiniStream 2.3 — 为中国玩家打造的低延迟游戏串流</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
@@ -21,7 +21,7 @@
   <meta property="og:url" content="https://ministream.jianhx.com/">
   <meta property="og:image" content="https://ministream.jianhx.com/assets/social-card.svg">
   <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MiniStream","softwareVersion":"2.3.3","applicationCategory":"MultimediaApplication","operatingSystem":"Windows","url":"https://ministream.jianhx.com/","downloadUrl":"https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.3","description":"Windows game and desktop streaming based on Sunshine and Moonlight, with native workspaces and a self-hosted mslink tunnel.","codeRepository":"https://github.com/jianhx189/jianhx-game-stream"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MiniStream","softwareVersion":"2.3.5","applicationCategory":"MultimediaApplication","operatingSystem":"Windows","url":"https://ministream.jianhx.com/","downloadUrl":"https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.5","description":"Windows game and desktop streaming based on Sunshine and Moonlight, with native workspaces and a self-hosted mslink tunnel.","codeRepository":"https://github.com/jianhx189/jianhx-game-stream"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如何通过邀请连接到游戏主机？","acceptedAnswer":{"@type":"Answer","text":"局域网模式自动选取网卡地址。使用 FRP 时填入穿透后的 IPv4，并按实际映射填写公网端口。生成邀请后私发给装有主控端的 Windows 电脑，在浏览器中打开即可启动连接。"}},{"@type":"Question","name":"FRP 的公网端口和本机端口不同怎么填？","acceptedAnswer":{"@type":"Answer","text":"勾选自定义公网与内网端口映射，按 TCP、UDP 各填一组。把代理段合并到自己的 frpc 配置，再从外网主控端测试 TCP 和 UDP。"}}]}</script>
 </head>
 <body>
@@ -46,7 +46,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="status-dot"></span>MINISTREAM 2.3 / WINDOWS</div>
         <h1 id="hero-title">为中国玩家打造，<br>让远程游戏串流<span>更流畅。</span></h1>
-        <p class="lead">让家里的 Windows 游戏主机随时开局。同一网络自动选址，跨网可分别设置 TCP 与 UDP 的 FRP 端口，再用一条专属邀请连接。</p>
+        <p class="lead">让家里的 Windows 游戏主机随时开局。局域网直接连，跨网可选公网 IPv4、IPv6 或自建 FRP。导入邀请，实测线路再开玩。</p>
         <div class="actions">
           <a class="button primary" href="#download">下载 MiniStream 2.3 <span aria-hidden="true">↓</span></a>
           <a class="button ghost" href="tutorial.html">从第一次连接开始 <span aria-hidden="true">→</span></a>
@@ -91,7 +91,7 @@
         <article class="workbench host">
           <div class="card-top"><span class="card-number">02 / HOST</span><span class="tag">被控端</span></div>
           <h3>从服务，到链路。</h3>
-          <p>选局域网或 FRP 模板，一键复制主控端要填的地址、端口与隧道口令。</p>
+          <p>自动检测可用地址，选择连接方式，生成一条专属邀请。</p>
           <ul class="metric-list">
             <li><span>连接监测</span><b>认证客户端、RTT、抖动与吞吐</b></li>
             <li><span>本机自检</span><b>Sunshine、TCP/UDP、防火墙、登录自启</b></li>
@@ -129,31 +129,27 @@
       <div class="flow" aria-label="连接架构：被控端经 mslink 连接主控端">
         <article class="flow-node"><span>01 / HOST</span><h3>Sunshine</h3><p>运行游戏与桌面<br>采集画面和声音</p><small>被控端 · Windows</small></article>
         <div class="flow-link" aria-hidden="true"><span>信令 / 媒体 / 控制</span><b>→</b></div>
-        <article class="flow-node tunnel"><span>02 / YOUR ROUTE</span><h3>mslink</h3><p>1 × TCP + 1 × UDP</p><small>局域网 / 自己配置的 FRP</small></article>
+        <article class="flow-node tunnel"><span>02 / YOUR ROUTE</span><h3>mslink</h3><p>1 × TCP + 1 × UDP</p><small>局域网 / IPv4 / IPv6 / 自建 FRP</small></article>
         <div class="flow-link" aria-hidden="true"><span>自有可达网络</span><b>→</b></div>
         <article class="flow-node"><span>03 / CONTROLLER</span><h3>Moonlight</h3><p>接收画面与声音<br>回传键鼠操作</p><small>主控端 · Windows</small></article>
       </div>
-      <div class="route-note"><b>先局域网，再跨网络。</b><p>同一网络优先使用主机局域网 IPv4。跨网络需要配置可达的 FRP 或其他可信网络，并分别处理 TCP、UDP 映射与防火墙。端口更少不代表延迟一定更低，UDP 代理的底层传输取决于实际配置。</p></div>
+      <div class="route-note"><b>先局域网，再跨网络。</b><p>同一网络优先使用主机局域网 IPv4。跨网可选 UPnP、手动映射、IPv6 直连或 FRP。端口更少不代表延迟一定更低，UDP 代理的底层传输取决于实际配置。</p></div>
     </section>
 
     <section class="wrap section" id="download">
       <div class="release-strip">
-        <div><div class="eyebrow">04 / DOWNLOAD</div><h2>MiniStream 2.3</h2><p id="release-info" aria-live="polite">下载目标 v2.3.3 · 发布清单与 SHA-256 以 GitHub Release 为准。</p></div>
+        <div><div class="eyebrow">04 / DOWNLOAD</div><h2>MiniStream 2.3</h2><p id="release-info" aria-live="polite">下载目标 v2.3.5 · 发布清单与 SHA-256 以 GitHub Release 为准。</p></div>
         <a class="button ghost" href="changelog.html">查看 2.3 更新 <span aria-hidden="true">→</span></a>
       </div>
       <div class="download-grid">
-        <article class="download-card"><span class="tag">HOST / 被控端</span><h3>安装在运行游戏的电脑</h3><p>保存隧道口令与 Sunshine 管理信息，配置本机服务、端口和网络路径。</p><a class="button primary" data-file="MiniStream-Host-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.3">下载被控端 <span aria-hidden="true">↓</span></a></article>
-        <article class="download-card"><span class="tag">CLIENT / 主控端</span><h3>安装在你操作的电脑</h3><p>填写自己的地址、端口与凭据，完成配对后从设备列表进入桌面或游戏。</p><a class="button primary" data-file="MiniStream-Client-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.3">下载主控端 <span aria-hidden="true">↓</span></a></article>
+        <article class="download-card"><span class="tag">HOST / 被控端</span><h3>安装在运行游戏的电脑</h3><p>保存隧道口令与 Sunshine 管理信息，配置本机服务、端口和网络路径。</p><a class="button primary" data-file="MiniStream-Host-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.5/MiniStream-Host-Setup.exe">下载被控端 <span aria-hidden="true">↓</span></a></article>
+        <article class="download-card"><span class="tag">CLIENT / 主控端</span><h3>安装在你操作的电脑</h3><p>导入被控端邀请，选择线路、调整画质，完成配对后进入桌面或游戏。</p><a class="button primary" data-file="MiniStream-Client-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.5/MiniStream-Client-Setup.exe">下载主控端 <span aria-hidden="true">↓</span></a></article>
       </div>
       <p class="checksum">下载后与 GitHub Release 中的 SHA256SUMS.txt 对照，核对安装包完整性。</p>
       <article class="route-note" id="upnp-preview">
-        <h3>2.3.4 测试版 3 · UPnP 自动映射</h3>
-        <p>被控端可向支持 UPnP 的路由器申请临时端口映射。TCP 和 UDP 均通过外网校验后，才可生成公网邀请。</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.4-test.3/MiniStream-Host-UPnP-Test-Setup.exe">下载测试版被控端 <span aria-hidden="true">↓</span></a>
-          <a class="button ghost" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.4-test.3/MiniStream-Client-Network-Test-Setup.exe">下载测试版主控端 <span aria-hidden="true">↓</span></a>
-          <a class="button ghost" href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.4-test.3">测试说明与校验文件 <span aria-hidden="true">→</span></a>
-        </div>
+        <h3>2.3.5 正式版 · IPv4 和 IPv6 自由选择</h3>
+        <p>被控端检测上联网卡，可选 UPnP 临时映射或启用 IPv6 监听。收到双栈邀请后，主控端会验证 IPv6 的 TCP 握手和 UDP 回程，然后由你选线路。</p>
+        <p><a href="tutorial.html#upnp-setup">查看连接教程 →</a>　<a href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.5">GitHub 下载与校验 →</a></p>
       </article>
     </section>
 

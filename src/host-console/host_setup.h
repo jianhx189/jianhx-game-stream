@@ -62,7 +62,8 @@ inline void populateLanAddresses(QComboBox *box, const QString &bind)
         if (!flags.testFlag(QNetworkInterface::IsUp) || flags.testFlag(QNetworkInterface::IsLoopBack)) continue;
         for (const auto &entry : iface.addressEntries()) {
             const auto ip = entry.ip();
-            if (ip.protocol() != QAbstractSocket::IPv4Protocol || ip.isLinkLocal()) continue;
+            if (ip.protocol() != QAbstractSocket::IPv4Protocol || ip.isLinkLocal() ||
+                (bind=="0.0.0.0" && ip.isInSubnet(QHostAddress("198.18.0.0"),15))) continue;
             const auto value = ip.toString();
             if (bind != "0.0.0.0" && bind != value) continue;
             auto &addresses = iface.type() == QNetworkInterface::Ethernet || iface.type() == QNetworkInterface::Wifi

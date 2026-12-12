@@ -1,23 +1,23 @@
 {
   "product": "MiniStream",
-  "version": "2.3.3",
+  "version": "2.3.5",
   "channel": "stable",
-  "created_utc": "2026-11-21T16:22:56.958020+00:00",
+  "created_utc": "2026-12-12T03:53:01.997015+00:00",
   "files": [
     {
       "name": "MiniStream-Client-Setup.exe",
-      "size": 49381528,
-      "sha256": "db99d6e5f7fb80087e03e003d77771c367b01939395ab505c14a8023378dba93"
+      "size": 49465833,
+      "sha256": "fdad7def0cf689707ec0efa1981bef8e89dea03435722e0944873d6f358249e3"
     },
     {
       "name": "MiniStream-Host-Setup.exe",
-      "size": 63539841,
-      "sha256": "40dfc03f5fc709623db694572de76b2d136f097061264f914fb4967537dafd2a"
+      "size": 65304448,
+      "sha256": "01e7c045c4fb28d44f676c728b11dcde71fe8dcc877888131096d91f3aaeb1db"
     },
     {
-      "name": "MiniStream-2.3.3-Source.zip",
-      "size": 3162685,
-      "sha256": "fcd560513659b9fc2a0bd55947bc7f8537b7efe818f39150c6146afe6fac9bac"
+      "name": "MiniStream-2.3.5-Source.zip",
+      "size": 3180366,
+      "sha256": "89d18338cead232e6c8c27352aa778bbe6738daaa8d9fa19b680faa9d046a36d"
     }
   ],
   "sources": {
@@ -28,39 +28,32 @@
     "sunshine_commit": "63d35f702ee9e362e43263742981836ec0710384",
     "sunshine_source": "https://github.com/LizardByte/Sunshine/archive/63d35f702ee9e362e43263742981836ec0710384.tar.gz",
     "submodules": [
-      " 8d9fefd7b810f2541f78cc7a8ccbd185bc84c7a5 app/SDL_GameControllerDB (remotes/origin/docs-364-g8d9fefd)",
-      " 04053843c90c4268583f2496b997d54d59f03957 moonlight-common-c/moonlight-common-c (heads/master)",
-      " aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1 moonlight-common-c/moonlight-common-c/enet (v1.3.15-118-gaca8784)",
-      " b1e3c22ca0cdc0bb83e3cd6ed1a2fc77869ed99a moonlight-common-c/moonlight-common-c/nanors (b1e3c22)",
-      " 920c097ffa742e2968290f15d4dde6693aec02e5 qmdnsengine/qmdnsengine (0.1.0-82-g920c097)"
+      " 8d9fefd7b810f2541f78cc7a8ccbd185bc84c7a5 app/SDL_GameControllerDB",
+      " 04053843c90c4268583f2496b997d54d59f03957 moonlight-common-c/moonlight-common-c",
+      " aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1 moonlight-common-c/moonlight-common-c/enet",
+      " b1e3c22ca0cdc0bb83e3cd6ed1a2fc77869ed99a moonlight-common-c/moonlight-common-c/nanors",
+      " 920c097ffa742e2968290f15d4dde6693aec02e5 qmdnsengine/qmdnsengine"
     ]
   },
-  "compiler": "MSVC 14.44 x64 / Qt 6.9.3",
-  "privacy": "Private configuration, Sunshine config, logs, dumps and state files excluded; explicit package input scan passed.",
+  "compiler": "MSVC 14.44 x64 / Qt 6.9.3 / Inno Setup 6",
   "verification": {
-    "version": "2.3.3",
+    "version": "2.3.5",
     "passed": true,
-    "results": [
-      {
-        "name": "Isolated Qt/SDL checks",
-        "status": "passed",
-        "evidence": "12 checks including update version normalization, client setup asset presence, default system key policy, invitation, preferences and sidebar event"
-      },
-      {
-        "name": "Windows packaging",
-        "status": "passed",
-        "evidence": "MSVC/Qt and Inno Setup compiled both roles for version 2.3.3."
-      }
-    ],
-    "not_covered": [
-      "Physical Windows logo key on a real remote game session",
-      "Clean install or in-place upgrade of both new executables"
+    "scope": [
+      "Windows x64 release builds",
+      "IPv4 external TCP and UDP checks while FlClash active",
+      "STUN and pinned HTTPS",
+      "UPnP simulated router regression and live IPv4 mapping via test.3 module",
+      "IPv6 loopback TCP/UDP tunnel, authenticated probe and wrong-key rejection",
+      "IPv6 invitation rejection and dual-stack selection UI",
+      "host setup and rollback",
+      "browser invitation validation"
     ]
   },
   "limits": [
-    "Clean Win10/Win11 installation and all driver combinations not comprehensively covered",
-    "Long-duration cross-network media/input testing remains ongoing",
-    "Custom tunnel/key exchange is not an independently audited encrypted VPN"
+    "Public IPv6 across separate networks and extended gameplay unverified",
+    "Requires IPv6 inbound access; no coordinated NAT punching",
+    "Media is not encrypted"
   ],
   "package_input_files": {
     "client": [
@@ -110,6 +103,31 @@
         "sha256": "2ae215743ca9c9c5ccfe4d53856e582c234a300a3186fc987c1d2bbe0738c50a"
       },
       {
+        "path": "generic/qtuiotouchplugin.dll",
+        "size": 103136,
+        "sha256": "6e9784408b75adc57a28527e6ebc24baada0e90fb5bf4946ccb9798bd8784057"
+      },
+      {
+        "path": "imageformats/qgif.dll",
+        "size": 48352,
+        "sha256": "cee83c066006c46f8dee16f33e524bac12f166ac667f4a86956473e8e207d68b"
+      },
+      {
+        "path": "imageformats/qico.dll",
+        "size": 46816,
+        "sha256": "82afc4eb27771e452a39fdc896bc638a138a0afb820d1b813b36cabba48c178d"
+      },
+      {
+        "path": "imageformats/qjpeg.dll",
+        "size": 576736,
+        "sha256": "43ca4ed440f9f03e79f75fd76905e3350ec4008650d02d7041fdd2ac4043dfd2"
+      },
+      {
+        "path": "imageformats/qsvg.dll",
+        "size": 39648,
+        "sha256": "f613467380c982c166f573ce7e0a35243ef49a4ae253dcfa07e0f781d8f73bbe"
+      },
+      {
         "path": "libcrypto-3-x64.dll",
         "size": 6971392,
         "sha256": "9b2341894692e51c1d029dff0b58a28992ccc5c1950c40119d5de470ccd81809"
@@ -131,8 +149,8 @@
       },
       {
         "path": "MiniStream.exe",
-        "size": 3319296,
-        "sha256": "d7495b7f774f4021309636f9767bb297cf716d27b79737eb57875c35f5499e3a"
+        "size": 3304960,
+        "sha256": "412433279f65fee1338c376a2a6659a5f4b6f6983e59611faae1a749f7404f2a"
       },
       {
         "path": "ministream.ico",
@@ -165,239 +183,19 @@
         "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18"
       },
       {
-        "path": "opus.dll",
-        "size": 481792,
-        "sha256": "64d7bacab9a026ee4879ec9bfc8fae2b2a52802aa96ed34d4a240541ec74ad32"
-      },
-      {
-        "path": "Qt6Core.dll",
-        "size": 10023136,
-        "sha256": "b6c6bedca4e798f9a6cfae20946688ab0a0c3dbd7de605951b0ffb7b679e4f53"
-      },
-      {
-        "path": "Qt6Gui.dll",
-        "size": 9497312,
-        "sha256": "569f50c8fde5e3841197e4f44bc4673b330e2f8744391f36f0dccc17fc858f03"
-      },
-      {
-        "path": "Qt6LabsPlatform.dll",
-        "size": 282336,
-        "sha256": "b19e0d943bd144aef31d32e68e7a42d55a75666cd73eede85cd0b281c31f0727"
-      },
-      {
-        "path": "Qt6LabsQmlModels.dll",
-        "size": 162528,
-        "sha256": "994d0ce4597ea9980bde7e9781712c60633323f7348507196a6cb9677aab89bd"
-      },
-      {
-        "path": "Qt6Network.dll",
-        "size": 1735392,
-        "sha256": "dcd4d0951de4f8a7d8609dd2f44cb32cc7fd507c7562b635346df2de6707374b"
-      },
-      {
-        "path": "Qt6OpenGL.dll",
-        "size": 1972960,
-        "sha256": "2dbcc6b28480c186fd0c9f47b1987e85da3487861e1e0e76326b2cb68e183e81"
-      },
-      {
-        "path": "Qt6Qml.dll",
-        "size": 5308128,
-        "sha256": "aa42efbb5fb3d57bbca196f6bf82411b4b8619227328f985241ab4ff03e4591e"
-      },
-      {
-        "path": "Qt6QmlMeta.dll",
-        "size": 152288,
-        "sha256": "3af981d2e637a2f0ce330cefc37ff188657e65f4e513f0a50c14798b3a5a1f62"
-      },
-      {
-        "path": "Qt6QmlModels.dll",
-        "size": 765664,
-        "sha256": "77d606418d6d3e57f54f83eed963f32bd02476b75f1a8ccf0c031566160b0430"
-      },
-      {
-        "path": "Qt6QmlWorkerScript.dll",
-        "size": 77536,
-        "sha256": "a56c80a3baa876cf9713f8ffc694544c44bdc788a37dafaa66e470cbb08a7eb3"
-      },
-      {
-        "path": "Qt6Quick.dll",
-        "size": 6428384,
-        "sha256": "1213d2ff0583399be7b87c0aa8ccc9a7e7d824f3b93f555f58cbecdb82d76d60"
-      },
-      {
-        "path": "Qt6QuickControls2.dll",
-        "size": 100064,
-        "sha256": "211353f2cb5e662d4563e5f4125602f35348e01c7268ff95016a6776abb10b31"
-      },
-      {
-        "path": "Qt6QuickControls2Basic.dll",
-        "size": 1716448,
-        "sha256": "ae4b02e205f2528248390be7d18f3216da277e276ad6241a2b0cfe3efe1bfa01"
-      },
-      {
-        "path": "Qt6QuickControls2BasicStyleImpl.dll",
-        "size": 63200,
-        "sha256": "c5a9981b061fe01bb915bee4dda7f9ab9985370a0ec9509bfbc31031c62a17c9"
-      },
-      {
-        "path": "Qt6QuickControls2FluentWinUI3StyleImpl.dll",
-        "size": 192224,
-        "sha256": "a640ea30005b7b41ab5f6e0115f026b4ad855825c63fddca9ce9afdb33bb14d0"
-      },
-      {
-        "path": "Qt6QuickControls2Fusion.dll",
-        "size": 1458400,
-        "sha256": "956a09dd45724be51f00cfc6b7241a081ba62e1ef838ce055cccfad353ed7f28"
-      },
-      {
-        "path": "Qt6QuickControls2FusionStyleImpl.dll",
-        "size": 177888,
-        "sha256": "e1e8cb837a15c483a175d1d55999d6bd8c5ed950a5fa438fd78bf131e17de463"
-      },
-      {
-        "path": "Qt6QuickControls2ImagineStyleImpl.dll",
-        "size": 51424,
-        "sha256": "087a1badc770a17f832fd5bbd8b3da69d159e225ef47076f0fcddc7e1f2a0e1d"
-      },
-      {
-        "path": "Qt6QuickControls2Impl.dll",
-        "size": 291552,
-        "sha256": "2d109b9a72b0badf64dbff4f3cfd2f266f83651307b3139da6359655a96af7d8"
-      },
-      {
-        "path": "Qt6QuickControls2Material.dll",
-        "size": 1752288,
-        "sha256": "63e83548448ebc065e035d99566a026948f10ddf8e4a01b352878cd8f14f5a18"
-      },
-      {
-        "path": "Qt6QuickControls2MaterialStyleImpl.dll",
-        "size": 297184,
-        "sha256": "4c9d00920342fba7022447ab1a50de6800cbd1b4391a27df93124fac670189b7"
-      },
-      {
-        "path": "Qt6QuickControls2WindowsStyleImpl.dll",
-        "size": 52448,
-        "sha256": "81e81483d99f721038aeddc046ccce324b4a267213c07756ea2ab4cfec5e0dd1"
-      },
-      {
-        "path": "Qt6QuickEffects.dll",
-        "size": 420064,
-        "sha256": "f3725cde4fe20f83a86e57da8fcad7719c8eaa345963ab526b38e119b5df96de"
-      },
-      {
-        "path": "Qt6QuickLayouts.dll",
-        "size": 209120,
-        "sha256": "c196fcbbc158f4310ff6f4a0993b7a01da39fd85b03752c0d871c99818aa3bff"
-      },
-      {
-        "path": "Qt6QuickShapes.dll",
-        "size": 332000,
-        "sha256": "4d265be24f2c88d186a78ce9387c936f4076da205a2a92f535fd45b9782a9241"
-      },
-      {
-        "path": "Qt6QuickTemplates2.dll",
-        "size": 1947872,
-        "sha256": "e6f559bf7b2a3307bd29e3091ef6281761d1260222d3aa08a9970381790cad48"
-      },
-      {
-        "path": "Qt6Svg.dll",
-        "size": 607968,
-        "sha256": "da0da4afa90789bf7f7dcc61f745308b3e02af7afb74269fc2b1ac771b1f93a3"
-      },
-      {
-        "path": "Qt6Widgets.dll",
-        "size": 6540512,
-        "sha256": "36cfd5321d60623047f51bc9ce34333e1d090aca7a23b45e6c8a79f92d6a1aa6"
-      },
-      {
-        "path": "SDL2.dll",
-        "size": 340480,
-        "sha256": "b5064d6a4c4826419ff2a5e271bf17be4e33f82d1ed59f7191cf358fe5bfcda0"
-      },
-      {
-        "path": "SDL2_ttf.dll",
-        "size": 777728,
-        "sha256": "6a30e6949d6abf75d5322355be28a890a54c1ec48f2d490d0a090365b8ae982d"
-      },
-      {
-        "path": "SDL3.dll",
-        "size": 3185664,
-        "sha256": "adb5717f9159c68f48ee7fed86d5d744eca0857b3a20a085794d193cf4335ae8"
-      },
-      {
-        "path": "swscale-10.dll",
-        "size": 2548224,
-        "sha256": "fdf102ef3976b1e01ca2f7a1ea7cf8387cc1f92a920c2e777569462d9a4c99ee"
-      },
-      {
-        "path": "THIRD_PARTY_NOTICES.txt",
-        "size": 2492,
-        "sha256": "52b5d6a0be8271813217fcffc96691def04d1c2fe2c82b0740d6543c6782cbe6"
-      },
-      {
-        "path": "vccorlib140.dll",
-        "size": 352384,
-        "sha256": "19839407c3fdbc824e5bce189bf68ddf8097f12ec28b757797ffa0415c144ddd"
-      },
-      {
-        "path": "vcruntime140.dll",
-        "size": 124544,
-        "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
-      },
-      {
-        "path": "vcruntime140_1.dll",
-        "size": 49792,
-        "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
-      },
-      {
-        "path": "vcruntime140_threads.dll",
-        "size": 38528,
-        "sha256": "219915cf20822f34d5e7c1fdd4e21ae7f3396881096c51036225fb8f84b47afa"
-      },
-      {
-        "path": "generic/qtuiotouchplugin.dll",
-        "size": 103136,
-        "sha256": "6e9784408b75adc57a28527e6ebc24baada0e90fb5bf4946ccb9798bd8784057"
-      },
-      {
-        "path": "imageformats/qgif.dll",
-        "size": 48352,
-        "sha256": "cee83c066006c46f8dee16f33e524bac12f166ac667f4a86956473e8e207d68b"
-      },
-      {
-        "path": "imageformats/qico.dll",
-        "size": 46816,
-        "sha256": "82afc4eb27771e452a39fdc896bc638a138a0afb820d1b813b36cabba48c178d"
-      },
-      {
-        "path": "imageformats/qjpeg.dll",
-        "size": 576736,
-        "sha256": "43ca4ed440f9f03e79f75fd76905e3350ec4008650d02d7041fdd2ac4043dfd2"
-      },
-      {
-        "path": "imageformats/qsvg.dll",
-        "size": 39648,
-        "sha256": "f613467380c982c166f573ce7e0a35243ef49a4ae253dcfa07e0f781d8f73bbe"
-      },
-      {
         "path": "networkinformation/qnetworklistmanager.dll",
         "size": 71904,
         "sha256": "9a00977c2406a0cacfd25e24e9f32d7d2721a8e125f7576def00307a5850d067"
       },
       {
+        "path": "opus.dll",
+        "size": 481792,
+        "sha256": "64d7bacab9a026ee4879ec9bfc8fae2b2a52802aa96ed34d4a240541ec74ad32"
+      },
+      {
         "path": "platforms/qwindows.dll",
         "size": 925920,
         "sha256": "133983755958a0f4d955b4a6f3712a014ac62351ec5edd3c32b802094f66ac96"
-      },
-      {
-        "path": "tls/qcertonlybackend.dll",
-        "size": 103136,
-        "sha256": "9f03bd4a3fb9779439bbea7b151fbbadf556541e56a7493481a5140625c4da7f"
-      },
-      {
-        "path": "tls/qschannelbackend.dll",
-        "size": 259296,
-        "sha256": "33d5b218ffbe581742fd07dd2da5b7394b66f41161235e785642bbcb2b5834e2"
       },
       {
         "path": "qml/QML/plugins.qmltypes",
@@ -408,36 +206,6 @@
         "path": "qml/QML/qmldir",
         "size": 114,
         "sha256": "0ba0b60157111b988cc583b73ceb445a2d0c8633179513e284ede7a2794bce70"
-      },
-      {
-        "path": "qml/QtQml/plugins.qmltypes",
-        "size": 6205,
-        "sha256": "ac842bb44683610354ba7cc3ced60b9424e3d6a16d0174a2c900e4b9cef2d247"
-      },
-      {
-        "path": "qml/QtQml/qmldir",
-        "size": 253,
-        "sha256": "4487f30737a083fa69c5b9d408fc29856908cb50956a0652db50c47b9683a289"
-      },
-      {
-        "path": "qml/QtQml/qmlplugin.dll",
-        "size": 31456,
-        "sha256": "013d3dd4b8c0a92dc5b433f840c9e199841be48c93b846e070ab344c0d6c2ef4"
-      },
-      {
-        "path": "qml/QtQuick/plugins.qmltypes",
-        "size": 556221,
-        "sha256": "69ed90d6320cd299d34366836383254cd7d297c8f7605250446219da536c7c82"
-      },
-      {
-        "path": "qml/QtQuick/qmldir",
-        "size": 215,
-        "sha256": "137c386f9b2ba49fb3a3417b55096f6f1bd15a794a98613a862b490a6fe4fa79"
-      },
-      {
-        "path": "qml/QtQuick/qtquick2plugin.dll",
-        "size": 31456,
-        "sha256": "3e615f0f7fe85ce6e47a8c8e4dc7110a2d99ea7f641a5a4fa11f21c33975af21"
       },
       {
         "path": "qml/Qt/labs/platform/labsplatformplugin.dll",
@@ -470,6 +238,21 @@
         "sha256": "313cec98e20382271b7627998f3afba3cbb1c69bc05204728406517000db0247"
       },
       {
+        "path": "qml/QtQml/plugins.qmltypes",
+        "size": 6205,
+        "sha256": "ac842bb44683610354ba7cc3ced60b9424e3d6a16d0174a2c900e4b9cef2d247"
+      },
+      {
+        "path": "qml/QtQml/qmldir",
+        "size": 253,
+        "sha256": "4487f30737a083fa69c5b9d408fc29856908cb50956a0652db50c47b9683a289"
+      },
+      {
+        "path": "qml/QtQml/qmlplugin.dll",
+        "size": 31456,
+        "sha256": "013d3dd4b8c0a92dc5b433f840c9e199841be48c93b846e070ab344c0d6c2ef4"
+      },
+      {
         "path": "qml/QtQml/WorkerScript/plugins.qmltypes",
         "size": 1358,
         "sha256": "520febb8b3efd6a08ca58620a3406ec8e59b186e855af2508cdd905a38d97e77"
@@ -483,81 +266,6 @@
         "path": "qml/QtQml/WorkerScript/workerscriptplugin.dll",
         "size": 31456,
         "sha256": "4fab32bc679eb6a4254321775aa5834fac8a9e7e7218e8ac5c30a792a625854b"
-      },
-      {
-        "path": "qml/QtQuick/Controls/plugins.qmltypes",
-        "size": 215,
-        "sha256": "a96c7bf5832767bdc9d91e2290a3920aec3abfbf2e3814bce38b49483f16f84a"
-      },
-      {
-        "path": "qml/QtQuick/Controls/qmldir",
-        "size": 667,
-        "sha256": "5919bda2e85c7312b3091e368e42fb75e29a2a8ccfcb6a529575c85b0693d79e"
-      },
-      {
-        "path": "qml/QtQuick/Controls/qtquickcontrols2plugin.dll",
-        "size": 41696,
-        "sha256": "d79d6039a546c99e49e5bc733dd89bcc71fddfa9004611f52ababdb93f5e8ba0"
-      },
-      {
-        "path": "qml/QtQuick/Layouts/plugins.qmltypes",
-        "size": 20303,
-        "sha256": "59f413c264c612c7e10df5c7f8c13b0f02c83774b0f29c9a82cbe6ea0660d5f9"
-      },
-      {
-        "path": "qml/QtQuick/Layouts/qmldir",
-        "size": 250,
-        "sha256": "be7bc0d0defd3037fd4493987ade323210f191bad527255eb32d1df15b1b8edf"
-      },
-      {
-        "path": "qml/QtQuick/Layouts/qquicklayoutsplugin.dll",
-        "size": 31456,
-        "sha256": "5c8c06b787fe9901c3cdf6d47b5418ac9365cd25dfa08c8014d635e3326d65f9"
-      },
-      {
-        "path": "qml/QtQuick/Shapes/plugins.qmltypes",
-        "size": 16532,
-        "sha256": "04cf5fc3da1bbdbca18d14284ab42049c5da1d430714fa8eeac0670997363105"
-      },
-      {
-        "path": "qml/QtQuick/Shapes/qmldir",
-        "size": 207,
-        "sha256": "de2dab12c07574207db93315ebf5bd6ec6656d1aa506df756328f73342b2a7f9"
-      },
-      {
-        "path": "qml/QtQuick/Shapes/qmlshapesplugin.dll",
-        "size": 31456,
-        "sha256": "7f68d5dafafca0b1268f3334df89e7f596ffb8c1854f015c8cdcbf6a47c88437"
-      },
-      {
-        "path": "qml/QtQuick/Templates/plugins.qmltypes",
-        "size": 260008,
-        "sha256": "a7434eb058c9eb5e550ad3ecef03aed199db8397ebe21c42ca3d77bc5da42359"
-      },
-      {
-        "path": "qml/QtQuick/Templates/qmldir",
-        "size": 254,
-        "sha256": "acb0a8aebbcc9f8c4af567294f599aeed625cf378e790fba4fd024b10391be17"
-      },
-      {
-        "path": "qml/QtQuick/Templates/qtquicktemplates2plugin.dll",
-        "size": 31968,
-        "sha256": "10b5116777795d6c9e5c2d4591300412cbc40574dd6d030df7ba2b0e048b51a0"
-      },
-      {
-        "path": "qml/QtQuick/Window/qmldir",
-        "size": 213,
-        "sha256": "cf518c3574e25f91acaec7ad8831e28c18fccfe15411672ea56809b2eb94077c"
-      },
-      {
-        "path": "qml/QtQuick/Window/quickwindow.qmltypes",
-        "size": 215,
-        "sha256": "a96c7bf5832767bdc9d91e2290a3920aec3abfbf2e3814bce38b49483f16f84a"
-      },
-      {
-        "path": "qml/QtQuick/Window/quickwindowplugin.dll",
-        "size": 32480,
-        "sha256": "7e849409f7b9ee430dcc05a9b5ff564b6085486739cf9f9f47464bebeed7e63b"
       },
       {
         "path": "qml/QtQuick/Controls/Basic/AbstractButton.qml",
@@ -673,6 +381,21 @@
         "path": "qml/QtQuick/Controls/Basic/HorizontalHeaderView.qml",
         "size": 1515,
         "sha256": "a20e12d2e657e69060ec6b823bd111c4689e45553be5bdea2c492fe6f0200499"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Basic/impl/plugins.qmltypes",
+        "size": 4205,
+        "sha256": "30002e27f8c263cb85584d7dd5f19475515321e0be327a124ca68913f5216021"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Basic/impl/qmldir",
+        "size": 322,
+        "sha256": "d6e86f04ec9feaf10bfa1b03be182ebd92dfcb4aee5a837c2e8a8d485d92dfc5"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Basic/impl/qtquickcontrols2basicstyleimplplugin.dll",
+        "size": 31456,
+        "sha256": "9419bdd4092bd318eac7a732e265ad3950bf8a19d37ce025b215b17e442d01d7"
       },
       {
         "path": "qml/QtQuick/Controls/Basic/ItemDelegate.qml",
@@ -970,6 +693,56 @@
         "sha256": "7582ce3317ebcd36752f2531d2427630c7f44b685792c5de0e05918174086512"
       },
       {
+        "path": "qml/QtQuick/Controls/Fusion/impl/ButtonPanel.qml",
+        "size": 1528,
+        "sha256": "26ae2f2113b50dc704068ba814df1fc7f8ee6fbe59b42e400799c3dc94d30a87"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/CheckIndicator.qml",
+        "size": 2112,
+        "sha256": "8169ea708c7539aac65bed100f2118f33e2a039a21656d0782605b63d28bf490"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/plugins.qmltypes",
+        "size": 2737,
+        "sha256": "702200247ed4558e3cdec87d4048cbd235a68d1781cb6b6c9f7fde73d1422650"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/qmldir",
+        "size": 869,
+        "sha256": "b0551d554f4591100bf44ab1975b58ed76a4fd4607750b650fced2d1ad3ec4b7"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/qtquickcontrols2fusionstyleimplplugin.dll",
+        "size": 31456,
+        "sha256": "fec3c5f1fefb0341f2ddd2f27897379ea9168239e2903f867e942be63b07cf5b"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/RadioIndicator.qml",
+        "size": 1529,
+        "sha256": "affe8147613ca877802b3e78ac3df05deffa8583e546c8bbd33b40ecb452b4fa"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/SliderGroove.qml",
+        "size": 2096,
+        "sha256": "e3e36cca1a6eb1c32b471184c7cf8874e2bb6fa5c1c81dcd31563800bbf0c952"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/SliderHandle.qml",
+        "size": 1576,
+        "sha256": "5d48628ab095914deb6a4fa60c62eedf6b985ce5f2f688da70903aaa2fe5a43e"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/SwitchIndicator.qml",
+        "size": 3785,
+        "sha256": "22eae89b0218751dc390bb5c4e5c5f3c97b7f2578d0c7f78f2ef1f4ea30a948c"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Fusion/impl/TextFieldBackground.qml",
+        "size": 941,
+        "sha256": "414bd7e5ffb0332789581fff0a055f93c6187eaed19463f607d548d21cf5ac08"
+      },
+      {
         "path": "qml/QtQuick/Controls/Fusion/ItemDelegate.qml",
         "size": 1577,
         "sha256": "b292fd7c256acc8b18fd3ea43d842ce8185323cf984ae92a065416a5baa7c143"
@@ -1255,6 +1028,66 @@
         "sha256": "644993daac7f405a3919a03891b92283efaa71be2c49defa163667c26c50a1a6"
       },
       {
+        "path": "qml/QtQuick/Controls/Material/impl/BoxShadow.qml",
+        "size": 1722,
+        "sha256": "7184f77e4df7a912fd84662152763db2cf9febdd15d9f514ca1bc0416da14d03"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/CheckIndicator.qml",
+        "size": 2512,
+        "sha256": "512503a79f2b618c5dce49bc8b8211b019df02f385b452604b2e9f7609acc658"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/CursorDelegate.qml",
+        "size": 990,
+        "sha256": "c7d7c54555cb7830bc3a5372518f5c42c8dd2529cd86015088a7a3fa9dd0a69d"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/ElevationEffect.qml",
+        "size": 8644,
+        "sha256": "c96e191587c58f9629f9794cd354124cc0c2a103c905cf811c4ee8e66ce6fdb2"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/plugins.qmltypes",
+        "size": 11196,
+        "sha256": "788c6032db416b280bd732812960e8ab261986f3b7fcd3b8d01c76694b9be514"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/qmldir",
+        "size": 1091,
+        "sha256": "861014f21bb3794921fc5285b54443f3a589e9b8be454d9af7af8fbc2c3351b1"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/qtquickcontrols2materialstyleimplplugin.dll",
+        "size": 31456,
+        "sha256": "a1b47e807820252fbe1d6333b11800149a6ba9ab0219ce398f985d4d407b7d51"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/RadioIndicator.qml",
+        "size": 1523,
+        "sha256": "b744854b50e2ca81d761dea1984b324f5b0dd6a7ca7bdd6af6d8e8616bbda4ea"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/RectangularGlow.qml",
+        "size": 6681,
+        "sha256": "7de16148d42c6f299888d2bcfcad77b3b0cc20ca1a70357b5a32498b9a2a3ae4"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/RoundedElevationEffect.qml",
+        "size": 1763,
+        "sha256": "bb3498a1fb540fc1dffc93d4ef0117a9eb0d71069d64ffec2e9b367cad57e305"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/SliderHandle.qml",
+        "size": 1234,
+        "sha256": "6ffa0657d05ec74fd6e1b482834d7f9b7c6bf41aeb7292937c1ffba82c934643"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Material/impl/SwitchIndicator.qml",
+        "size": 4223,
+        "sha256": "2b34f992b4fad90d6aee6613cba1eca1eb7a85cfc4189895691515d234044651"
+      },
+      {
         "path": "qml/QtQuick/Controls/Material/ItemDelegate.qml",
         "size": 1903,
         "sha256": "b1294a456491b4b66b77e21b2f0f0ac58d319dab00c4db92aea1283477d04139"
@@ -1465,6 +1298,21 @@
         "sha256": "bcc32016734780537d86d3520881bce6f17c90d6b4566f63c28b7d2b2fb8930a"
       },
       {
+        "path": "qml/QtQuick/Controls/plugins.qmltypes",
+        "size": 215,
+        "sha256": "a96c7bf5832767bdc9d91e2290a3920aec3abfbf2e3814bce38b49483f16f84a"
+      },
+      {
+        "path": "qml/QtQuick/Controls/qmldir",
+        "size": 667,
+        "sha256": "5919bda2e85c7312b3091e368e42fb75e29a2a8ccfcb6a529575c85b0693d79e"
+      },
+      {
+        "path": "qml/QtQuick/Controls/qtquickcontrols2plugin.dll",
+        "size": 41696,
+        "sha256": "d79d6039a546c99e49e5bc733dd89bcc71fddfa9004611f52ababdb93f5e8ba0"
+      },
+      {
         "path": "qml/QtQuick/Controls/Windows/ApplicationWindow.qml",
         "size": 262,
         "sha256": "168426a51c845acb799d55d15d66d969b6594e5fd2b321809dd7da6ad10bc837"
@@ -1503,6 +1351,61 @@
         "path": "qml/QtQuick/Controls/Windows/GroupBox.qml",
         "size": 243,
         "sha256": "bb648f2fc0956833fe107ae81ad0966a4d9a62f2fe9243a2500e5e67db01542d"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/images/checkmark.png",
+        "size": 200,
+        "sha256": "e5e41ac0591e82110a68f162118267e9a2ca218c1ecfe5c86e8a1ee3bdf4d98b"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/images/checkmark@2x.png",
+        "size": 252,
+        "sha256": "31d03a9ab468d6ede3c730bee83099c207202d3e5715735fec452fc5a4bf336a"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/images/checkmark@3x.png",
+        "size": 321,
+        "sha256": "d8d024453ec3ba9a000acd9bd1158cbf11cfa3f44f5b836c4d625edd014039b5"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/images/menuarrow.png",
+        "size": 165,
+        "sha256": "68c6ee2c698caaa9ef1e35cefc862148fc3fe69938b5a04917fd91ae6dff1b09"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/images/menuarrow@2x.png",
+        "size": 185,
+        "sha256": "35aa2b3e9967c09aa9b94992cf90d0d3fe0a4523845fede44a74095256d3004c"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/images/menuarrow@3x.png",
+        "size": 205,
+        "sha256": "25ebf2be72c30407f571c0f261114b63427f9573750453d8bdc9427538fd46f3"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/impl/CheckIndicator.qml",
+        "size": 657,
+        "sha256": "b132c21c7fb661cf0c22a3c2674439ab249757f3b90e72c1689415b22fc3fe17"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/impl/qmldir",
+        "size": 498,
+        "sha256": "8eff4b2d81b9ae4983f66bade6cc5956d61782e8264fb082850a88d9f98c05b4"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/impl/qtquickcontrols2windowsstyleimplplugin.dll",
+        "size": 31456,
+        "sha256": "55e874048cfe3eb4eac9301b00ab9ca2fcae26f2033a3bb65a1a22b5f15271c1"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/impl/QuickControls2WindowsStyleImpl.qmltypes",
+        "size": 215,
+        "sha256": "a96c7bf5832767bdc9d91e2290a3920aec3abfbf2e3814bce38b49483f16f84a"
+      },
+      {
+        "path": "qml/QtQuick/Controls/Windows/impl/SwitchIndicator.qml",
+        "size": 2201,
+        "sha256": "4740e169f36d0d1b88e79943c29bd011dbab294971f475acfddfafbac7eac071"
       },
       {
         "path": "qml/QtQuick/Controls/Windows/ItemDelegate.qml",
@@ -1620,196 +1523,239 @@
         "sha256": "a63745f7e325ae94707967d9cec4d1840c7ecfeaecd3c118c475f8d134cefce0"
       },
       {
-        "path": "qml/QtQuick/Controls/Basic/impl/plugins.qmltypes",
-        "size": 4205,
-        "sha256": "30002e27f8c263cb85584d7dd5f19475515321e0be327a124ca68913f5216021"
+        "path": "qml/QtQuick/Layouts/plugins.qmltypes",
+        "size": 20303,
+        "sha256": "59f413c264c612c7e10df5c7f8c13b0f02c83774b0f29c9a82cbe6ea0660d5f9"
       },
       {
-        "path": "qml/QtQuick/Controls/Basic/impl/qmldir",
-        "size": 322,
-        "sha256": "d6e86f04ec9feaf10bfa1b03be182ebd92dfcb4aee5a837c2e8a8d485d92dfc5"
+        "path": "qml/QtQuick/Layouts/qmldir",
+        "size": 250,
+        "sha256": "be7bc0d0defd3037fd4493987ade323210f191bad527255eb32d1df15b1b8edf"
       },
       {
-        "path": "qml/QtQuick/Controls/Basic/impl/qtquickcontrols2basicstyleimplplugin.dll",
+        "path": "qml/QtQuick/Layouts/qquicklayoutsplugin.dll",
         "size": 31456,
-        "sha256": "9419bdd4092bd318eac7a732e265ad3950bf8a19d37ce025b215b17e442d01d7"
+        "sha256": "5c8c06b787fe9901c3cdf6d47b5418ac9365cd25dfa08c8014d635e3326d65f9"
       },
       {
-        "path": "qml/QtQuick/Controls/Fusion/impl/ButtonPanel.qml",
-        "size": 1528,
-        "sha256": "26ae2f2113b50dc704068ba814df1fc7f8ee6fbe59b42e400799c3dc94d30a87"
+        "path": "qml/QtQuick/plugins.qmltypes",
+        "size": 556221,
+        "sha256": "69ed90d6320cd299d34366836383254cd7d297c8f7605250446219da536c7c82"
       },
       {
-        "path": "qml/QtQuick/Controls/Fusion/impl/CheckIndicator.qml",
-        "size": 2112,
-        "sha256": "8169ea708c7539aac65bed100f2118f33e2a039a21656d0782605b63d28bf490"
+        "path": "qml/QtQuick/qmldir",
+        "size": 215,
+        "sha256": "137c386f9b2ba49fb3a3417b55096f6f1bd15a794a98613a862b490a6fe4fa79"
       },
       {
-        "path": "qml/QtQuick/Controls/Fusion/impl/plugins.qmltypes",
-        "size": 2737,
-        "sha256": "702200247ed4558e3cdec87d4048cbd235a68d1781cb6b6c9f7fde73d1422650"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Fusion/impl/qmldir",
-        "size": 869,
-        "sha256": "b0551d554f4591100bf44ab1975b58ed76a4fd4607750b650fced2d1ad3ec4b7"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Fusion/impl/qtquickcontrols2fusionstyleimplplugin.dll",
+        "path": "qml/QtQuick/qtquick2plugin.dll",
         "size": 31456,
-        "sha256": "fec3c5f1fefb0341f2ddd2f27897379ea9168239e2903f867e942be63b07cf5b"
+        "sha256": "3e615f0f7fe85ce6e47a8c8e4dc7110a2d99ea7f641a5a4fa11f21c33975af21"
       },
       {
-        "path": "qml/QtQuick/Controls/Fusion/impl/RadioIndicator.qml",
-        "size": 1529,
-        "sha256": "affe8147613ca877802b3e78ac3df05deffa8583e546c8bbd33b40ecb452b4fa"
+        "path": "qml/QtQuick/Shapes/plugins.qmltypes",
+        "size": 16532,
+        "sha256": "04cf5fc3da1bbdbca18d14284ab42049c5da1d430714fa8eeac0670997363105"
       },
       {
-        "path": "qml/QtQuick/Controls/Fusion/impl/SliderGroove.qml",
-        "size": 2096,
-        "sha256": "e3e36cca1a6eb1c32b471184c7cf8874e2bb6fa5c1c81dcd31563800bbf0c952"
+        "path": "qml/QtQuick/Shapes/qmldir",
+        "size": 207,
+        "sha256": "de2dab12c07574207db93315ebf5bd6ec6656d1aa506df756328f73342b2a7f9"
       },
       {
-        "path": "qml/QtQuick/Controls/Fusion/impl/SliderHandle.qml",
-        "size": 1576,
-        "sha256": "5d48628ab095914deb6a4fa60c62eedf6b985ce5f2f688da70903aaa2fe5a43e"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Fusion/impl/SwitchIndicator.qml",
-        "size": 3785,
-        "sha256": "22eae89b0218751dc390bb5c4e5c5f3c97b7f2578d0c7f78f2ef1f4ea30a948c"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Fusion/impl/TextFieldBackground.qml",
-        "size": 941,
-        "sha256": "414bd7e5ffb0332789581fff0a055f93c6187eaed19463f607d548d21cf5ac08"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/BoxShadow.qml",
-        "size": 1722,
-        "sha256": "7184f77e4df7a912fd84662152763db2cf9febdd15d9f514ca1bc0416da14d03"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/CheckIndicator.qml",
-        "size": 2512,
-        "sha256": "512503a79f2b618c5dce49bc8b8211b019df02f385b452604b2e9f7609acc658"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/CursorDelegate.qml",
-        "size": 990,
-        "sha256": "c7d7c54555cb7830bc3a5372518f5c42c8dd2529cd86015088a7a3fa9dd0a69d"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/ElevationEffect.qml",
-        "size": 8644,
-        "sha256": "c96e191587c58f9629f9794cd354124cc0c2a103c905cf811c4ee8e66ce6fdb2"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/plugins.qmltypes",
-        "size": 11196,
-        "sha256": "788c6032db416b280bd732812960e8ab261986f3b7fcd3b8d01c76694b9be514"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/qmldir",
-        "size": 1091,
-        "sha256": "861014f21bb3794921fc5285b54443f3a589e9b8be454d9af7af8fbc2c3351b1"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Material/impl/qtquickcontrols2materialstyleimplplugin.dll",
+        "path": "qml/QtQuick/Shapes/qmlshapesplugin.dll",
         "size": 31456,
-        "sha256": "a1b47e807820252fbe1d6333b11800149a6ba9ab0219ce398f985d4d407b7d51"
+        "sha256": "7f68d5dafafca0b1268f3334df89e7f596ffb8c1854f015c8cdcbf6a47c88437"
       },
       {
-        "path": "qml/QtQuick/Controls/Material/impl/RadioIndicator.qml",
-        "size": 1523,
-        "sha256": "b744854b50e2ca81d761dea1984b324f5b0dd6a7ca7bdd6af6d8e8616bbda4ea"
+        "path": "qml/QtQuick/Templates/plugins.qmltypes",
+        "size": 260008,
+        "sha256": "a7434eb058c9eb5e550ad3ecef03aed199db8397ebe21c42ca3d77bc5da42359"
       },
       {
-        "path": "qml/QtQuick/Controls/Material/impl/RectangularGlow.qml",
-        "size": 6681,
-        "sha256": "7de16148d42c6f299888d2bcfcad77b3b0cc20ca1a70357b5a32498b9a2a3ae4"
+        "path": "qml/QtQuick/Templates/qmldir",
+        "size": 254,
+        "sha256": "acb0a8aebbcc9f8c4af567294f599aeed625cf378e790fba4fd024b10391be17"
       },
       {
-        "path": "qml/QtQuick/Controls/Material/impl/RoundedElevationEffect.qml",
-        "size": 1763,
-        "sha256": "bb3498a1fb540fc1dffc93d4ef0117a9eb0d71069d64ffec2e9b367cad57e305"
+        "path": "qml/QtQuick/Templates/qtquicktemplates2plugin.dll",
+        "size": 31968,
+        "sha256": "10b5116777795d6c9e5c2d4591300412cbc40574dd6d030df7ba2b0e048b51a0"
       },
       {
-        "path": "qml/QtQuick/Controls/Material/impl/SliderHandle.qml",
-        "size": 1234,
-        "sha256": "6ffa0657d05ec74fd6e1b482834d7f9b7c6bf41aeb7292937c1ffba82c934643"
+        "path": "qml/QtQuick/Window/qmldir",
+        "size": 213,
+        "sha256": "cf518c3574e25f91acaec7ad8831e28c18fccfe15411672ea56809b2eb94077c"
       },
       {
-        "path": "qml/QtQuick/Controls/Material/impl/SwitchIndicator.qml",
-        "size": 4223,
-        "sha256": "2b34f992b4fad90d6aee6613cba1eca1eb7a85cfc4189895691515d234044651"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/images/checkmark.png",
-        "size": 200,
-        "sha256": "e5e41ac0591e82110a68f162118267e9a2ca218c1ecfe5c86e8a1ee3bdf4d98b"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/images/checkmark@2x.png",
-        "size": 252,
-        "sha256": "31d03a9ab468d6ede3c730bee83099c207202d3e5715735fec452fc5a4bf336a"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/images/checkmark@3x.png",
-        "size": 321,
-        "sha256": "d8d024453ec3ba9a000acd9bd1158cbf11cfa3f44f5b836c4d625edd014039b5"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/images/menuarrow.png",
-        "size": 165,
-        "sha256": "68c6ee2c698caaa9ef1e35cefc862148fc3fe69938b5a04917fd91ae6dff1b09"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/images/menuarrow@2x.png",
-        "size": 185,
-        "sha256": "35aa2b3e9967c09aa9b94992cf90d0d3fe0a4523845fede44a74095256d3004c"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/images/menuarrow@3x.png",
-        "size": 205,
-        "sha256": "25ebf2be72c30407f571c0f261114b63427f9573750453d8bdc9427538fd46f3"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/impl/CheckIndicator.qml",
-        "size": 657,
-        "sha256": "b132c21c7fb661cf0c22a3c2674439ab249757f3b90e72c1689415b22fc3fe17"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/impl/qmldir",
-        "size": 498,
-        "sha256": "8eff4b2d81b9ae4983f66bade6cc5956d61782e8264fb082850a88d9f98c05b4"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/impl/qtquickcontrols2windowsstyleimplplugin.dll",
-        "size": 31456,
-        "sha256": "55e874048cfe3eb4eac9301b00ab9ca2fcae26f2033a3bb65a1a22b5f15271c1"
-      },
-      {
-        "path": "qml/QtQuick/Controls/Windows/impl/QuickControls2WindowsStyleImpl.qmltypes",
+        "path": "qml/QtQuick/Window/quickwindow.qmltypes",
         "size": 215,
         "sha256": "a96c7bf5832767bdc9d91e2290a3920aec3abfbf2e3814bce38b49483f16f84a"
       },
       {
-        "path": "qml/QtQuick/Controls/Windows/impl/SwitchIndicator.qml",
-        "size": 2201,
-        "sha256": "4740e169f36d0d1b88e79943c29bd011dbab294971f475acfddfafbac7eac071"
-      }
-    ],
-    "host": [
-      {
-        "path": "LICENSE.txt",
-        "size": 35815,
-        "sha256": "53927bd0b739d38c87a0a82236fd9b070c2dfff11c0c119be50372005d5047ad"
+        "path": "qml/QtQuick/Window/quickwindowplugin.dll",
+        "size": 32480,
+        "sha256": "7e849409f7b9ee430dcc05a9b5ff564b6085486739cf9f9f47464bebeed7e63b"
       },
       {
-        "path": "mslink.exe",
-        "size": 181248,
-        "sha256": "e048a29108e66071f800e06dc47de448bfda8eb7397a9115701afe3b66b08f80"
+        "path": "Qt6Core.dll",
+        "size": 10023136,
+        "sha256": "b6c6bedca4e798f9a6cfae20946688ab0a0c3dbd7de605951b0ffb7b679e4f53"
+      },
+      {
+        "path": "Qt6Gui.dll",
+        "size": 9497312,
+        "sha256": "569f50c8fde5e3841197e4f44bc4673b330e2f8744391f36f0dccc17fc858f03"
+      },
+      {
+        "path": "Qt6LabsPlatform.dll",
+        "size": 282336,
+        "sha256": "b19e0d943bd144aef31d32e68e7a42d55a75666cd73eede85cd0b281c31f0727"
+      },
+      {
+        "path": "Qt6LabsQmlModels.dll",
+        "size": 162528,
+        "sha256": "994d0ce4597ea9980bde7e9781712c60633323f7348507196a6cb9677aab89bd"
+      },
+      {
+        "path": "Qt6Network.dll",
+        "size": 1735392,
+        "sha256": "dcd4d0951de4f8a7d8609dd2f44cb32cc7fd507c7562b635346df2de6707374b"
+      },
+      {
+        "path": "Qt6OpenGL.dll",
+        "size": 1972960,
+        "sha256": "2dbcc6b28480c186fd0c9f47b1987e85da3487861e1e0e76326b2cb68e183e81"
+      },
+      {
+        "path": "Qt6Qml.dll",
+        "size": 5308128,
+        "sha256": "aa42efbb5fb3d57bbca196f6bf82411b4b8619227328f985241ab4ff03e4591e"
+      },
+      {
+        "path": "Qt6QmlMeta.dll",
+        "size": 152288,
+        "sha256": "3af981d2e637a2f0ce330cefc37ff188657e65f4e513f0a50c14798b3a5a1f62"
+      },
+      {
+        "path": "Qt6QmlModels.dll",
+        "size": 765664,
+        "sha256": "77d606418d6d3e57f54f83eed963f32bd02476b75f1a8ccf0c031566160b0430"
+      },
+      {
+        "path": "Qt6QmlWorkerScript.dll",
+        "size": 77536,
+        "sha256": "a56c80a3baa876cf9713f8ffc694544c44bdc788a37dafaa66e470cbb08a7eb3"
+      },
+      {
+        "path": "Qt6Quick.dll",
+        "size": 6428384,
+        "sha256": "1213d2ff0583399be7b87c0aa8ccc9a7e7d824f3b93f555f58cbecdb82d76d60"
+      },
+      {
+        "path": "Qt6QuickControls2.dll",
+        "size": 100064,
+        "sha256": "211353f2cb5e662d4563e5f4125602f35348e01c7268ff95016a6776abb10b31"
+      },
+      {
+        "path": "Qt6QuickControls2Basic.dll",
+        "size": 1716448,
+        "sha256": "ae4b02e205f2528248390be7d18f3216da277e276ad6241a2b0cfe3efe1bfa01"
+      },
+      {
+        "path": "Qt6QuickControls2BasicStyleImpl.dll",
+        "size": 63200,
+        "sha256": "c5a9981b061fe01bb915bee4dda7f9ab9985370a0ec9509bfbc31031c62a17c9"
+      },
+      {
+        "path": "Qt6QuickControls2FluentWinUI3StyleImpl.dll",
+        "size": 192224,
+        "sha256": "a640ea30005b7b41ab5f6e0115f026b4ad855825c63fddca9ce9afdb33bb14d0"
+      },
+      {
+        "path": "Qt6QuickControls2Fusion.dll",
+        "size": 1458400,
+        "sha256": "956a09dd45724be51f00cfc6b7241a081ba62e1ef838ce055cccfad353ed7f28"
+      },
+      {
+        "path": "Qt6QuickControls2FusionStyleImpl.dll",
+        "size": 177888,
+        "sha256": "e1e8cb837a15c483a175d1d55999d6bd8c5ed950a5fa438fd78bf131e17de463"
+      },
+      {
+        "path": "Qt6QuickControls2ImagineStyleImpl.dll",
+        "size": 51424,
+        "sha256": "087a1badc770a17f832fd5bbd8b3da69d159e225ef47076f0fcddc7e1f2a0e1d"
+      },
+      {
+        "path": "Qt6QuickControls2Impl.dll",
+        "size": 291552,
+        "sha256": "2d109b9a72b0badf64dbff4f3cfd2f266f83651307b3139da6359655a96af7d8"
+      },
+      {
+        "path": "Qt6QuickControls2Material.dll",
+        "size": 1752288,
+        "sha256": "63e83548448ebc065e035d99566a026948f10ddf8e4a01b352878cd8f14f5a18"
+      },
+      {
+        "path": "Qt6QuickControls2MaterialStyleImpl.dll",
+        "size": 297184,
+        "sha256": "4c9d00920342fba7022447ab1a50de6800cbd1b4391a27df93124fac670189b7"
+      },
+      {
+        "path": "Qt6QuickControls2WindowsStyleImpl.dll",
+        "size": 52448,
+        "sha256": "81e81483d99f721038aeddc046ccce324b4a267213c07756ea2ab4cfec5e0dd1"
+      },
+      {
+        "path": "Qt6QuickEffects.dll",
+        "size": 420064,
+        "sha256": "f3725cde4fe20f83a86e57da8fcad7719c8eaa345963ab526b38e119b5df96de"
+      },
+      {
+        "path": "Qt6QuickLayouts.dll",
+        "size": 209120,
+        "sha256": "c196fcbbc158f4310ff6f4a0993b7a01da39fd85b03752c0d871c99818aa3bff"
+      },
+      {
+        "path": "Qt6QuickShapes.dll",
+        "size": 332000,
+        "sha256": "4d265be24f2c88d186a78ce9387c936f4076da205a2a92f535fd45b9782a9241"
+      },
+      {
+        "path": "Qt6QuickTemplates2.dll",
+        "size": 1947872,
+        "sha256": "e6f559bf7b2a3307bd29e3091ef6281761d1260222d3aa08a9970381790cad48"
+      },
+      {
+        "path": "Qt6Svg.dll",
+        "size": 607968,
+        "sha256": "da0da4afa90789bf7f7dcc61f745308b3e02af7afb74269fc2b1ac771b1f93a3"
+      },
+      {
+        "path": "Qt6Widgets.dll",
+        "size": 6540512,
+        "sha256": "36cfd5321d60623047f51bc9ce34333e1d090aca7a23b45e6c8a79f92d6a1aa6"
+      },
+      {
+        "path": "SDL2.dll",
+        "size": 340480,
+        "sha256": "b5064d6a4c4826419ff2a5e271bf17be4e33f82d1ed59f7191cf358fe5bfcda0"
+      },
+      {
+        "path": "SDL2_ttf.dll",
+        "size": 777728,
+        "sha256": "6a30e6949d6abf75d5322355be28a890a54c1ec48f2d490d0a090365b8ae982d"
+      },
+      {
+        "path": "SDL3.dll",
+        "size": 3185664,
+        "sha256": "adb5717f9159c68f48ee7fed86d5d744eca0857b3a20a085794d193cf4335ae8"
+      },
+      {
+        "path": "swscale-10.dll",
+        "size": 2548224,
+        "sha256": "fdf102ef3976b1e01ca2f7a1ea7cf8387cc1f92a920c2e777569462d9a4c99ee"
       },
       {
         "path": "THIRD_PARTY_NOTICES.txt",
@@ -1817,134 +1763,46 @@
         "sha256": "52b5d6a0be8271813217fcffc96691def04d1c2fe2c82b0740d6543c6782cbe6"
       },
       {
-        "path": "使用说明.txt",
-        "size": 2183,
-        "sha256": "a61d72c1fa118ac4f175a0265f3e0edf5e2e93346b8a0f385c8527a33df3f772"
+        "path": "tls/qcertonlybackend.dll",
+        "size": 103136,
+        "sha256": "9f03bd4a3fb9779439bbea7b151fbbadf556541e56a7493481a5140625c4da7f"
       },
       {
-        "path": "卸载.bat",
-        "size": 1182,
-        "sha256": "c8e0286b31a34febdcfd98f89472a48cfdd5db7adc91825a214f1f9d946340c9"
+        "path": "tls/qopensslbackend.dll",
+        "size": 314592,
+        "sha256": "d5544799693ea8f6e89d737c7d878bc099ab5bb23fbfbef616eb5152dc1b3d81"
       },
       {
-        "path": "启动隧道.bat",
-        "size": 284,
-        "sha256": "0ee0deb0f19adc2c10d5b0c980a804b3913b47a7a78cc714c0ce6c54282833db"
+        "path": "tls/qschannelbackend.dll",
+        "size": 259296,
+        "sha256": "33d5b218ffbe581742fd07dd2da5b7394b66f41161235e785642bbcb2b5834e2"
       },
       {
-        "path": "安装.bat",
-        "size": 846,
-        "sha256": "12f814969b57c5d1fc7d11bdd4afeb8a113aefc20519d1108c71952c6949c91d"
-      },
-      {
-        "path": "console/concrt140.dll",
-        "size": 324208,
-        "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376"
-      },
-      {
-        "path": "console/D3Dcompiler_47.dll",
-        "size": 4173928,
-        "sha256": "e994847e01a6f1e4cbdc5a864616ac262f67ee4f14db194984661a8d927ab7f4"
-      },
-      {
-        "path": "console/ministream.ico",
-        "size": 18234,
-        "sha256": "d4b14eedeb75eba0a2de7f6f1981e5109fc717880cdfcb124b47abcc0352009a"
-      },
-      {
-        "path": "console/MiniStreamHost.exe",
-        "size": 309248,
-        "sha256": "3e091a6f5be11651c4b0692af9955ec4b7f89755664dd23898b8ca8590ee2bd7"
-      },
-      {
-        "path": "console/msvcp140.dll",
-        "size": 557728,
-        "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
-      },
-      {
-        "path": "console/msvcp140_1.dll",
-        "size": 35952,
-        "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
-      },
-      {
-        "path": "console/msvcp140_2.dll",
-        "size": 280200,
-        "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9"
-      },
-      {
-        "path": "console/msvcp140_atomic_wait.dll",
-        "size": 50304,
-        "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479"
-      },
-      {
-        "path": "console/msvcp140_codecvt_ids.dll",
-        "size": 31872,
-        "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18"
-      },
-      {
-        "path": "console/opengl32sw.dll",
-        "size": 20639888,
-        "sha256": "b04de4541863bc7d8879040a78889c4849c1b1da2784c4630f734c146c2998ce"
-      },
-      {
-        "path": "console/Qt6Core.dll",
-        "size": 10023136,
-        "sha256": "b6c6bedca4e798f9a6cfae20946688ab0a0c3dbd7de605951b0ffb7b679e4f53"
-      },
-      {
-        "path": "console/Qt6Gui.dll",
-        "size": 9497312,
-        "sha256": "569f50c8fde5e3841197e4f44bc4673b330e2f8744391f36f0dccc17fc858f03"
-      },
-      {
-        "path": "console/Qt6Network.dll",
-        "size": 1735392,
-        "sha256": "dcd4d0951de4f8a7d8609dd2f44cb32cc7fd507c7562b635346df2de6707374b"
-      },
-      {
-        "path": "console/Qt6Svg.dll",
-        "size": 607968,
-        "sha256": "da0da4afa90789bf7f7dcc61f745308b3e02af7afb74269fc2b1ac771b1f93a3"
-      },
-      {
-        "path": "console/Qt6Widgets.dll",
-        "size": 6540512,
-        "sha256": "36cfd5321d60623047f51bc9ce34333e1d090aca7a23b45e6c8a79f92d6a1aa6"
-      },
-      {
-        "path": "console/vccorlib140.dll",
+        "path": "vccorlib140.dll",
         "size": 352384,
         "sha256": "19839407c3fdbc824e5bce189bf68ddf8097f12ec28b757797ffa0415c144ddd"
       },
       {
-        "path": "console/vcruntime140.dll",
+        "path": "vcruntime140.dll",
         "size": 124544,
         "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
       },
       {
-        "path": "console/vcruntime140_1.dll",
+        "path": "vcruntime140_1.dll",
         "size": 49792,
         "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
       },
       {
-        "path": "console/vcruntime140_threads.dll",
+        "path": "vcruntime140_threads.dll",
         "size": 38528,
         "sha256": "219915cf20822f34d5e7c1fdd4e21ae7f3396881096c51036225fb8f84b47afa"
-      },
-      {
-        "path": "sunshine/sunshine.exe",
-        "size": 70910996,
-        "sha256": "a8ddf74e93297529ca5aa9c59234a7043b94587e8d11ea24c521fa69d6f59fd3"
-      },
-      {
-        "path": "sunshine/zlib1.dll",
-        "size": 127291,
-        "sha256": "11cd91171765cd65f1c3362e3df67e5f5a618a6b88c8cdec899b802eaf1c7b0d"
-      },
+      }
+    ],
+    "host": [
       {
         "path": "_internal/gui-action.ps1",
-        "size": 8592,
-        "sha256": "b96bf97e4af60f5ef3a2e05d6ae9dab60c67ff58f407e5f426587e8284fcb771"
+        "size": 10219,
+        "sha256": "f925e534655496bf36f6e3dd39b64f7d07cfe402372768fd2dcd5d58cad4cefd"
       },
       {
         "path": "_internal/host-health.ps1",
@@ -1973,13 +1831,28 @@
       },
       {
         "path": "_internal/tunnel-common.ps1",
-        "size": 7636,
-        "sha256": "4dce511316b6ab1b9d7527b8e447d222ef39ba80a739cb90a2202ea99724cb70"
+        "size": 7870,
+        "sha256": "db122218de24d8896f5097c5bfee4f43b7007ca92e37c8160327e5b0796abd86"
       },
       {
         "path": "_internal/uninstall.ps1",
         "size": 8744,
         "sha256": "ddb8dab5e3ad744bec80bfbb14aed457aa9af86db6f13b443db4c8efaef1208a"
+      },
+      {
+        "path": "console/_internal/gui-action.ps1",
+        "size": 8592,
+        "sha256": "b96bf97e4af60f5ef3a2e05d6ae9dab60c67ff58f407e5f426587e8284fcb771"
+      },
+      {
+        "path": "console/concrt140.dll",
+        "size": 324208,
+        "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376"
+      },
+      {
+        "path": "console/D3Dcompiler_47.dll",
+        "size": 4173928,
+        "sha256": "e994847e01a6f1e4cbdc5a864616ac262f67ee4f14db194984661a8d927ab7f4"
       },
       {
         "path": "console/generic/qtuiotouchplugin.dll",
@@ -2012,14 +1885,89 @@
         "sha256": "f613467380c982c166f573ce7e0a35243ef49a4ae253dcfa07e0f781d8f73bbe"
       },
       {
+        "path": "console/libcrypto-3-x64.dll",
+        "size": 6971392,
+        "sha256": "9b2341894692e51c1d029dff0b58a28992ccc5c1950c40119d5de470ccd81809"
+      },
+      {
+        "path": "console/libssl-3-x64.dll",
+        "size": 1570816,
+        "sha256": "1229e9b198ff4a6bbe1d4e8fb54fff9131a5f0ea42cca01c7145334bf310b7e3"
+      },
+      {
+        "path": "console/ministream.ico",
+        "size": 18234,
+        "sha256": "d4b14eedeb75eba0a2de7f6f1981e5109fc717880cdfcb124b47abcc0352009a"
+      },
+      {
+        "path": "console/MiniStreamHost.exe",
+        "size": 472576,
+        "sha256": "ef60a68f7a60d501354656ed56b908de34af51b766540fe03adcf8b89a6cb93f"
+      },
+      {
+        "path": "console/msvcp140.dll",
+        "size": 557728,
+        "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+      },
+      {
+        "path": "console/msvcp140_1.dll",
+        "size": 35952,
+        "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
+      },
+      {
+        "path": "console/msvcp140_2.dll",
+        "size": 280200,
+        "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9"
+      },
+      {
+        "path": "console/msvcp140_atomic_wait.dll",
+        "size": 50304,
+        "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479"
+      },
+      {
+        "path": "console/msvcp140_codecvt_ids.dll",
+        "size": 31872,
+        "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18"
+      },
+      {
         "path": "console/networkinformation/qnetworklistmanager.dll",
         "size": 71904,
         "sha256": "9a00977c2406a0cacfd25e24e9f32d7d2721a8e125f7576def00307a5850d067"
       },
       {
+        "path": "console/opengl32sw.dll",
+        "size": 20639888,
+        "sha256": "b04de4541863bc7d8879040a78889c4849c1b1da2784c4630f734c146c2998ce"
+      },
+      {
         "path": "console/platforms/qwindows.dll",
         "size": 925920,
         "sha256": "133983755958a0f4d955b4a6f3712a014ac62351ec5edd3c32b802094f66ac96"
+      },
+      {
+        "path": "console/Qt6Core.dll",
+        "size": 10023136,
+        "sha256": "b6c6bedca4e798f9a6cfae20946688ab0a0c3dbd7de605951b0ffb7b679e4f53"
+      },
+      {
+        "path": "console/Qt6Gui.dll",
+        "size": 9497312,
+        "sha256": "569f50c8fde5e3841197e4f44bc4673b330e2f8744391f36f0dccc17fc858f03"
+      },
+      {
+        "path": "console/Qt6Network.dll",
+        "size": 1735392,
+        "sha256": "dcd4d0951de4f8a7d8609dd2f44cb32cc7fd507c7562b635346df2de6707374b"
+      },
+      {
+        "path": "console/Qt6Svg.dll",
+        "size": 607968,
+        "sha256": "da0da4afa90789bf7f7dcc61f745308b3e02af7afb74269fc2b1ac771b1f93a3"
+      },
+      {
+        "path": "console/Qt6Widgets.dll",
+        "size": 6540512,
+        "sha256": "36cfd5321d60623047f51bc9ce34333e1d090aca7a23b45e6c8a79f92d6a1aa6"
       },
       {
         "path": "console/styles/qmodernwindowsstyle.dll",
@@ -2032,14 +1980,44 @@
         "sha256": "9f03bd4a3fb9779439bbea7b151fbbadf556541e56a7493481a5140625c4da7f"
       },
       {
+        "path": "console/tls/qopensslbackend.dll",
+        "size": 314592,
+        "sha256": "d5544799693ea8f6e89d737c7d878bc099ab5bb23fbfbef616eb5152dc1b3d81"
+      },
+      {
         "path": "console/tls/qschannelbackend.dll",
         "size": 259296,
         "sha256": "33d5b218ffbe581742fd07dd2da5b7394b66f41161235e785642bbcb2b5834e2"
       },
       {
-        "path": "console/_internal/gui-action.ps1",
-        "size": 8592,
-        "sha256": "b96bf97e4af60f5ef3a2e05d6ae9dab60c67ff58f407e5f426587e8284fcb771"
+        "path": "console/vccorlib140.dll",
+        "size": 352384,
+        "sha256": "19839407c3fdbc824e5bce189bf68ddf8097f12ec28b757797ffa0415c144ddd"
+      },
+      {
+        "path": "console/vcruntime140.dll",
+        "size": 124544,
+        "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+      },
+      {
+        "path": "console/vcruntime140_1.dll",
+        "size": 49792,
+        "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+      },
+      {
+        "path": "console/vcruntime140_threads.dll",
+        "size": 38528,
+        "sha256": "219915cf20822f34d5e7c1fdd4e21ae7f3396881096c51036225fb8f84b47afa"
+      },
+      {
+        "path": "LICENSE.txt",
+        "size": 35815,
+        "sha256": "53927bd0b739d38c87a0a82236fd9b070c2dfff11c0c119be50372005d5047ad"
+      },
+      {
+        "path": "mslink.exe",
+        "size": 186368,
+        "sha256": "f7f8bce39a085f089266c523eda171ddad86285f6c7c508f7854b2ab91b2eee8"
       },
       {
         "path": "sunshine/assets/apps.json",
@@ -2062,114 +2040,24 @@
         "sha256": "477c3fbcd1e9c796a0e23bd201220706c30cd787e5be5753f9e0d385b7577761"
       },
       {
-        "path": "sunshine/assets/steam.png",
-        "size": 24833,
-        "sha256": "ed59b134e64597baeb109a3567ad7c29936e77d0074398a5ad23606fb48d3108"
+        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_ps.hlsl",
+        "size": 126,
+        "sha256": "897bc37d0319b5400e142ee5d04c7dd260af1071040b4d8f0bb6dca90c510a3e"
       },
       {
-        "path": "sunshine/scripts/add-firewall-rule.bat",
-        "size": 424,
-        "sha256": "adcbb93409108e06424f4d5627dadf81bfc304fb89100df116c7b674352fb8cf"
+        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_ps_linear.hlsl",
+        "size": 133,
+        "sha256": "c0a67152c118e59c7b19bb55d180b3dbc7fc5841fc93688d799bd572f62997b8"
       },
       {
-        "path": "sunshine/scripts/autostart-service.bat",
-        "size": 87,
-        "sha256": "ffdaf0b0fe7f8744641a93a76d94c996ff38161df806e1925d9df9c63c0ae7a1"
+        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_ps_perceptual_quantizer.hlsl",
+        "size": 147,
+        "sha256": "d5f937713422d2122bf57f482cf14c9b7cf70dbdb2e7a881742334e22fd951f2"
       },
       {
-        "path": "sunshine/scripts/delete-firewall-rule.bat",
-        "size": 117,
-        "sha256": "65dff0d276bdae31b3775075eefb406fe3aeef659fe95fedd8dbb988b89a65c8"
-      },
-      {
-        "path": "sunshine/scripts/install-service.bat",
-        "size": 2100,
-        "sha256": "dc6060d0ca81a98449ab67335a60942a95f417cb3f6c224ce25e35faf6cfd02c"
-      },
-      {
-        "path": "sunshine/scripts/migrate-config.bat",
-        "size": 2125,
-        "sha256": "a42fce9b07984ede83c3388f84d7d3e617935d8e369847cce9002775b6bbf8ad"
-      },
-      {
-        "path": "sunshine/scripts/sunshine-setup-process.ps1",
-        "size": 28871,
-        "sha256": "d75ffc44b38f472752ea127b7104091715a1a60b04885de424d8afb74ecf7929"
-      },
-      {
-        "path": "sunshine/scripts/sunshine-setup.ps1",
-        "size": 39996,
-        "sha256": "1971339960d5c2587b53be1da72c424b3f4c075ff0bd469477061be8aaeed586"
-      },
-      {
-        "path": "sunshine/scripts/uninstall-service.bat",
-        "size": 1234,
-        "sha256": "55b09e7c2f68689c04f3333a15164a1e7daa59a15c10f73402ae834798ca6259"
-      },
-      {
-        "path": "sunshine/scripts/update-path.bat",
-        "size": 3883,
-        "sha256": "6b8473a811cc88dea26b7af9b9c446712482ee10eced74a83de06770831f481f"
-      },
-      {
-        "path": "sunshine/tools/audio-info.exe",
-        "size": 2048512,
-        "sha256": "9c0fe2c1aa46f4da88a5ada96dce20dfcc88dd3577218d6d4dea6ba8229439f3"
-      },
-      {
-        "path": "sunshine/tools/dxgi-info.exe",
-        "size": 21430784,
-        "sha256": "0c2db8fa4b3851220894088d6247bbd0eb95b302ee95b66e9d78465fd8e62367"
-      },
-      {
-        "path": "sunshine/tools/sunshinesvc.exe",
-        "size": 1553408,
-        "sha256": "7d499935afb62d192fc8590a2d32b5ebf0f5f5bea8c8c31426e886b54d6e3399"
-      },
-      {
-        "path": "sunshine/assets/web/apps.html",
-        "size": 30301,
-        "sha256": "b73825594044b8870492abb80a9660cf06b5b25625448ac9f209e6d3c83f56ba"
-      },
-      {
-        "path": "sunshine/assets/web/config.html",
-        "size": 5949,
-        "sha256": "d738ce825b1d4e6ddea432603accb79413a6f22de6f77028c36e54d1d6db78b5"
-      },
-      {
-        "path": "sunshine/assets/web/featured.html",
-        "size": 11889,
-        "sha256": "94f10b790b529d33bef8b4fea1f49b8b494aabd33dc7be46415fff0d1e1975be"
-      },
-      {
-        "path": "sunshine/assets/web/index.html",
-        "size": 6489,
-        "sha256": "4b8637a4e9696156a3cec28c00303d0c6431b086a70c52eb02d020a0444bb0f0"
-      },
-      {
-        "path": "sunshine/assets/web/logout.html",
-        "size": 1369,
-        "sha256": "07b9517d40e3c1af4a2aa2c20dc4b416004dd0c684671880e384bdd5efb7ffee"
-      },
-      {
-        "path": "sunshine/assets/web/password.html",
-        "size": 3863,
-        "sha256": "29194597193f2245f1488adaaf58d387003ee39091702a5fb4580dec0a4eca35"
-      },
-      {
-        "path": "sunshine/assets/web/pin.html",
-        "size": 3596,
-        "sha256": "ae0c2510aa3c12839d315a8dbb70d14b183406ac2c6e76d64bfbd61603aeb581"
-      },
-      {
-        "path": "sunshine/assets/web/troubleshooting.html",
-        "size": 23422,
-        "sha256": "d42d1eff22d5eac639209279d8b541b3eddd3f3187f7b5a56c0ea3ac181d1ec2"
-      },
-      {
-        "path": "sunshine/assets/web/welcome.html",
-        "size": 3347,
-        "sha256": "ecc8a6018b4ea2af5d3921a444d712ea8086ea647d11bf81cf24c153e361a45c"
+        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_vs.hlsl",
+        "size": 394,
+        "sha256": "8b524db00460581242ba8bfed502d04fd6df2dc0b88e8be1cb0042a4feb9e1c1"
       },
       {
         "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0s_ps.hlsl",
@@ -2190,26 +2078,6 @@
         "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0s_vs.hlsl",
         "size": 400,
         "sha256": "5e407ed6d5545e4258a5078d77394691f3830811fcb6869adb6e74b4eca002ff"
-      },
-      {
-        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_ps.hlsl",
-        "size": 126,
-        "sha256": "897bc37d0319b5400e142ee5d04c7dd260af1071040b4d8f0bb6dca90c510a3e"
-      },
-      {
-        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_ps_linear.hlsl",
-        "size": 133,
-        "sha256": "c0a67152c118e59c7b19bb55d180b3dbc7fc5841fc93688d799bd572f62997b8"
-      },
-      {
-        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_ps_perceptual_quantizer.hlsl",
-        "size": 147,
-        "sha256": "d5f937713422d2122bf57f482cf14c9b7cf70dbdb2e7a881742334e22fd951f2"
-      },
-      {
-        "path": "sunshine/assets/shaders/directx/convert_yuv420_packed_uv_type0_vs.hlsl",
-        "size": 394,
-        "sha256": "8b524db00460581242ba8bfed502d04fd6df2dc0b88e8be1cb0042a4feb9e1c1"
       },
       {
         "path": "sunshine/assets/shaders/directx/convert_yuv420_planar_y_ps.hlsl",
@@ -2342,6 +2210,16 @@
         "sha256": "9dd182b1ac3ac96c65308e24ee190f21daa6c0b75a7aa2d7fc6cef06a04deeb3"
       },
       {
+        "path": "sunshine/assets/steam.png",
+        "size": 24833,
+        "sha256": "ed59b134e64597baeb109a3567ad7c29936e77d0074398a5ad23606fb48d3108"
+      },
+      {
+        "path": "sunshine/assets/web/apps.html",
+        "size": 30301,
+        "sha256": "b73825594044b8870492abb80a9660cf06b5b25625448ac9f209e6d3c83f56ba"
+      },
+      {
         "path": "sunshine/assets/web/assets/apps-DjeQl0y5.js",
         "size": 11305,
         "sha256": "37a2d33094d1d411c38e376f715b155b95cf63eeec04e1af38ebf9ea3c19ed50"
@@ -2395,206 +2273,6 @@
         "path": "sunshine/assets/web/assets/index-BedmhrDM.js",
         "size": 48907,
         "sha256": "a3f19ab50f5cfb83d851a09c524a31b8aeb533eff566cbdd1c51e78bc07a1823"
-      },
-      {
-        "path": "sunshine/assets/web/assets/logo-sunshine-45-2HJRdqau.css",
-        "size": 282530,
-        "sha256": "43b141f0963c257c79fa59ffe54e296a8d1095df14c6fa5ef876497f085a5b13"
-      },
-      {
-        "path": "sunshine/assets/web/assets/logo-sunshine-45-jSIapha2.js",
-        "size": 382267,
-        "sha256": "7ba5b261fcda8d014bb719935999af84b30aa5d52a5c5acc0321b808616a042b"
-      },
-      {
-        "path": "sunshine/assets/web/assets/logout-BX7snxS0.js",
-        "size": 175,
-        "sha256": "609729fe5753dbe5375af143b3038faa203ee6723407030f0a246dcc18077ef4"
-      },
-      {
-        "path": "sunshine/assets/web/assets/monitor-BeD3xYpa.js",
-        "size": 279,
-        "sha256": "1d75eeb21713b88ff6d979825f8add75b42076f3c8efc5458c31f1fc359aadc4"
-      },
-      {
-        "path": "sunshine/assets/web/assets/Navbar-Dibp9hT2.js",
-        "size": 5585,
-        "sha256": "29d770a6a09c57981b6b32facc7269c4fba1c29838f3966d491f66dc1c67ba5b"
-      },
-      {
-        "path": "sunshine/assets/web/assets/Navbar-SNHnNuEx.css",
-        "size": 318,
-        "sha256": "c58cf5eab34b554313ad178152643abbb7c829e90854318da9fdc9377509b4fa"
-      },
-      {
-        "path": "sunshine/assets/web/assets/NavbarSimple-BMWya-LV.js",
-        "size": 691,
-        "sha256": "8dce5bfe9cc657712825dbcf609014f5631159db5c96eb058c053b7975e38cb8"
-      },
-      {
-        "path": "sunshine/assets/web/assets/Notification-CkJkKBnN.js",
-        "size": 2384,
-        "sha256": "ac8595fb942c2012bacf4e34082f67f5c25f4c541c191267371bdd7d11807ec1"
-      },
-      {
-        "path": "sunshine/assets/web/assets/Notification-DmToSpaP.css",
-        "size": 189,
-        "sha256": "940d9c9b05f1c3acfbae40bb33eb2c362cd7894cd2ec7e34b8be40e9b1efde67"
-      },
-      {
-        "path": "sunshine/assets/web/assets/password-B9oiTv5N.js",
-        "size": 714,
-        "sha256": "dfc27ae2ad6650a9bbd908229ae341ae4d62c87799cf8418a56084cdcd216109"
-      },
-      {
-        "path": "sunshine/assets/web/assets/pin-BeRaTpxk.js",
-        "size": 2651,
-        "sha256": "414f8a889c910f61886700e6dfcd9d701265c1d8fe27380cf08c5aace408052b"
-      },
-      {
-        "path": "sunshine/assets/web/assets/ResourceCard-BiQzsCtb.js",
-        "size": 2430,
-        "sha256": "e8e1636ee99e9c420eec34f7bc5c721880a8d225f20c56b6aa7e41a846cdc339"
-      },
-      {
-        "path": "sunshine/assets/web/assets/rotate-ccw-eOcd-nKf.js",
-        "size": 220,
-        "sha256": "562747580c4d998bb141cde6f543aec2ab651923147b5752aa73eba8800cdf50"
-      },
-      {
-        "path": "sunshine/assets/web/assets/save-Xs6Ko-C-.js",
-        "size": 347,
-        "sha256": "435de6e2dfc8cf2e51866cc4b85f1f1961c6063c791ee7ea92a37de1bc895a26"
-      },
-      {
-        "path": "sunshine/assets/web/assets/SimpleIcon-GjJFNaNU.js",
-        "size": 3491,
-        "sha256": "e33bf6c0619a51eaf1dfc69d8cfa8820729d9610ec814d3131034d09a14a626f"
-      },
-      {
-        "path": "sunshine/assets/web/assets/sunshine_version-_Y49s21u.js",
-        "size": 1030,
-        "sha256": "da7bc978d95fdf888d2f3394e33cacfc717a9c5a6fb23d17a9aaaef403bf5c26"
-      },
-      {
-        "path": "sunshine/assets/web/assets/trash-hacRL4Qy.js",
-        "size": 588,
-        "sha256": "e1aac58fdabd701348700e9c3d84d0ac3dc4a0483dd53fb5295ac88f9f0234b8"
-      },
-      {
-        "path": "sunshine/assets/web/assets/troubleshooting-gFkdktK-.js",
-        "size": 14119,
-        "sha256": "4f1ad95877b86c3f176ecb5a4a73f9967f5b62d39ff454d084fcbeec01a0dabf"
-      },
-      {
-        "path": "sunshine/assets/web/assets/welcome-D0ZmWQXD.js",
-        "size": 843,
-        "sha256": "b5e0e45763f3ad4bcc9dc9520551026dc9429b1cc91ff39201ac2416beeb76de"
-      },
-      {
-        "path": "sunshine/assets/web/assets/x-jwKGGgAH.js",
-        "size": 174,
-        "sha256": "015d804caf38e7e4758be63770b8d85a10e497dc2d846de9615b85666129f219"
-      },
-      {
-        "path": "sunshine/assets/web/images/logo-libvirtualhid.svg",
-        "size": 1508,
-        "sha256": "cb8a6d6aed25fa5e4c91f3d43b58038dd7880e3c8b80632c17f56aeedbe3b99e"
-      },
-      {
-        "path": "sunshine/assets/web/images/logo-sunshine-16.png",
-        "size": 643,
-        "sha256": "e93a8da6f56c14f50f4390a5c6ae77ec916b59e8889c4c059d9e60dc35e77c62"
-      },
-      {
-        "path": "sunshine/assets/web/images/logo-sunshine-45.png",
-        "size": 1607,
-        "sha256": "03c4d786461fb6e602817d6ef49664c77c2efb41b050dbf3b520744b96ae2a30"
-      },
-      {
-        "path": "sunshine/assets/web/images/logo-sunshine.svg",
-        "size": 2165,
-        "sha256": "2a47de79ed6bcd5364ffd66adca4cf89da08265462cc5ebc73c59fcc7a66cfa4"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-locked-16.png",
-        "size": 650,
-        "sha256": "723011254a9d6d577e535c01870cf93315f4ece8ed01e111e3115f883605db53"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-locked-45.png",
-        "size": 1980,
-        "sha256": "df76e3be5ebfca84b56ef5b0bdb5ec1ec2f115cbeb65ba0066683fbb52f7dd62"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-locked.ico",
-        "size": 118386,
-        "sha256": "8b6233e53e6264ce03a53b8e1882e606c0544434264ebb550e750f7f3147b911"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-locked.png",
-        "size": 12555,
-        "sha256": "d2957aea96b07d9459075ebd5885cb6a9873fb242be57627ab52201b7c10293c"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-locked.svg",
-        "size": 4125,
-        "sha256": "6111572504558e3dd753f02515a1c7f792f6223306918e558d4ca05dcf048aee"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-pausing-16.png",
-        "size": 681,
-        "sha256": "8c6ada890ef98a773c47f0d036eb52036a76d7fb4fc90f7d61acd8cf64329515"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-pausing-45.png",
-        "size": 1868,
-        "sha256": "60ec827649aa0b06b4da91c061be3862d4ea391b245183be752fa147859157ba"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-pausing.ico",
-        "size": 108264,
-        "sha256": "af794c692373a02ebf31ecc0b3e530a3080bafb64c1ea6438effbdada25a270f"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-pausing.png",
-        "size": 10968,
-        "sha256": "af0365e5c6e69e13093a241314ca93417de4a9399869fdd37af70bd946a5e5b6"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-pausing.svg",
-        "size": 3987,
-        "sha256": "e60611c1c2d69836420f5867c68a154a37c68c96e3e1762acdce2b65a9a8460e"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-playing-16.png",
-        "size": 687,
-        "sha256": "50e86c6535f46fd779a030a2627a937f422d115769584905f9277ff766c80d03"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-playing-45.png",
-        "size": 2044,
-        "sha256": "5714884416fe42890da4a8e5f36d3ae35f9cc2e32b06c85c2a84a1804854e792"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-playing.ico",
-        "size": 120138,
-        "sha256": "d37313ec452a1a682ca45a797927060616319b07a1ad177ee6c1cf11d379f9f5"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-playing.png",
-        "size": 12100,
-        "sha256": "f3d46829d5fd7064774d085d7ea3ab7e6fd753aedae6360559a448c8dde62c94"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine-playing.svg",
-        "size": 4205,
-        "sha256": "b8dd9c752afb2e1f02507c7e1c5871036ba25f58c2081609efa461b4e19b0a34"
-      },
-      {
-        "path": "sunshine/assets/web/images/sunshine.ico",
-        "size": 123128,
-        "sha256": "c89e08407c0b47d4c37f4f74e26f95393b80f2313239b4a320e9a84a468b61e8"
       },
       {
         "path": "sunshine/assets/web/assets/locale/bg.json",
@@ -2705,6 +2383,341 @@
         "path": "sunshine/assets/web/assets/locale/zh_TW.json",
         "size": 53666,
         "sha256": "e5305c668a265521caf8161bf20aacc2782ed9081eb0f6a6f137124491c47a05"
+      },
+      {
+        "path": "sunshine/assets/web/assets/logo-sunshine-45-2HJRdqau.css",
+        "size": 282530,
+        "sha256": "43b141f0963c257c79fa59ffe54e296a8d1095df14c6fa5ef876497f085a5b13"
+      },
+      {
+        "path": "sunshine/assets/web/assets/logo-sunshine-45-jSIapha2.js",
+        "size": 382267,
+        "sha256": "7ba5b261fcda8d014bb719935999af84b30aa5d52a5c5acc0321b808616a042b"
+      },
+      {
+        "path": "sunshine/assets/web/assets/logout-BX7snxS0.js",
+        "size": 175,
+        "sha256": "609729fe5753dbe5375af143b3038faa203ee6723407030f0a246dcc18077ef4"
+      },
+      {
+        "path": "sunshine/assets/web/assets/monitor-BeD3xYpa.js",
+        "size": 279,
+        "sha256": "1d75eeb21713b88ff6d979825f8add75b42076f3c8efc5458c31f1fc359aadc4"
+      },
+      {
+        "path": "sunshine/assets/web/assets/Navbar-Dibp9hT2.js",
+        "size": 5585,
+        "sha256": "29d770a6a09c57981b6b32facc7269c4fba1c29838f3966d491f66dc1c67ba5b"
+      },
+      {
+        "path": "sunshine/assets/web/assets/Navbar-SNHnNuEx.css",
+        "size": 318,
+        "sha256": "c58cf5eab34b554313ad178152643abbb7c829e90854318da9fdc9377509b4fa"
+      },
+      {
+        "path": "sunshine/assets/web/assets/NavbarSimple-BMWya-LV.js",
+        "size": 691,
+        "sha256": "8dce5bfe9cc657712825dbcf609014f5631159db5c96eb058c053b7975e38cb8"
+      },
+      {
+        "path": "sunshine/assets/web/assets/Notification-CkJkKBnN.js",
+        "size": 2384,
+        "sha256": "ac8595fb942c2012bacf4e34082f67f5c25f4c541c191267371bdd7d11807ec1"
+      },
+      {
+        "path": "sunshine/assets/web/assets/Notification-DmToSpaP.css",
+        "size": 189,
+        "sha256": "940d9c9b05f1c3acfbae40bb33eb2c362cd7894cd2ec7e34b8be40e9b1efde67"
+      },
+      {
+        "path": "sunshine/assets/web/assets/password-B9oiTv5N.js",
+        "size": 714,
+        "sha256": "dfc27ae2ad6650a9bbd908229ae341ae4d62c87799cf8418a56084cdcd216109"
+      },
+      {
+        "path": "sunshine/assets/web/assets/pin-BeRaTpxk.js",
+        "size": 2651,
+        "sha256": "414f8a889c910f61886700e6dfcd9d701265c1d8fe27380cf08c5aace408052b"
+      },
+      {
+        "path": "sunshine/assets/web/assets/ResourceCard-BiQzsCtb.js",
+        "size": 2430,
+        "sha256": "e8e1636ee99e9c420eec34f7bc5c721880a8d225f20c56b6aa7e41a846cdc339"
+      },
+      {
+        "path": "sunshine/assets/web/assets/rotate-ccw-eOcd-nKf.js",
+        "size": 220,
+        "sha256": "562747580c4d998bb141cde6f543aec2ab651923147b5752aa73eba8800cdf50"
+      },
+      {
+        "path": "sunshine/assets/web/assets/save-Xs6Ko-C-.js",
+        "size": 347,
+        "sha256": "435de6e2dfc8cf2e51866cc4b85f1f1961c6063c791ee7ea92a37de1bc895a26"
+      },
+      {
+        "path": "sunshine/assets/web/assets/SimpleIcon-GjJFNaNU.js",
+        "size": 3491,
+        "sha256": "e33bf6c0619a51eaf1dfc69d8cfa8820729d9610ec814d3131034d09a14a626f"
+      },
+      {
+        "path": "sunshine/assets/web/assets/sunshine_version-_Y49s21u.js",
+        "size": 1030,
+        "sha256": "da7bc978d95fdf888d2f3394e33cacfc717a9c5a6fb23d17a9aaaef403bf5c26"
+      },
+      {
+        "path": "sunshine/assets/web/assets/trash-hacRL4Qy.js",
+        "size": 588,
+        "sha256": "e1aac58fdabd701348700e9c3d84d0ac3dc4a0483dd53fb5295ac88f9f0234b8"
+      },
+      {
+        "path": "sunshine/assets/web/assets/troubleshooting-gFkdktK-.js",
+        "size": 14119,
+        "sha256": "4f1ad95877b86c3f176ecb5a4a73f9967f5b62d39ff454d084fcbeec01a0dabf"
+      },
+      {
+        "path": "sunshine/assets/web/assets/welcome-D0ZmWQXD.js",
+        "size": 843,
+        "sha256": "b5e0e45763f3ad4bcc9dc9520551026dc9429b1cc91ff39201ac2416beeb76de"
+      },
+      {
+        "path": "sunshine/assets/web/assets/x-jwKGGgAH.js",
+        "size": 174,
+        "sha256": "015d804caf38e7e4758be63770b8d85a10e497dc2d846de9615b85666129f219"
+      },
+      {
+        "path": "sunshine/assets/web/config.html",
+        "size": 5949,
+        "sha256": "d738ce825b1d4e6ddea432603accb79413a6f22de6f77028c36e54d1d6db78b5"
+      },
+      {
+        "path": "sunshine/assets/web/featured.html",
+        "size": 11889,
+        "sha256": "94f10b790b529d33bef8b4fea1f49b8b494aabd33dc7be46415fff0d1e1975be"
+      },
+      {
+        "path": "sunshine/assets/web/images/logo-libvirtualhid.svg",
+        "size": 1508,
+        "sha256": "cb8a6d6aed25fa5e4c91f3d43b58038dd7880e3c8b80632c17f56aeedbe3b99e"
+      },
+      {
+        "path": "sunshine/assets/web/images/logo-sunshine-16.png",
+        "size": 643,
+        "sha256": "e93a8da6f56c14f50f4390a5c6ae77ec916b59e8889c4c059d9e60dc35e77c62"
+      },
+      {
+        "path": "sunshine/assets/web/images/logo-sunshine-45.png",
+        "size": 1607,
+        "sha256": "03c4d786461fb6e602817d6ef49664c77c2efb41b050dbf3b520744b96ae2a30"
+      },
+      {
+        "path": "sunshine/assets/web/images/logo-sunshine.svg",
+        "size": 2165,
+        "sha256": "2a47de79ed6bcd5364ffd66adca4cf89da08265462cc5ebc73c59fcc7a66cfa4"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-locked-16.png",
+        "size": 650,
+        "sha256": "723011254a9d6d577e535c01870cf93315f4ece8ed01e111e3115f883605db53"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-locked-45.png",
+        "size": 1980,
+        "sha256": "df76e3be5ebfca84b56ef5b0bdb5ec1ec2f115cbeb65ba0066683fbb52f7dd62"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-locked.ico",
+        "size": 118386,
+        "sha256": "8b6233e53e6264ce03a53b8e1882e606c0544434264ebb550e750f7f3147b911"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-locked.png",
+        "size": 12555,
+        "sha256": "d2957aea96b07d9459075ebd5885cb6a9873fb242be57627ab52201b7c10293c"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-locked.svg",
+        "size": 4125,
+        "sha256": "6111572504558e3dd753f02515a1c7f792f6223306918e558d4ca05dcf048aee"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-pausing-16.png",
+        "size": 681,
+        "sha256": "8c6ada890ef98a773c47f0d036eb52036a76d7fb4fc90f7d61acd8cf64329515"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-pausing-45.png",
+        "size": 1868,
+        "sha256": "60ec827649aa0b06b4da91c061be3862d4ea391b245183be752fa147859157ba"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-pausing.ico",
+        "size": 108264,
+        "sha256": "af794c692373a02ebf31ecc0b3e530a3080bafb64c1ea6438effbdada25a270f"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-pausing.png",
+        "size": 10968,
+        "sha256": "af0365e5c6e69e13093a241314ca93417de4a9399869fdd37af70bd946a5e5b6"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-pausing.svg",
+        "size": 3987,
+        "sha256": "e60611c1c2d69836420f5867c68a154a37c68c96e3e1762acdce2b65a9a8460e"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-playing-16.png",
+        "size": 687,
+        "sha256": "50e86c6535f46fd779a030a2627a937f422d115769584905f9277ff766c80d03"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-playing-45.png",
+        "size": 2044,
+        "sha256": "5714884416fe42890da4a8e5f36d3ae35f9cc2e32b06c85c2a84a1804854e792"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-playing.ico",
+        "size": 120138,
+        "sha256": "d37313ec452a1a682ca45a797927060616319b07a1ad177ee6c1cf11d379f9f5"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-playing.png",
+        "size": 12100,
+        "sha256": "f3d46829d5fd7064774d085d7ea3ab7e6fd753aedae6360559a448c8dde62c94"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine-playing.svg",
+        "size": 4205,
+        "sha256": "b8dd9c752afb2e1f02507c7e1c5871036ba25f58c2081609efa461b4e19b0a34"
+      },
+      {
+        "path": "sunshine/assets/web/images/sunshine.ico",
+        "size": 123128,
+        "sha256": "c89e08407c0b47d4c37f4f74e26f95393b80f2313239b4a320e9a84a468b61e8"
+      },
+      {
+        "path": "sunshine/assets/web/index.html",
+        "size": 6489,
+        "sha256": "4b8637a4e9696156a3cec28c00303d0c6431b086a70c52eb02d020a0444bb0f0"
+      },
+      {
+        "path": "sunshine/assets/web/logout.html",
+        "size": 1369,
+        "sha256": "07b9517d40e3c1af4a2aa2c20dc4b416004dd0c684671880e384bdd5efb7ffee"
+      },
+      {
+        "path": "sunshine/assets/web/password.html",
+        "size": 3863,
+        "sha256": "29194597193f2245f1488adaaf58d387003ee39091702a5fb4580dec0a4eca35"
+      },
+      {
+        "path": "sunshine/assets/web/pin.html",
+        "size": 3596,
+        "sha256": "ae0c2510aa3c12839d315a8dbb70d14b183406ac2c6e76d64bfbd61603aeb581"
+      },
+      {
+        "path": "sunshine/assets/web/troubleshooting.html",
+        "size": 23422,
+        "sha256": "d42d1eff22d5eac639209279d8b541b3eddd3f3187f7b5a56c0ea3ac181d1ec2"
+      },
+      {
+        "path": "sunshine/assets/web/welcome.html",
+        "size": 3347,
+        "sha256": "ecc8a6018b4ea2af5d3921a444d712ea8086ea647d11bf81cf24c153e361a45c"
+      },
+      {
+        "path": "sunshine/scripts/add-firewall-rule.bat",
+        "size": 424,
+        "sha256": "adcbb93409108e06424f4d5627dadf81bfc304fb89100df116c7b674352fb8cf"
+      },
+      {
+        "path": "sunshine/scripts/autostart-service.bat",
+        "size": 87,
+        "sha256": "ffdaf0b0fe7f8744641a93a76d94c996ff38161df806e1925d9df9c63c0ae7a1"
+      },
+      {
+        "path": "sunshine/scripts/delete-firewall-rule.bat",
+        "size": 117,
+        "sha256": "65dff0d276bdae31b3775075eefb406fe3aeef659fe95fedd8dbb988b89a65c8"
+      },
+      {
+        "path": "sunshine/scripts/install-service.bat",
+        "size": 2100,
+        "sha256": "dc6060d0ca81a98449ab67335a60942a95f417cb3f6c224ce25e35faf6cfd02c"
+      },
+      {
+        "path": "sunshine/scripts/migrate-config.bat",
+        "size": 2125,
+        "sha256": "a42fce9b07984ede83c3388f84d7d3e617935d8e369847cce9002775b6bbf8ad"
+      },
+      {
+        "path": "sunshine/scripts/sunshine-setup-process.ps1",
+        "size": 28871,
+        "sha256": "d75ffc44b38f472752ea127b7104091715a1a60b04885de424d8afb74ecf7929"
+      },
+      {
+        "path": "sunshine/scripts/sunshine-setup.ps1",
+        "size": 39996,
+        "sha256": "1971339960d5c2587b53be1da72c424b3f4c075ff0bd469477061be8aaeed586"
+      },
+      {
+        "path": "sunshine/scripts/uninstall-service.bat",
+        "size": 1234,
+        "sha256": "55b09e7c2f68689c04f3333a15164a1e7daa59a15c10f73402ae834798ca6259"
+      },
+      {
+        "path": "sunshine/scripts/update-path.bat",
+        "size": 3883,
+        "sha256": "6b8473a811cc88dea26b7af9b9c446712482ee10eced74a83de06770831f481f"
+      },
+      {
+        "path": "sunshine/sunshine.exe",
+        "size": 70910996,
+        "sha256": "a8ddf74e93297529ca5aa9c59234a7043b94587e8d11ea24c521fa69d6f59fd3"
+      },
+      {
+        "path": "sunshine/tools/audio-info.exe",
+        "size": 2048512,
+        "sha256": "9c0fe2c1aa46f4da88a5ada96dce20dfcc88dd3577218d6d4dea6ba8229439f3"
+      },
+      {
+        "path": "sunshine/tools/dxgi-info.exe",
+        "size": 21430784,
+        "sha256": "0c2db8fa4b3851220894088d6247bbd0eb95b302ee95b66e9d78465fd8e62367"
+      },
+      {
+        "path": "sunshine/tools/sunshinesvc.exe",
+        "size": 1553408,
+        "sha256": "7d499935afb62d192fc8590a2d32b5ebf0f5f5bea8c8c31426e886b54d6e3399"
+      },
+      {
+        "path": "sunshine/zlib1.dll",
+        "size": 127291,
+        "sha256": "11cd91171765cd65f1c3362e3df67e5f5a618a6b88c8cdec899b802eaf1c7b0d"
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.txt",
+        "size": 2492,
+        "sha256": "52b5d6a0be8271813217fcffc96691def04d1c2fe2c82b0740d6543c6782cbe6"
+      },
+      {
+        "path": "使用说明.txt",
+        "size": 2183,
+        "sha256": "a61d72c1fa118ac4f175a0265f3e0edf5e2e93346b8a0f385c8527a33df3f772"
+      },
+      {
+        "path": "卸载.bat",
+        "size": 1182,
+        "sha256": "c8e0286b31a34febdcfd98f89472a48cfdd5db7adc91825a214f1f9d946340c9"
+      },
+      {
+        "path": "启动隧道.bat",
+        "size": 284,
+        "sha256": "0ee0deb0f19adc2c10d5b0c980a804b3913b47a7a78cc714c0ce6c54282833db"
+      },
+      {
+        "path": "安装.bat",
+        "size": 846,
+        "sha256": "12f814969b57c5d1fc7d11bdd4afeb8a113aefc20519d1108c71952c6949c91d"
       }
     ]
   }

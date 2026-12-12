@@ -1,7 +1,8 @@
-param(
+﻿param(
     [Parameter(Mandatory=$true)][string]$Root,
-    [ValidateSet('start','stop','restart','save','password','firewall')][string]$Action,
+    [ValidateSet('start','stop','restart','save','password','firewall','ipv6')][string]$Action,
     [ValidateSet('sunshine','tunnel','all')][string]$Component,
+    [string]$Bind6='off',
     [ValidateRange(1,65535)][int]$TcpPort=14738,
     [ValidateRange(1,65535)][int]$UdpPort=14739,
     [ValidateRange(1000,120000)][int]$TimeoutMs=10000
@@ -117,6 +118,40 @@ function Update-TunnelPassword {
     return 0
 }
 
+function Set-IPv6Listener {
+    $settings = Get-MslinkHostSettings -Root $Root -WarningAction SilentlyContinue
+    if ($Bind6 -ne 'off') {
+        $ip = [Net.IPAddress]::Parse($Bind6)
+        if ($ip.AddressFamily -ne 'InterNetworkV6' -or ($ip.GetAddressBytes()[0] -band 224) -ne 32 -or
+            $ip.ScopeId -ne 0 -or $settings.Password.Length -lt 12 -or
+            !(Get-NetIPAddress -AddressFamily IPv6 -IPAddress $ip.ToString() -AddressState Preferred -ErrorAction SilentlyContinue)) {
+            throw 'Invalid local IPv6 address or short tunnel password'
+        }
+        $Bind6 = $ip.ToString()
+    }
+    $old = [IO.File]::ReadAllBytes($settings.IniPath)
+    $running = @(Get-ManagedProcess 'mslink.exe' 'mslink.exe')
+    if ($running.Count -gt 1) { throw 'Multiple tunnel processes' }
+    $next = Set-SettingText ([IO.File]::ReadAllText($settings.IniPath)) @{bind6=$Bind6}
+    Write-ProtectedReplacement $settings.IniPath ([Text.Encoding]::UTF8.GetBytes($next))
+    try {
+        Stop-ManagedProcess $running
+        Start-CheckedTunnel (Get-MslinkHostSettings -Root $Root)
+        if ($Bind6 -ne 'off') {
+            $id = (Get-ManagedProcess 'mslink.exe' 'mslink.exe').ProcessId
+            if (!$id -or !(Get-NetTCPConnection -State Listen -LocalAddress $Bind6 -LocalPort $settings.TcpPort -OwningProcess $id) -or
+                !(Get-NetUDPEndpoint -LocalAddress $Bind6 -LocalPort $settings.UdpPort -OwningProcess $id)) {
+                throw 'IPv6 listeners missing'
+            }
+        }
+    } catch {
+        Write-ProtectedReplacement $settings.IniPath $old
+        Stop-ManagedProcess @(Get-ManagedProcess 'mslink.exe' 'mslink.exe')
+        if ($running.Count) { Start-CheckedTunnel $settings }
+        throw
+    }
+}
+
 function Save-PortsAndTimeout {
     if ($TcpPort -eq $UdpPort) { throw 'TCP and UDP ports must differ' }
     $ini = Join-Path $Root 'mslink-host.ini'
@@ -159,6 +194,7 @@ try {
             $code = Update-TunnelPassword
             if ($code) { exit [int]$code }
         }
+        'ipv6' { Set-IPv6Listener }
         'save' { Save-PortsAndTimeout }
         'firewall' { Repair-Firewall }
         default {

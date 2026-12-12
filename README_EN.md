@@ -5,7 +5,7 @@
 
 MiniStream combines **Sunshine and Moonlight-Qt** with a connection wizard, native applications for both ends, and **mslink**, a Windows tunnel that multiplexes streaming services over **one public TCP port and one public UDP port**. It is designed for your own Windows gaming or desktop PC, including FRP deployments with limited available ports.
 
-No MiniStream cloud account is required. You manage your host, credentials and network. Provide a reachable LAN, FRP deployment or another trusted path; MiniStream does not operate a public relay or provide automatic NAT traversal.
+No MiniStream cloud account is required. You manage your host, credentials and network. Version 2.3.5 supports LAN, public IPv4 with optional UPnP, opt-in IPv6 and self-hosted FRP. Dual-stack invitations let the client choose IPv4 or IPv6 after testing the IPv6 TCP handshake and authenticated UDP response. The verifier provides STUN and IPv4 reachability checks. It does not relay media. IPv6 requires inbound access. Public IPv6 testing is still pending. Keep invitations private.
 
 ## MiniStream v2.3.3
 

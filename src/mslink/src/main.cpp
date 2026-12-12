@@ -283,7 +283,7 @@ static bool redundancy_phase() {
     return pass;
 }
 
-int run() {
+int run(bool ipv6 = false) {
     printf("=== mslink 自检：本机回环验证 2 端口隧道 ===\n");
 
     // 端口规划（避开真实 Sunshine 的 4798x，避免已在跑 Sunshine 的机器上冲突）
@@ -312,6 +312,7 @@ int run() {
     hc.tcpPortMap[kLocalTcp] = kFakeTcp;
     hc.udpPortMap[kLocalUdp] = kFakeUdp;
     std::string err;
+    if (ipv6) { hc.bind6 = "::1"; hc.bindAddr = "127.0.0.1"; hc.password = "loopback-test-6"; }
     STEP("host relay starting");
     if (!hostRelay.start_host(hc, err)) {
         printf("[FAIL] 被控端复用器启动失败: %s\n", err.c_str());
@@ -330,6 +331,7 @@ int run() {
     cc.listenAddr = "127.0.0.1";
     cc.tcpListenPorts = { kLocalTcp };
     cc.udpListenPorts = { kLocalUdp };
+    if (ipv6) { cc.serverHost = "::1"; cc.password = hc.password; }
     STEP("client relay starting");
     if (!clientRelay.start_client(cc, err)) {
         printf("[FAIL] 客户端复用器启动失败: %s\n", err.c_str());
@@ -496,7 +498,7 @@ int main(int argc, char** argv) {
     if (argc < 2) { usage(); return 1; }
     const std::string mode = argv[1];
 
-    if (mode == "selftest") return selftest::run();
+    if (mode == "selftest" || mode == "selftest6") return selftest::run(mode == "selftest6");
     if (mode == "-h" || mode == "--help") { usage(); return 0; }
 
     std::map<std::string, std::string> opt;
@@ -552,6 +554,7 @@ int main(int argc, char** argv) {
         hc.listenUdpPort = uint16_t(geti("udp"));
         hc.password = password;
         hc.bindAddr = get("bind", "0.0.0.0");
+        hc.bind6 = get("bind6");
         hc.targetHost = get("target", "127.0.0.1");
         split_kv(get("map-tcp"), hc.tcpPortMap);
         split_kv(get("map-udp"), hc.udpPortMap);

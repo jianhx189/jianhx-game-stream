@@ -1,0 +1,19 @@
+[Unit]
+Description=MiniStream STUN and IPv4 port checker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+CapabilityBoundingSet=
+LoadCredential=tls.crt:/etc/ministream-network/tls.crt
+LoadCredential=tls.key:/etc/ministream-network/tls.key
+ExecStart=/usr/bin/python3 -B /opt/ministream-network/ministream_network_service.py --cert %d/tls.crt --key %d/tls.key --https-port 8443
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
