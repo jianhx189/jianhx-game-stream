@@ -3,183 +3,145 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MiniStream 2.3：基于 Sunshine 与 Moonlight 的 Windows 游戏串流工具，支持局域网自动选址、FRP 公网与本机端口映射、浏览器邀请连接和 GitHub 正式版更新提醒。">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="从手边的 Windows 电脑连接家中主机。支持局域网、IPv4、IPv6 和自建 FRP，串流中可按 F12 调整画质。">
+  <meta name="theme-color" content="#cbe9ff">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://ministream.jianhx.com/">
   <link rel="alternate" hreflang="zh-CN" href="https://ministream.jianhx.com/">
   <link rel="alternate" hreflang="en" href="https://ministream.jianhx.com/en.html">
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js?v=2.3.7" defer></script>
-  <title>MiniStream 2.3 — 为中国玩家打造的低延迟游戏串流</title>
+  <link rel="preload" as="image" href="assets/cloudsea.webp">
+  <link rel="stylesheet" href="styles.css?v=sky237">
+  <script src="script.js?v=sky237" defer></script>
+  <title>MiniStream · Windows 远程游戏与桌面串流</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:site_name" content="MiniStream">
-  <meta property="og:title" content="MiniStream 2.3 · 为中国玩家打造的低延迟游戏串流">
-  <meta property="og:description" content="主控与被控分端工作台、真实遥测历史与事件，自部署 Windows 游戏与桌面串流。">
+  <meta property="og:title" content="MiniStream · Windows 远程游戏与桌面串流">
+  <meta property="og:description" content="从手边的 Windows 电脑连接家中主机。支持局域网、IPv4、IPv6 和自建 FRP，串流中可按 F12 调整画质。">
   <meta property="og:url" content="https://ministream.jianhx.com/">
-  <meta property="og:image" content="https://ministream.jianhx.com/assets/social-card.svg">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://ministream.jianhx.com/assets/cloudsea.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MiniStream","softwareVersion":"2.3.7","applicationCategory":"MultimediaApplication","operatingSystem":"Windows","url":"https://ministream.jianhx.com/","downloadUrl":"https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.7","description":"Windows game and desktop streaming based on Sunshine and Moonlight, with native workspaces and a self-hosted mslink tunnel.","codeRepository":"https://github.com/jianhx189/jianhx-game-stream"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如何通过邀请连接到游戏主机？","acceptedAnswer":{"@type":"Answer","text":"局域网模式自动选取网卡地址。使用 FRP 时填入穿透后的 IPv4，并按实际映射填写公网端口。生成邀请后私发给装有主控端的 Windows 电脑，在浏览器中打开即可启动连接。"}},{"@type":"Question","name":"FRP 的公网端口和本机端口不同怎么填？","acceptedAnswer":{"@type":"Answer","text":"勾选自定义公网与内网端口映射，按 TCP、UDP 各填一组。把代理段合并到自己的 frpc 配置，再从外网主控端测试 TCP 和 UDP。"}}]}</script>
+
 </head>
-<body>
-  <a class="skip" href="#main">跳转到正文</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="MiniStream 首页"><img src="assets/brand.svg" width="34" height="34" alt="">MiniStream<span class="brand-sub">PERSONAL STREAMING</span></a>
-      <button class="menu-toggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navigation">菜单</button>
-      <nav class="site-nav" id="navigation" aria-label="主导航">
-        <a href="#workspaces">分端工作台</a>
-        <a href="#architecture">连接架构</a>
-        <a href="tutorial.html">使用教程</a>
-        <a href="changelog.html">更新记录</a>
-        <a href="en.html" hreflang="en">English</a>
-      </nav>
-      <a class="nav-github" href="https://github.com/jianhx189/jianhx-game-stream" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="status-dot"></span>MINISTREAM 2.3 / WINDOWS</div>
-        <h1 id="hero-title">为中国玩家打造，<br>让远程游戏串流<span>更流畅。</span></h1>
-        <p class="lead">让家里的 Windows 游戏主机随时开局。局域网直接连，跨网可选公网 IPv4、IPv6 或自建 FRP。导入邀请，实测线路再开玩。</p>
-        <div class="actions">
-          <a class="button primary" href="#download">下载 MiniStream 2.3 <span aria-hidden="true">↓</span></a>
-          <a class="button ghost" href="tutorial.html">从第一次连接开始 <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="hero-meta"><span>Sunshine × Moonlight</span><span>1 TCP + 1 UDP</span><span>开源 · 自部署</span></div>
-      </div>
-      <div class="hero-visual">
-        <div class="window">
-          <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span class="window-label">MINISTREAM / CONTROLLER</span><span class="window-state">REAL APP</span></div>
-          <a href="assets/ms-237-home.png"><img src="assets/ms-237-home.png" alt="MiniStream 主控端真实程序设备首页，处于离线测试状态" fetchpriority="high"></a>
-          <div class="visual-caption"><b>主控端 · 设备与连接</b><span>新版真实程序 / 离线测试</span></div>
-        </div>
-        <p class="hero-note">截图为新版真实程序的离线或测试状态，不表示真实游戏性能。</p>
-      </div>
-    </section>
-
-    <div class="signal-strip" aria-label="产品组成">
-      <div class="wrap">
-        <div class="signal-intro"><strong>连接，由你掌握</strong><small>无 MiniStream 云账户或公共中转</small></div>
-        <div class="signal-item"><strong>Sunshine</strong><small>画面、声音采集与编码</small></div>
-        <div class="signal-item"><strong>mslink</strong><small>多路服务复用两端口</small></div>
-        <div class="signal-item"><strong>Moonlight</strong><small>接收媒体与回传操作</small></div>
-      </div>
-    </div>
-
-    <section class="wrap section" id="workspaces">
-      <div class="section-head">
-        <div><div class="eyebrow">01 / TWO WORKSPACES</div><h2>各司其职，<br>两端都看得清楚。</h2></div>
-        <p>主控端负责连接和操作。被控端集中管理口令、网络模板、自检和后台服务。</p>
-      </div>
-      <div class="workbench-grid">
-        <article class="workbench">
-          <div class="card-top"><span class="card-number">01 / CONTROLLER</span><span class="tag">主控端</span></div>
-          <h3>从设备，到会话。</h3>
-          <p>添加自己的电脑，完成连接测试、配对与启动；串流过程中查看主控端实际收到的媒体遥测。</p>
-          <ul class="metric-list">
-            <li><span>设备与配对</span><b>地址、凭据与在线状态</b></li>
-            <li><span>媒体遥测</span><b>帧率、网络丢帧、解码与排队</b></li>
-            <li><span>链路质量</span><b>实时数据、趋势与事件</b></li>
-          </ul>
-        </article>
-        <article class="workbench host">
-          <div class="card-top"><span class="card-number">02 / HOST</span><span class="tag">被控端</span></div>
-          <h3>从服务，到链路。</h3>
-          <p>自动检测可用地址，选择连接方式，生成一条专属邀请。</p>
-          <ul class="metric-list">
-            <li><span>连接监测</span><b>认证客户端、RTT、抖动与吞吐</b></li>
-            <li><span>本机自检</span><b>Sunshine、TCP/UDP、防火墙、登录自启</b></li>
-            <li><span>后台运行</span><b>关窗进托盘，服务继续</b></li>
-          </ul>
-        </article>
-      </div>
-      <div class="feature-row">
-        <article class="feature-card"><span class="icon" aria-hidden="true">↗</span><h3>口令随时可更换</h3><p>在被控端设置新口令，再到主控端更新并重新连接。自动配对使用独立的 Sunshine 管理密码。</p></article>
-        <article class="feature-card"><span class="icon" aria-hidden="true">⌁</span><h3>数据来自真实上报</h3><p>没有数据或样本过期时显示“—”。隧道 RTT 不等于端到端操作延迟，网络丢帧不等于 IP 丢包率。</p></article>
-        <article class="feature-card"><span class="icon" aria-hidden="true">F12</span><h3>串流中仍可控制</h3><p>点左侧悬浮按钮或按 F12，调分辨率、帧率和码率。应用后自动重连。打开连接信息，查看实时帧率、丢帧和延迟。</p></article>
-      </div>
-    </section>
-
-    <section class="shots-section" id="screenshots">
-      <div class="wrap section">
-        <div class="section-head">
-          <div><div class="eyebrow">02 / REAL APPLICATIONS</div><h2>从导入邀请，<br>到串流中调画质。</h2></div>
-          <p>以下为 2.3.7 的 Windows 界面。设备与性能数据采用测试样本。</p>
-        </div>
-        <div class="real-shots">
-          <figure><a href="assets/ms-237-home.png"><img src="assets/ms-237-home.png" alt="MiniStream 主控端真实程序设备首页，离线测试状态" loading="lazy"></a><figcaption>主控端 · 设备首页与连接入口<span>2.3.7 / 测试环境</span></figcaption></figure>
-          <figure><a href="assets/ms-237-host.png"><img src="assets/ms-237-host.png" alt="MiniStream 2.3 被控端真实程序概览，显示本机服务与等待中的遥测" loading="lazy"></a><figcaption>被控端 · 自动检测与手动选线<span>2.3.7 / 测试环境</span></figcaption></figure>
-          <figure><a href="assets/ms-237-quality.png"><img src="assets/ms-237-quality.png" alt="MiniStream 串流中的画质与帧率悬浮窗，使用测试数据" loading="lazy"></a><figcaption>串流中 · 画质与帧率<span>2.3.7 / 测试环境</span></figcaption></figure>
-        </div>
-        <p class="preview-note">这些截图不表示真实游戏性能，也不构成帧率、延迟或兼容性承诺。实际体验取决于硬件、驱动与网络链路。</p>
-      </div>
-    </section>
-
-    <section class="wrap section" id="architecture">
-      <div class="section-head">
-        <div><div class="eyebrow">03 / CONNECTION ARCHITECTURE</div><h2>多路串流，<br>两个对外端口。</h2></div>
-        <p>mslink 将 Sunshine 与 Moonlight 的多路服务复用到一个 TCP 与一个 UDP 端口，适配端口受限的自有部署。</p>
-      </div>
-      <div class="flow" aria-label="连接架构：被控端经 mslink 连接主控端">
-        <article class="flow-node"><span>01 / HOST</span><h3>Sunshine</h3><p>运行游戏与桌面<br>采集画面和声音</p><small>被控端 · Windows</small></article>
-        <div class="flow-link" aria-hidden="true"><span>信令 / 媒体 / 控制</span><b>→</b></div>
-        <article class="flow-node tunnel"><span>02 / YOUR ROUTE</span><h3>mslink</h3><p>1 × TCP + 1 × UDP</p><small>局域网 / IPv4 / IPv6 / 自建 FRP</small></article>
-        <div class="flow-link" aria-hidden="true"><span>自有可达网络</span><b>→</b></div>
-        <article class="flow-node"><span>03 / CONTROLLER</span><h3>Moonlight</h3><p>接收画面与声音<br>回传键鼠操作</p><small>主控端 · Windows</small></article>
-      </div>
-      <div class="route-note"><b>先局域网，再跨网络。</b><p>同一网络优先使用主机局域网 IPv4。跨网可选 UPnP、NAT-PMP、手动映射、IPv6 直连或 FRP。端口更少不代表延迟一定更低，UDP 代理的底层传输取决于实际配置。</p></div>
-    </section>
-
-    <section class="wrap section" id="download">
-      <div class="release-strip">
-        <div><div class="eyebrow">04 / DOWNLOAD</div><h2>MiniStream 2.3</h2><p id="release-info" aria-live="polite">下载目标 v2.3.7 · 发布清单与 SHA-256 以 GitHub Release 为准。</p></div>
-        <a class="button ghost" href="changelog.html">查看 2.3 更新 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="download-grid">
-        <article class="download-card"><span class="tag">HOST / 被控端</span><h3>安装在运行游戏的电脑</h3><p>保存隧道口令与 Sunshine 管理信息，配置本机服务、端口和网络路径。</p><a class="button primary" data-file="MiniStream-Host-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Host-Setup.exe">下载被控端 <span aria-hidden="true">↓</span></a></article>
-        <article class="download-card"><span class="tag">CLIENT / 主控端</span><h3>安装在你操作的电脑</h3><p>导入邀请、选择线路，配对后进入桌面或游戏。按 F12 打开画质和连接信息。</p><a class="button primary" data-file="MiniStream-Client-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Client-Setup.exe">下载主控端 <span aria-hidden="true">↓</span></a></article>
-      </div>
-      <p class="checksum">下载后与 GitHub Release 中的 SHA256SUMS.txt 对照，核对安装包完整性。</p>
-      <article class="route-note" id="upnp-preview">
-        <h3>2.3.7 正式版 · 串流中调画质，双线路可手选</h3>
-        <p>主控端在悬浮窗中调整画质，应用后自动重连。被控端可选 UPnP 或 NAT-PMP 临时映射。双线路邀请会分别检查 TCP 和 UDP，推荐可用线路。</p>
-        <p><a href="tutorial.html#upnp-setup">查看连接教程 →</a>　<a href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.7">GitHub 下载与校验 →</a></p>
-      </article>
-    </section>
-
-    <section class="wrap section" id="validation">
-      <div class="section-head"><div><div class="eyebrow">05 / VERIFIED SCOPE</div><h2>验证到哪里，<br>就说明到哪里。</h2></div><p>测试结论只覆盖实际执行的环境。工程测试通过，不等于所有 Windows 系统、硬件或真实游戏场景均已验收。</p></div>
-      <div class="validation-grid">
-        <article class="validation-card"><strong>7 / 7</strong><h3>CTest 已通过</h3><p>本机自动化测试 7 项全部通过，覆盖已实现的隧道与连接回归检查。</p></article>
-        <article class="validation-card"><strong>50 / 50</strong><h3>弱网场景检查已通过</h3><p>2.2 版本在受控回环环境覆盖 7 类弱网场景，共 50 项。</p></article>
-        <article class="validation-card boundary"><strong>尚未完成</strong><h3>完整 Windows 虚拟机验收</h3><p>未完成干净 Windows 虚拟机安装验收，没有 ISO 或管理员环境限制下的完整验证。</p></article>
-      </div>
-      <p class="scope-note">不宣称 Windows 10/11 全部环境、所有 GPU/驱动组合或所有游戏均已测试；未完成高码率弱网与长时间跨网游戏的全面验收。实际帧率、延迟、键鼠兼容性与弱网表现取决于设备和链路。公网部署仍需正确配置认证、端口映射与防火墙。</p>
-    </section>
-
-    <section class="wrap section faq" id="faq">
-      <div><div class="eyebrow">BEFORE YOU CONNECT</div><h2>连接之前，<br>把边界说清楚。</h2></div>
-      <div class="questions">
-        <details><summary>如何通过邀请连接到游戏主机？</summary><p>局域网模式自动选取网卡地址。使用 FRP 时填入穿透后的 IPv4，并按实际映射填写公网端口。生成邀请后私发给装有主控端的 Windows 电脑，在浏览器中打开即可启动连接。</p></details>
-        <details><summary>FRP 的公网端口和本机端口不同怎么填？</summary><p>勾选自定义公网与内网端口映射，按 TCP、UDP 各填一组。把代理段合并到自己的 frpc 配置，再从外网主控端测试 TCP 和 UDP。</p></details>
-        <details open><summary>只需要两个端口，就一定能跨网使用吗？<span aria-hidden="true">+</span></summary><p>不是。仍需正确配置端口映射、防火墙、访问凭据与双向 UDP。先验证局域网，再逐项检查跨网链路；本机监听成功不代表公网可达。</p></details>
-        <details><summary>RTT、丢帧与游戏延迟是同一个指标吗？<span aria-hidden="true">+</span></summary><p>不是。隧道 RTT 描述隧道链路往返，不等于端到端操作延迟；网络丢帧描述媒体接收情况，不等于 IP 丢包率。请结合双端事件、解码与排队时间排查。</p></details>
-        <details><summary>2.1.3 的首次保存问题还要手动处理吗？<span aria-hidden="true">+</span></summary><p>2.1.4 已修复首次保存失败与启动失败残留 socket，2.3 延续修复。结束串流并保存配置后，两端配套升级；回退旧版或更换 Windows 用户可能需要重填 DPAPI 凭据。</p></details>
-        <details><summary>需要注册账号或开放 Sunshine 管理页吗？<span aria-hidden="true">+</span></summary><p>不需要 MiniStream 云账户，也不要把 Sunshine 管理页公开作为日常串流入口。你仍需设置私有隧道凭据并完成 Sunshine 配对，只连接自己拥有或获授权的设备。</p></details>
-        <details><summary>本地口令保护等于端到端加密吗？<span aria-hidden="true">+</span></summary><p>不等于。DPAPI 与文件 ACL 只降低本机文件泄露面，同一 Windows 用户仍可解密，内存中的口令也不受其保护。自定义隧道认证不能当作完整加密 VPN，公网请使用可信受保护的网络路径。</p></details>
-        <details><summary>页面截图代表游戏实测效果吗？<span aria-hidden="true">+</span></summary><p>不代表。页面使用新版真实程序的离线或测试状态截图，用于展示界面与信息结构，不表示真实游戏性能。</p></details>
-      </div>
-    </section>
-
-    <section class="closing"><div class="wrap"><div><div class="eyebrow">YOUR COMPUTER. YOUR CONNECTION.</div><h2>下一次打开游戏，<br>不必坐在同一张桌前。</h2></div><a class="button primary" href="#download">连接自己的电脑 <span aria-hidden="true">→</span></a></div></section>
-  </main>
-
-  <footer class="wrap site-footer"><a class="brand" href="index.html">MiniStream</a><p>Sunshine / Moonlight · GPLv3<br>Powered by jianhx2026 · 个人 Windows 游戏串流项目</p><a class="footer-github" href="https://github.com/jianhx189/jianhx-game-stream" target="_blank" rel="noopener noreferrer">GitHub ↗</a><small>© 2026 MiniStream</small></footer>
-</body>
-</html>
+<body class="landing">
+<div class="intro" aria-hidden="true"><div class="intro-badge"><img src="assets/brand.svg" width="80" height="80" alt=""></div></div>
+<a class="skip" href="#main">跳至正文</a>
+<header class="site-header">
+ <div class="header-inner">
+  <a href="#main" class="brand" aria-label="MiniStream 首页"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a>
+  <nav class="site-nav" id="navigation" aria-label="主导航">
+   <a href="#workspaces">产品体验</a><a href="#validation">实测记录</a>
+   <a href="tutorial.html">使用教程</a><a href="changelog.html">更新日志</a>
+   <a href="https://github.com/jianhx189/jianhx-game-stream" target="_blank" rel="noopener noreferrer">GitHub <svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </nav>
+  <div class="nav-tools">
+   <a class="language" hreflang="en" href="en.html" aria-label="English"><svg class="i i-globe" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>EN</a>
+   <a href="#download" class="nav-download fx">立即下载<svg class="i i-down" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></a>
+   <button type="button" aria-expanded="false" aria-controls="navigation" aria-label="展开导航" class="menu-toggle"><svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg><svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+ </div>
+ <div class="progress" aria-hidden="true"></div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+ <div class="sky" aria-hidden="true"></div>
+ <div class="hero-copy">
+  <a class="release" href="changelog.html"><span></span>MiniStream 2.3.7 正式发布 <svg class="i i-next" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a>
+  <h1 id="hero-title">主机在家<span class="comma">，</span><em>随处开玩</em></h1>
+  <p>把家里的游戏和桌面，<br class="small-break">串流到手边的 Windows 电脑。</p>
+  <div class="actions"><a class="button primary fx" href="#download"><svg class="i i-win" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M2 4.8 10.5 3.6v7.6H2zm10-1.4L22 2v9.2H12zM2 12.6h8.5v7.7L2 19.1zm10 0h10V22l-10-1.5z"/></svg>下载 MiniStream</a>
+   <a href="#screenshots" class="button glass fx"><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg>体验串流菜单</a>
+  </div>
+ </div>
+ <div class="flight" aria-hidden="true">
+  <svg class="trails" viewBox="0 0 1600 440" preserveAspectRatio="none" fill="none">
+   <defs><linearGradient id="shine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".95"/><stop offset=".82" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+   <g stroke="url(#shine)"><path id="arc" d="M-40 50 C350 455 1200 293 1640 15" stroke-width="2.3"/><path d="M-10 72 C395 491 1190 260 1650 25"/><path id="arc2" d="M0 340 C460 -60 1170 50 1640 360" stroke-width="1.4" opacity=".8"/></g>
+   <use href="#arc" class="spark"/><use href="#arc2" class="spark reverse"/>
+  </svg>
+  <div class="motes"></div>
+ </div>
+ <a href="#screenshots" class="float-piece left-cap" aria-label="查看 F12 串流菜单"><span>F12</span></a>
+ <a href="#workspaces" class="float-piece right-cap" aria-label="查看连接演示"><span><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg></span></a>
+ <div class="pad-pivot"><button class="pad" aria-label="轻触手柄，播放动效"><img src="assets/gamepad.webp" fetchpriority="high" width="928" height="619" draggable="false" alt=""></button></div>
+ <div class="hero-foot">
+  <a href="#workspaces" class="scroll-cue">向下探索<svg class="i i-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
+  <button class="motion" aria-label="暂停页面动效" aria-pressed="false"><svg class="i i-pause" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg></button>
+ </div>
+</section>
+<section class="studio wrap" id="workspaces">
+ <div class="headline" data-reveal><div class="label">连接体验</div><h2>两台电脑，一条邀请。</h2><p>游戏在主机上运行，画面和声音传到手边，键鼠操作实时传回。</p></div>
+ <div class="stages" data-deck data-reveal>
+  <div class="steps"><button class="step" aria-pressed="true" data-select="0"><span>01</span><span><strong>在游戏主机上生成邀请</strong><span class="step-desc">被控端自动检测网络。家里选局域网，出门可选公网 IPv4、IPv6 或自建 FRP。</span></span><svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button class="step" aria-pressed="false" data-select="1"><span>02</span><span><strong>在另一台电脑导入链接</strong><span class="step-desc">主控端打开邀请，按提示完成配对。无需注册 MiniStream 账号。</span></span><svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button class="step" aria-pressed="false" data-select="2"><span>03</span><span><strong>选好线路，进入游戏</strong><span class="step-desc">主控端比较 TCP 握手和 UDP 回包。用推荐线路，或自己切换到另一条可用线路。</span></span><svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div>
+  <div class="artboard" data-swipe><button class="shot" data-panel="0" data-view="setup" data-title="在游戏主机上生成邀请" aria-label="放大 在游戏主机上生成邀请" ><img loading="lazy" src="assets/ms-237-host.png" alt="在游戏主机上生成邀请" width="1100" height="760"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button><button class="shot" data-panel="1" data-view="setup" data-title="在另一台电脑导入链接" aria-label="放大 在另一台电脑导入链接" hidden><img loading="lazy" src="assets/ms-237-invite.png" alt="在另一台电脑导入链接" width="1080" height="720"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button><button class="shot" data-panel="2" data-view="setup" data-title="选好线路，进入游戏" aria-label="放大 选好线路，进入游戏" hidden><img loading="lazy" src="assets/ms-237-paths.png" alt="选好线路，进入游戏" width="1080" height="720"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button></div>
+  <div class="board-note"><span>2.3.7 软件截图 · 线路数据为测试样本</span><a class="link" href="tutorial.html#host">安装与配对教程<svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+ </div>
+</section>
+<section class="movie" id="screenshots">
+ <div class="wrap" data-deck>
+ <div class="headline" data-reveal><div class="label">串流控制</div><h2>按下 <kbd>F12</kbd>，画质随你调。</h2><p>点画面左侧的悬浮按钮，或按快捷键，打开串流菜单。</p></div>
+ <div class="cinema" data-reveal data-swipe>
+  <img loading="lazy" width="1914" height="822" class="scene" src="assets/dusk.webp" alt="">
+  <button class="tab-handle" aria-controls="stream-overlay" aria-expanded="true" aria-label="切换悬浮窗"><svg class="i i-gear" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  <div class="overlay" id="stream-overlay"><button class="panel-shot" data-panel="0" data-view="menu" data-title="画质与帧率" aria-label="放大 画质与帧率" ><img loading="lazy" src="assets/ms-237-quality.png" width="424" height="484" alt="画质与帧率"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button><button class="panel-shot" data-panel="1" data-view="menu" data-title="连接信息" aria-label="放大 连接信息" hidden><img loading="lazy" src="assets/ms-237-stats.png" width="424" height="484" alt="连接信息"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button><button class="panel-shot" data-panel="2" data-view="menu" data-title="快捷控制" aria-label="放大 快捷控制" hidden><img loading="lazy" src="assets/ms-237-controls.png" width="424" height="484" alt="快捷控制"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>
+   <div class="menu-hotspots"><button aria-label="预览 画质与帧率" data-hot="0"></button><button aria-label="预览 连接信息" data-hot="1"></button><button aria-label="预览 快捷控制" data-hot="2"></button></div>
+   <button class="hot-close" aria-label="收起悬浮窗"></button>
+  </div>
+  <span class="caption">演示插画 · 菜单为软件截图，数据为示例</span>
+ </div>
+ <div class="movie-bar" data-reveal>
+   <div class="switch"><button data-select="0" aria-pressed="true">画质与帧率</button><button data-select="1" aria-pressed="false">连接信息</button><button data-select="2" aria-pressed="false">快捷控制</button></div>
+   <div class="switch-desc" aria-live="polite"><p data-panel="0" >选择分辨率、帧率和码率。应用时画面会短暂中断，主控端自动重连原应用。</p><p data-panel="1" hidden>对比接收和渲染帧率，查看网络丢帧、往返延迟与解码耗时。</p><p data-panel="2" hidden>切换鼠标模式、性能统计和全屏，或将窗口最小化。断开串流前会再次确认。</p></div>
+ </div>
+ </div></section>
+<section id="architecture" class="network wrap">
+ <div data-reveal>
+  <div class="label" id="upnp-preview">连接方式</div>
+  <h2>在家直连，<br>出门自己选。</h2>
+  <p>同一网络优先选局域网。跨网时，自动检测可用线路，也可以手动配置。</p>
+  <a class="link" href="tutorial.html#upnp-setup">了解连接方式<svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+ </div>
+ <div class="routes" data-reveal>
+ <div><span>01</span><h3>局域网</h3><p>自动选择本机网卡地址，在同一网络内连接。</p></div>
+ <div><span>02</span><h3>公网 IPv4</h3><p>校验 TCP 和 UDP 端口，可按需使用 UPnP 或 NAT-PMP 临时映射。</p></div>
+ <div><span>03</span><h3>IPv6 直连</h3><p>启用监听后，由主控端验证 TCP 握手和 UDP 回程。</p></div>
+ <div><span>04</span><h3>自建 FRP</h3><p>分别设置 TCP 与 UDP 转发，还能在邀请里附带 IPv6 线路。</p></div>
+ </div>
+</section>
+<section id="validation" class="verification">
+ <div class="wrap"><div class="headline" data-reveal><div class="label">2.3.7 实测记录</div><h2>每个结果，都有记录。</h2><p>Windows x64 · 2026 年 12 月 20 日 · 点击查看本次运行的日志摘录。</p></div>
+ <div class="audits" data-reveal><figure><button data-view="proof" data-title="IPv4 与 IPv6 回环测试输出" aria-label="查看原始输出 · 双栈回环" class="audit-shot"><img loading="lazy" src="assets/test-routes.png" width="1260" height="700" alt="IPv4 与 IPv6 回环测试输出"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>
+ <figcaption><h3>双栈回环</h3><p>IPv4 和 IPv6 均通过 TCP 握手，各收到 3 / 3 个 UDP 回包。</p></figcaption></figure><figure><button data-view="proof" data-title="7 项 CTest 核心测试输出" aria-label="查看原始输出 · 核心测试" class="audit-shot"><img loading="lazy" src="assets/test-core.png" width="1260" height="700" alt="7 项 CTest 核心测试输出"><span class="expand"><svg class="i i-expand" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>
+ <figcaption><h3>核心测试</h3><p>7 项全部通过，覆盖握手、启动、遥测和异常处理等环节。</p></figcaption></figure></div>
+ <p class="limits">测试在同一台电脑上完成，NAT-PMP 使用模拟网关。回环往返时间不能代表跨网延迟或实际游戏帧率。</p>
+ </div></section>
+<section class="downloads" id="download">
+ <div class="wrap"><div class="headline" data-reveal><div class="label">Windows 64 位</div><h2>准备好开玩了吗？</h2><p>两台电脑各装一端。升级前请先结束当前串流。</p></div>
+ <div class="download-grid" data-reveal><article>
+  <div class="role-icon"><svg class="i i-host" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/></svg></div>
+  <h3>被控端 <small>Host</small></h3><p>装在运行游戏的电脑上，生成邀请并管理连接。</p>
+  <a class="button primary fx" data-file="MiniStream-Host-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Host-Setup.exe"><svg class="i i-down" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>下载被控端<small>62.5 MB</small></a>
+  <div class="hash"><code>SHA-256 · d3d7ca3c0ac7…</code><button class="copy" aria-label="复制被控端 SHA-256" data-hash="d3d7ca3c0ac7490f5bbad3bac57e328d0bdfccc381e13b75a92f64a1a16d2f8a"><svg class="i i-copy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>复制</span></button></div>
+  </article><article>
+  <div class="role-icon"><svg class="i i-client" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20"/></svg></div>
+  <h3>主控端 <small>Client</small></h3><p>装在手边的电脑上，导入邀请、操作游戏和切换画质。</p>
+  <a class="button primary fx" data-file="MiniStream-Client-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Client-Setup.exe"><svg class="i i-down" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>下载主控端<small>47.6 MB</small></a>
+  <div class="hash"><code>SHA-256 · c5a6d43305ab…</code><button class="copy" aria-label="复制主控端 SHA-256" data-hash="c5a6d43305abaae81feefab5fa5eb8fabce283efbc3098544eb142ea3c573f07"><svg class="i i-copy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>复制</span></button></div>
+  </article></div>
+ <div class="release-details"><span id="release-info" aria-live="polite">MiniStream 2.3.7</span><a href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.7" target="_blank" rel="noopener">源码与校验清单<svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+ </div></section>
+<section class="faq wrap" id="faq" data-reveal><div><h2>常见问题</h2><a class="link" href="tutorial.html#repair">查看排障教程<svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><div><details><summary>需要注册账号或付费订阅吗？<svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg></summary><p>MiniStream 是开源的个人串流工具，无需 MiniStream 账号或订阅。自建中转服务器和网络可能产生费用。</p></details><details><summary>两台电脑都要有公网 IP 吗？<svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg></summary><p>同一局域网内不需要。跨网可用被控端的公网 IPv4 映射、可达的 IPv6 或自建 FRP。STUN 用于检测映射条件，当前版本尚未实现双方协商式 UDP 打洞。</p></details><details><summary>修改画质会退出游戏吗？<svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg></summary><p>点「应用并重连」会短暂中断画面，主控端会请求恢复同一应用。新画面开始渲染后才保存设置。直接关窗会放弃修改。</p></details><details><summary>画面卡顿时先看什么？<svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg></summary><p>打开「连接信息」，对比接收和渲染帧率。网络丢帧增加时可降低码率，渲染跟不上时可降低分辨率或目标帧率。</p></details><details><summary>邀请链接能公开分享吗？<svg class="i i-plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 4v16"/></svg></summary><p>请仅私发给可信设备。链接包含连接凭据，媒体流未加密。请使用受保护的网络路径，避免将 Sunshine 管理页暴露到公网。</p></details></div></section>
+</main>
+<footer class="wrap site-footer">
+ <a class="brand" href="#main"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a><span>© 2026 jianhx2026 · GPLv3</span>
+ <nav aria-label="相关链接"><a href="tutorial.html">使用教程</a><a href="https://github.com/jianhx189/jianhx-game-stream/blob/main/SECURITY.md">安全说明</a><a href="https://github.com/jianhx189/jianhx-game-stream">GitHub <svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
+</footer>
+<dialog id="viewer" aria-labelledby="image-title">
+ <div class="viewer-bar"><span id="image-title"></span><button class="close-image circle" aria-label="关闭预览" autofocus><svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <div class="viewer-content"><button class="zoom" aria-label="切换原始尺寸" aria-pressed="false"><img alt=""></button></div>
+ <div class="viewer-foot"><button class="prev-image circle" aria-label="上一张"><svg class="i i-prev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+ <span aria-live="polite"></span><button class="next-image circle" aria-label="下一张"><svg class="i i-next" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</dialog>
+</body></html>

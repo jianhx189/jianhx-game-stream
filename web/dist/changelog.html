@@ -4,25 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MiniStream 2.3 更新：被控端新增口令更换、局域网与 FRP 模板、一键复制、自检和托盘常驻。查看验证范围与下载校验说明。">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#cbe9ff">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://ministream.jianhx.com/changelog.html">
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js?v=2.3.7" defer></script>
+  <link rel="stylesheet" href="styles.css?v=sky237">
+  <script src="script.js?v=sky237" defer></script>
   <title>MiniStream 2.3 — 更新、验证与下载</title>
 </head>
-<body>
-  <a class="skip" href="#main">跳转到正文</a>
-  <header class="site-header"><div class="wrap header-inner">
-    <a class="brand" href="index.html" aria-label="MiniStream 首页"><img src="assets/brand.svg" width="34" height="34" alt="">MiniStream</a>
-    <button class="menu-toggle" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navigation">菜单</button>
-    <nav class="site-nav" id="navigation" aria-label="主导航"><a href="index.html#workspaces">分端工作台</a><a href="index.html#download">下载</a><a href="tutorial.html">使用教程</a><a href="changelog.html" aria-current="page">更新记录</a><a href="en.html" hreflang="en">English</a></nav>
-    <a class="nav-github" href="https://github.com/jianhx189/jianhx-game-stream" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-  </div></header>
-
-  <main id="main">
-    <section class="wrap page-hero"><div class="eyebrow">RELEASE / MINISTREAM 2.3</div><h1>MiniStream 2.3.7<br>串流中调画质与双线路选择</h1><p id="release-info" aria-live="polite">MiniStream 2.3 · 下载目标 v2.3.7 · 发布清单与 SHA-256 以 GitHub Release 为准。</p><div class="actions"><a class="button primary" data-file="MiniStream-Host-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Host-Setup.exe">下载被控端 ↓</a><a class="button ghost" data-file="MiniStream-Client-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Client-Setup.exe">下载主控端 ↓</a><a class="button ghost" href="tutorial.html">阅读教程 →</a></div></section>
+<body class="docs">
+<a class="skip" href="#main">跳至正文</a>
+<header class="site-header">
+ <div class="header-inner">
+  <a href="index.html#main" class="brand" aria-label="MiniStream 首页"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a>
+  <nav class="site-nav" id="navigation" aria-label="主导航">
+   <a href="index.html#workspaces">产品体验</a><a href="index.html#validation">实测记录</a>
+   <a href="tutorial.html">使用教程</a><a href="changelog.html" aria-current="page">更新日志</a>
+   <a href="https://github.com/jianhx189/jianhx-game-stream" target="_blank" rel="noopener noreferrer">GitHub <svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </nav>
+  <div class="nav-tools">
+   <a class="language" hreflang="en" href="en.html" aria-label="English"><svg class="i i-globe" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>EN</a>
+   <a href="index.html#download" class="nav-download fx">立即下载<svg class="i i-down" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></a>
+   <button type="button" aria-expanded="false" aria-controls="navigation" aria-label="展开导航" class="menu-toggle"><svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg><svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+ </div>
+ <div class="progress" aria-hidden="true"></div>
+</header>
+<main id="main">
+    <section class="wrap page-hero"><div class="eyebrow">RELEASE / MINISTREAM 2.3</div><h1>MiniStream 2.3.7</h1><p id="release-info" aria-live="polite">MiniStream 2.3 · 下载目标 v2.3.7 · 发布清单与 SHA-256 以 GitHub Release 为准。</p><div class="actions"><a class="button primary" data-file="MiniStream-Host-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Host-Setup.exe">下载被控端 ↓</a><a class="button ghost" data-file="MiniStream-Client-Setup.exe" href="https://github.com/jianhx189/jianhx-game-stream/releases/download/v2.3.7/MiniStream-Client-Setup.exe">下载主控端 ↓</a><a class="button ghost" href="tutorial.html">阅读教程 →</a></div></section>
     <div class="wrap tutorial">
       <article class="release-card"><span class="version">V2.3.7 · 正式版</span><h2>串流中调画质与查看连接信息</h2><p>点击左侧悬浮按钮或按 F12，修改分辨率、帧率和码率。点「应用并重连」后画面短暂中断，主控端请求恢复同一应用。连接信息每秒刷新接收帧率、渲染帧率、延迟和丢帧。</p><p>两端更新浅色、深色界面和安装向导。新增 NAT-PMP 临时映射、双线路比较与已保存设备重新选线。已完成回环双栈、模拟网关及画质切换的隔离测试。跨网 IPv6、真实 NAT-PMP 路由器及双机游戏切换仍待验证。</p><a href="tutorial.html#quality">查看串流菜单 →</a></article>
       <article class="release-card"><span class="version">V2.3.5 · 正式版</span><h2>自动检测与双栈邀请</h2><p>修复虚拟网卡选错出口。新增 IPv6 监听和双端 TCP、UDP 实测，支持 UPnP 临时映射、自动配对和音视频检测报告。公网 IPv6 在当前测试环境仅完成回环验证。</p><a href="tutorial.html#upnp-setup">连接教程 →</a></article>
@@ -44,6 +53,14 @@
       <article><h2>真实程序截图说明</h2><p>截图来自真实程序窗口，拍摄于离线或测试状态。</p><p><a href="index.html">返回首页</a> · <a href="tutorial.html#upgrade">教程与验证说明</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">仓库完整更新记录 ↗</a></p></article>
     </div>
   <section class="wrap"><h2>2.3 · 邀请与升级</h2><p>局域网自动选址，FRP 公网连通性由外网主控端测试。Windows 浏览器可唤起已安装的主控端。主控端新增 GitHub 正式版提醒，安装器增加版本识别与进度反馈。</p></section></main>
-  <footer class="wrap site-footer"><a class="brand" href="index.html">MiniStream</a><p>Sunshine / Moonlight · GPLv3<br>Powered by jianhx2026 · 个人 Windows 游戏串流项目</p><a class="footer-github" href="https://github.com/jianhx189/jianhx-game-stream" target="_blank" rel="noopener noreferrer">GitHub ↗</a><small>© 2026 MiniStream</small></footer>
-</body>
-</html>
+<footer class="wrap site-footer">
+ <a class="brand" href="#main"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a><span>© 2026 jianhx2026 · GPLv3</span>
+ <nav aria-label="相关链接"><a href="tutorial.html">使用教程</a><a href="https://github.com/jianhx189/jianhx-game-stream/blob/main/SECURITY.md">安全说明</a><a href="https://github.com/jianhx189/jianhx-game-stream">GitHub <svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
+</footer>
+<dialog id="viewer" aria-labelledby="image-title">
+ <div class="viewer-bar"><span id="image-title"></span><button class="close-image circle" aria-label="关闭预览" autofocus><svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+ <div class="viewer-content"><button class="zoom" aria-label="切换原始尺寸" aria-pressed="false"><img alt=""></button></div>
+ <div class="viewer-foot"><button class="prev-image circle" aria-label="上一张"><svg class="i i-prev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+ <span aria-live="polite"></span><button class="next-image circle" aria-label="下一张"><svg class="i i-next" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</dialog>
+</body></html>
