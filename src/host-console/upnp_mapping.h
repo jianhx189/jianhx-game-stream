@@ -1,5 +1,8 @@
 #pragma once
 
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <iphlpapi.h>
 #include <QtNetwork>
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
@@ -15,6 +18,7 @@ public:
         QString problem;
         bool ownsMapping = false;
         int renewalSeconds = 0;
+        QHostAddress wan;
     };
 
     UpnpMapping(QHostAddress local, QHostAddress gateway, QHostAddress publicIp, int tcp, int udp,
@@ -26,6 +30,13 @@ public:
         discovery.setProxy(QNetworkProxy::NoProxy);
     }
 
+    // Read-only discovery never enters the mapping or lease renewal code.
+    void inspectWan()
+    {
+        readOnly = true;
+        start();
+    }
+
     void start()
     {
         if (!discovery.bind(local)) {
@@ -35,10 +46,18 @@ public:
         for (const auto &iface : QNetworkInterface::allInterfaces()) {
             const auto addresses = iface.addressEntries();
             if (std::any_of(addresses.begin(), addresses.end(), [this](const auto &entry) { return entry.ip() == local; })) {
+                interfaceIndex = iface.index();
+                const DWORD index = htonl(interfaceIndex);
+                if (!directGateway() || setsockopt(SOCKET(discovery.socketDescriptor()), IPPROTO_IP,
+                        IP_UNICAST_IF, reinterpret_cast<const char*>(&index), sizeof(index)) != 0) {
+                    finish("无法直连所选网卡的网关，请检查代理或 VPN 路由。");
+                    return;
+                }
                 discovery.setMulticastInterface(iface);
                 break;
             }
         }
+        if (!interfaceIndex) { finish("网卡已变更，请重新检测。"); return; }
         connect(&discovery, &QUdpSocket::readyRead, this, [this] {
             while (discovery.hasPendingDatagrams()) {
                 const auto packet = discovery.receiveDatagram(4096);
@@ -91,6 +110,18 @@ private:
     QList<Service> services;
     Service selected;
     bool wanMismatch = false;
+    bool readOnly = false;
+    QHostAddress observedWan;
+    DWORD interfaceIndex = 0;
+
+    bool directGateway() const
+    {
+        // QNAM uses the system route to the numeric gateway. Reject a TUN route,
+        // even when a different route exists for the selected source address.
+        MIB_IPFORWARDROW row{};
+        return interfaceIndex && GetBestRoute(htonl(gateway.toIPv4Address()), 0, &row) == NO_ERROR &&
+            row.dwForwardIfIndex == interfaceIndex && row.dwForwardType == MIB_IPROUTE_TYPE_DIRECT;
+    }
     bool cleanupFailed = false;
 
     bool routerUrl(const QUrl &url) const
@@ -103,6 +134,7 @@ private:
     void request(const QUrl &url, const QByteArray &body, const QByteArray &action,
                  std::function<void(QByteArray, int)> done)
     {
+        if (!directGateway()) { done({}, 0); return; }
         QNetworkRequest req(url);
         req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
         req.setTransferTimeout(2200);
@@ -132,7 +164,11 @@ private:
             selected = services.takeFirst();
             soap("GetExternalIPAddress", {}, [this](const Reply &reply) {
                 const QHostAddress wan(reply.fields.value("NewExternalIPAddress"));
-                if (reply.ok && wan == publicIp) {
+                if (reply.ok && wan.protocol() == QAbstractSocket::IPv4Protocol && wan.toIPv4Address()) {
+                    observedWan = wan;
+                    if (readOnly && (wan == publicIp || publicIp.isNull())) { finish({}); return; }
+                }
+                if (!readOnly && reply.ok && wan == publicIp) {
                     inspect(0);
                 } else {
                     wanMismatch |= reply.ok && !wan.isNull();
@@ -312,6 +348,7 @@ private:
     void finish(const QString &problem)
     {
         Result result{problem};
+        result.wan = observedWan;
         int lease = LeaseSeconds;
         if (problem.isEmpty()) for (const auto &port : ports) {
             if (port.owned) {

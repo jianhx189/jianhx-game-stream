@@ -12,79 +12,8 @@
 #include "invitation_pairing.h"
 #include "network_probe.h"
 #include "upnp_mapping.h"
-
-class ConnectionPulse final : public QWidget {
-    QVariantAnimation animation;
-    qreal progress = 0;
-    QColor tone = Ui::Warning;
-
-public:
-    ConnectionPulse()
-    {
-        setFixedSize(104, 74);
-        setStyleSheet("background: transparent");
-        animation.setStartValue(0.0);
-        animation.setEndValue(1.0);
-        animation.setDuration(2300);
-        animation.setLoopCount(-1);
-        connect(&animation, &QVariantAnimation::valueChanged, this, [this](const QVariant &value) {
-            progress = value.toReal();
-            update();
-        });
-    }
-
-    void setStatus(bool ready, bool connected)
-    {
-        const auto next = connected ? Ui::Success : ready ? Ui::Primary : Ui::Warning;
-        if (tone == next) return;
-        tone = next;
-        update();
-    }
-
-protected:
-    void showEvent(QShowEvent *event) override
-    {
-        QWidget::showEvent(event);
-        if (HostSetup::animationsEnabled()) animation.start();
-    }
-
-    void hideEvent(QHideEvent *event) override
-    {
-        animation.stop();
-        QWidget::hideEvent(event);
-    }
-
-    void paintEvent(QPaintEvent *) override
-    {
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        const QPointF center(width() / 2.0, height() / 2.0);
-        QRadialGradient glow(center, 38);
-        auto color = tone;
-        color.setAlpha(62);
-        glow.setColorAt(0, color);
-        color.setAlpha(0);
-        glow.setColorAt(1, color);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(glow);
-        painter.drawEllipse(center, 38, 38);
-        painter.setBrush(Qt::NoBrush);
-        for (int radius : {16, 25, 34}) {
-            color.setAlpha(31);
-            painter.setPen(QPen(color));
-            painter.drawEllipse(center, radius, radius);
-        }
-        color.setAlpha(qRound(180 * (1 - progress)));
-        painter.setPen(QPen(color, 1.6));
-        const auto radius = 10 + 24 * progress;
-        painter.drawEllipse(center, radius, radius);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(tone);
-        painter.drawEllipse(center, 4, 4);
-    }
-};
-
-
+#include "nat_pmp.h"
+#include "link_health.h"
 
 static QString number(QJsonValue value, int precision = 1, const QString &suffix = {}) {
     return value.isDouble() && std::isfinite(value.toDouble())
@@ -121,7 +50,8 @@ class Console final : public QMainWindow {
     QAction *trayStatus = nullptr;
     bool exiting = false, trayHintShown = false;
     DWORD clipboardSequence = 0;
-    ConnectionPulse *pulse = nullptr;
+    QLabel *routeArtwork = nullptr;
+    QFrame *sideRail = nullptr;
     InvitationPairing pairing{this};
     QPushButton *serviceNav = nullptr, *checkButton = nullptr;
     QLabel *checkResult = nullptr, *stepHint = nullptr, *routeStatus = nullptr;
@@ -132,15 +62,23 @@ class Console final : public QMainWindow {
     QLabel *automaticResult = nullptr, *directMapping = nullptr;
     QPushButton *detectAutomatic = nullptr, *detectDirect = nullptr, *verifyDirect = nullptr;
     QPushButton *mapWithUpnp = nullptr, *stopUpnpRenewal = nullptr;
-    QCheckBox *automaticUpnp = nullptr;
+    QCheckBox *automaticMapping = nullptr;
     QLabel *upnpStatus = nullptr;
     NetworkProbe networkProbe{this};
     NetworkProbe::Discovery network;
     Route automaticRoute = Undetected;
-    bool networkBusy = false;
+    bool networkBusy = false, mappingBusy = false;
     QString portCheckResult;
     QString verifiedRoute;
     QString upnpLeaseKey;
+    QPushButton *mapWithPmp = nullptr;
+    bool pmpAvailable = false, igdAvailable = false, pmpLease = false;
+    QElapsedTimer addressRefresh;
+    QCheckBox *frp6Invite = nullptr;
+    LinkHealth linkHealth;
+    QLabel *qualitySummary = nullptr, *qualityAdvice = nullptr;
+    QLabel *bestPath = nullptr;
+    QPushButton *pickV6 = nullptr;
     QTimer upnpRenewal;
     QElapsedTimer verificationAge, lastPublicCheck;
     QCheckBox *advancedMapping = nullptr;
@@ -240,6 +178,15 @@ class Console final : public QMainWindow {
         return result;
     }
 
+    void exitHost() {
+        if (!isVisible()) openConsole();
+        if (actionHandle || mappingBusy) {
+            QMessageBox::information(this, "MiniStream", "请等待当前服务操作或端口映射完成后再退出。");
+            return;
+        }
+        action("shutdown", "all");
+    }
+
     void action(const QString &verb, const QString &component, const QString &bind6 = "off") {
         if (actionHandle) { notice->setText("上一项管理操作尚未完成。"); return; }
         if (!QFile::exists(root + "/mslink.exe") || !QFile::exists(root + "/_internal/gui-action.ps1")) {
@@ -251,6 +198,7 @@ class Console final : public QMainWindow {
             return;
         }
         QString prompt;
+        if (verb == "shutdown") prompt = "退出后将停止本机的 Sunshine 和串流隧道，断开当前连接。下次登录启动设置保持不变。确认退出？";
         if (verb == "save") prompt = "保存后请重启相关服务。端口有变动时，请更新主控端、FRP 映射及防火墙规则。是否保存？";
         if (verb == "restart" || verb == "stop") prompt = "此操作会中断当前远程连接。是否继续？";
         if (verb == "ipv6") {
@@ -279,7 +227,14 @@ class Console final : public QMainWindow {
         if (!actionHandle) {
             const auto message = GetLastError() == ERROR_CANCELLED ? "已取消管理员授权。" : "无法启动管理操作，请检查 Windows 权限。";
             notice->setText(message);
+            if (verb == "shutdown") QMessageBox::warning(this, "未退出 MiniStream", message);
             if (verb == "password" || verb == "ipv6") setupNotice->setText(message);
+            return;
+        }
+        if (verb == "shutdown") {
+            notice->setText("正在停止 Sunshine 和串流隧道…");
+            pending = verb;
+            save->setEnabled(false);
             return;
         }
         if (verb=="ipv6") setupNotice->setText("正在更新 IPv6 监听并重启隧道…");
@@ -328,8 +283,7 @@ class Console final : public QMainWindow {
         labels->addWidget(heroDetail);
         layout->addLayout(labels, 1);
         quality = Ui::text("LIVE / 等待数据", "pill");
-        pulse = new ConnectionPulse;
-        layout->addWidget(pulse);
+        heroTitle->setWordWrap(true);
         layout->addWidget(quality, 0, Qt::AlignTop);
         return card;
     }
@@ -353,7 +307,7 @@ class Console final : public QMainWindow {
         auto *layout = new QVBoxLayout(list);
         layout->setContentsMargins(20, 16, 20, 16);
         auto *row = new QHBoxLayout;
-        row->addWidget(Ui::text("已认证设备", "sectionTitle"));
+        row->addWidget(Ui::text("当前设备", "sectionTitle"));
         row->addStretch();
         sessionCount = Ui::text("—", "small");
         row->addWidget(sessionCount);
@@ -377,6 +331,16 @@ class Console final : public QMainWindow {
 
     QWidget *qualityPage() {
         auto *page = makePage({});
+        auto *review = Ui::card();
+        auto *reviewLayout = new QVBoxLayout(review);
+        reviewLayout->setContentsMargins(18, 14, 18, 14);
+        qualitySummary = Ui::text("等待串流", "connectionLabel");
+        qualityAdvice = Ui::text("", "muted");
+        for (auto *label : {qualitySummary, qualityAdvice}) {
+            label->setWordWrap(true);
+            reviewLayout->addWidget(label);
+        }
+        page->layout()->addWidget(review);
         page->layout()->addWidget(mediaMetrics());
         page->layout()->addWidget(Ui::text("链路与趋势", "sectionTitle"));
         auto *metricHost = new QWidget;
@@ -390,7 +354,7 @@ class Console final : public QMainWindow {
         queued = new Ui::Metric("发送队列", "每个发送队列上限 4 MiB", Ui::Warning);
         reconnects = new Ui::Metric("隧道重连", "TCP 隧道累计重连次数", Ui::Accent);
         drops = new Ui::Metric("本地丢弃", "未就绪、超限或重放拒绝", Ui::Warning);
-        probes = new Ui::Metric("UDP 探测 / 应答", "小包探测不等于持续媒体吞吐", Ui::Primary);
+        probes = new Ui::Metric("主控 UDP 探测 / 应答", "主控端累计值，不能换算为媒体丢包率", Ui::Primary);
         errors = new Ui::Metric("认证拒绝 / 回包错误", "无效包不会更新重放窗口", Ui::Danger);
         rtt = new Ui::Metric("往返延迟", "隧道心跳", Ui::Primary);
         traffic = new Ui::Metric("主机发送速率", "TCP 与 UDP 有效吞吐", Ui::Success);
@@ -490,10 +454,9 @@ class Console final : public QMainWindow {
     QString mappingAddress() const
     {
         const auto bind = cfg("mslink-host.ini", "bind", "0.0.0.0");
-        if (bind != "0.0.0.0") return lanAddress->findData(bind) >= 0 ? bind : QString();
-        const QHostAddress detected(network.localIp);
-        if (!detected.isNull() && QNetworkInterface::allAddresses().contains(detected)) return network.localIp;
-        return lanAddress->currentData().toString();
+        const auto route = NetworkProbe::uplink(bind);
+        if (route.local.isNull() || (!network.localIp.isEmpty() && route.local.toString() != network.localIp)) return {};
+        return route.local.toString();
     }
 
     QString directRouteKey(int tcpPort, int udpPort, const QString &local) const
@@ -525,11 +488,19 @@ class Console final : public QMainWindow {
         return false;
     }
 
-    void useUpnp(bool renewing = false)
+    void requestMapping(bool renewing = false, bool pmp = false, bool automatic = false)
     {
+        if (actionHandle && pending == "shutdown") return;
         if (renewing && networkBusy) { upnpRenewal.start(1500); return; }
-        if (!renewing && !mapWithUpnp->isEnabled()) return;
+        if (renewing) pmp = pmpLease;
+        if (!renewing && !(pmp ? mapWithPmp : mapWithUpnp)->isEnabled()) return;
+        if (!renewing && !automatic && pmp) {
+            const QString prompt = QString("向本机网关申请 TCP %1 和 UDP %2 同端口映射，租期 5 分钟，运行时自动续租。"
+                "媒体流未加密，仅向可信设备分享。是否继续？").arg(connectionTcp).arg(connectionUdp);
+            if (QMessageBox::question(this, "使用 NAT-PMP", prompt, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+        }
         if (selectedRoute() != PublicIpv4) {
+            if (renewing) verifiedRoute.clear();
             upnpLeaseKey.clear();
             refreshSetup();
             return;
@@ -540,40 +511,38 @@ class Console final : public QMainWindow {
         const auto key = directRouteKey(tcpPort, udpPort, local.toString());
         const auto leaseKey = key + '|' + gateway.toString();
         if (renewing && upnpLeaseKey != leaseKey) {
+            verifiedRoute.clear();
             upnpLeaseKey.clear();
-            upnpStatus->setText("网络或端口已变更，UPnP 旧租约将自动到期。");
+            upnpStatus->setText("网络或端口已变更，旧映射将随租约到期。");
             refreshSetup();
             return;
         }
         upnpRenewal.stop();
         upnpLeaseKey.clear();
         if (gateway.isNull()) upnpStatus->setText("没有找到与当前网卡同网段的 IPv4 网关，可改用 FRP。");
+        else if (pmp && (!NetworkProbe::publicIpv4(QHostAddress(network.publicIp)) || local == QHostAddress(network.publicIp)))
+            upnpStatus->setText("请先重新检测公网 IPv4。");
         else if (!HostSetup::validPassword(cfg("mslink-host.ini", "password", ""), 12))
             upnpStatus->setText("请先设置至少 12 位的独立隧道口令，再向外网开放端口。");
         else if (!upnpTunnelReady(tcpPort, udpPort, local))
             upnpStatus->setText("请先启动被控端隧道，并确认当前 TCP 和 UDP 端口都已监听。");
         else {
-            QSettings settings;
-            const auto ownership = settingsKey("connection/upnpOwner");
-            auto owner = settings.value(ownership).toString();
-            if (owner.isEmpty()) {
-                owner = "MiniStream-" + QUuid::createUuid().toString(QUuid::Id128).left(12);
-                settings.setValue(ownership, owner);
-            }
-            networkBusy = true;
+            networkBusy = mappingBusy = true;
             if (!renewing) verifiedRoute.clear();
-            upnpStatus->setText(renewing ? "正在续租 UPnP 映射…" : "正在检查路由器并申请临时 TCP、UDP 映射…");
+            const QString method = pmp ? "NAT-PMP" : "UPnP";
+            upnpStatus->setText(renewing ? "正在续租 " + method + " 映射…" : "正在通过 " + method + " 申请临时映射…");
             refreshSetup();
-            auto *mapper = new UpnpMapping(local, gateway, QHostAddress(network.publicIp), tcpPort, udpPort, owner,
-                [this, key, leaseKey, renewing](const UpnpMapping::Result &result) {
+            auto completed = [this, key, leaseKey, renewing, pmp, method](const UpnpMapping::Result &result) {
+                    mappingBusy = false;
                     networkBusy = false;
                     if (!result.problem.isEmpty()) {
                         upnpStatus->setText(result.problem);
                         if (renewing) verifiedRoute.clear();
                     } else {
-                        upnpStatus->setText(result.ownsMapping ? "UPnP 临时映射已确认。控制台在运行时会自动续租。"
+                        upnpStatus->setText(result.ownsMapping ? method + " 映射已确认，控制台运行时自动续租。"
                             : "路由器已有对应端口映射，已复用原规则。");
                         if (result.ownsMapping && selectedRoute() == PublicIpv4) {
+                            pmpLease = pmp;
                             upnpLeaseKey = leaseKey;
                             upnpRenewal.start(result.renewalSeconds * 1000);
                         }
@@ -585,16 +554,34 @@ class Console final : public QMainWindow {
                             if (key == directRouteKey(connectionTcp, connectionUdp, mappingAddress())) checkPublicPorts();
                         });
                     }
-                }, this);
+            };
+            if (pmp) {
+                NatPmp::map(this, NetworkProbe::uplink(local.toString()), QHostAddress(network.publicIp),
+                            quint16(tcpPort), quint16(udpPort), [completed](const NatPmp::Result &r) {
+                    completed({r.problem, r.renewalSeconds > 0, r.renewalSeconds, r.wan});
+                });
+                return;
+            }
+            QSettings settings;
+            const auto ownership = settingsKey("connection/upnpOwner");
+            auto owner = settings.value(ownership).toString();
+            if (owner.isEmpty()) {
+                owner = "MiniStream-" + QUuid::createUuid().toString(QUuid::Id128).left(12);
+                settings.setValue(ownership, owner);
+            }
+            auto *mapper = new UpnpMapping(local, gateway, QHostAddress(network.publicIp), tcpPort, udpPort, owner,
+                                            completed, this);
             mapper->start();
             return;
         }
+        if (renewing) verifiedRoute.clear();
         refreshSetup();
     }
 
     void reloadV6()
     {
         const QSignalBlocker block(addresses6);
+        addressRefresh.start();
         const auto configured = cfg("mslink-host.ini","bind6","off");
         addresses6->clear();
         addresses6->addItems(NetworkProbe::ipv6Candidates());
@@ -638,46 +625,93 @@ class Console final : public QMainWindow {
         if (networkBusy) return;
         verifiedRoute.clear();
         network = {};
+        pmpAvailable = igdAvailable = false;
         reloadV6();
         portCheckResult.clear();
+        if (upnpLeaseKey.isEmpty()) upnpStatus->clear();
         networkBusy = true;
         if (automatic) automaticRoute = Undetected;
         automaticResult->setText("正在向 MiniStream 检测服务查询出口 IPv4 和 STUN UDP 响应…");
         refreshSetup();
         networkProbe.discover([this, automatic](const NetworkProbe::Discovery &result) {
-            network = result;
-            networkBusy = false;
-            const QSignalBlocker blocker(lanAddress);
-            HostSetup::populateLanAddresses(lanAddress, cfg("mslink-host.ini", "bind", "0.0.0.0"));
-            const auto lan = mappingAddress();
-            QStringList lines;
-            if (!lan.isEmpty()) lines << QString("同一网络可选局域网直连 · %1").arg(lan);
-            if (network.publicIp.isEmpty()) {
-                lines << "未确认公网 IPv4。可尝试 IPv6 或已配置的 FRP。";
-                automaticRoute = Undetected;
-            } else {
-                lines << QString("跨网 · 已识别出口 IPv4 %1，校验两条端口后可使用公网直连。").arg(network.publicIp);
-                automaticRoute = PublicIpv4;
-            }
-            if (network.stunIp.isEmpty())
-                lines << "STUN UDP 未收到响应，暂时无法判断 P2P 条件。";
-            else if (!network.publicIp.isEmpty() && network.stunIp != network.publicIp)
-                lines << "STUN 与 HTTPS 的出口地址不同。当前只校验 HTTPS 所见的 IPv4；P2P 需要两端互测。";
-            else if (network.stunIp != lan)
-                lines << "STUN 检测到 NAT 映射，P2P 可作为候选。能否直连需两端交换地址并互测。";
-            else
-                lines << "STUN UDP 可达，网卡与出口 IPv4 一致。可先验证公网直连。";
-            if (addresses6->count()) {
-                lines << "检测到公网 IPv6 候选地址。启用监听后，由主控端验证双端 TCP 和 UDP。";
-                if (automaticRoute==Undetected) automaticRoute=PublicIpv6;
-            } else lines << "未检测到公网 IPv6 地址。";
-            automaticResult->setText(lines.join('\n'));
-            refreshSetup();
-            if (automatic && automaticRoute == PublicIpv4) checkPublicPorts(automaticUpnp->isChecked());
+            const QHostAddress local(result.localIp);
+            const auto gateway = upnpGateway(local);
+            if (gateway.isNull()) { completeDetection(result, automatic, {}, {}); return; }
+            automaticResult->setText("正在核对网关 " + gateway.toString() + " 的 WAN、UPnP 和 NAT-PMP 支持…");
+            struct GatewayInfo { int pending = 2; QHostAddress igd, pmp; };
+            auto state = std::make_shared<GatewayInfo>();
+            const auto finish = [this, result, automatic, gateway, state] {
+                if (--state->pending) return;
+                pmpAvailable = !result.publicIp.isEmpty() && state->pmp == QHostAddress(result.publicIp);
+                igdAvailable = !result.publicIp.isEmpty() && state->igd == QHostAddress(result.publicIp);
+                const bool pmpMismatch = NetworkProbe::publicIpv4(state->pmp) && state->pmp != QHostAddress(result.publicIp);
+                const auto wan = state->igd.isNull() || pmpMismatch ? state->pmp : state->igd;
+                completeDetection(result, automatic, gateway, wan);
+            };
+            NatPmp::inspect(this, NetworkProbe::uplink(result.localIp), [state,finish](const NatPmp::Result &answer) {
+                state->pmp = answer.wan;
+                finish();
+            });
+            auto *reader = new UpnpMapping(local, gateway, QHostAddress(result.publicIp), 0, 0, {},
+                [state, finish](const UpnpMapping::Result &answer) {
+                    state->igd = answer.wan;
+                    finish();
+                }, this);
+            reader->inspectWan();
         }, cfg("mslink-host.ini","bind","0.0.0.0"));
     }
 
-    void checkPublicPorts(bool allowUpnp = false)
+    void completeDetection(const NetworkProbe::Discovery &result, bool automatic,
+                           const QHostAddress &gateway, const QHostAddress &wan)
+    {
+        network = result;
+        networkBusy = false;
+        const QSignalBlocker blocker(lanAddress);
+        HostSetup::populateLanAddresses(lanAddress, cfg("mslink-host.ini", "bind", "0.0.0.0"));
+        const auto lan = mappingAddress();
+        QStringList lines;
+        if (!lan.isEmpty()) {
+            auto text = "本机直连 IPv4 · " + lan;
+            if (!gateway.isNull()) text += "  /  网关 " + gateway.toString();
+            if (!wan.isNull()) text += "  /  WAN " + wan.toString();
+            if (igdAvailable) text += "  /  UPnP";
+            if (pmpAvailable) text += "  /  NAT-PMP";
+            lines << text;
+        }
+        const bool mismatch = !network.publicIp.isEmpty() &&
+            ((!network.stunIp.isEmpty() && network.stunIp != network.publicIp) ||
+             (NetworkProbe::publicIpv4(wan) && wan.toString() != network.publicIp));
+        if (lan.isEmpty() || mismatch) {
+            lines << (mismatch ? QString("出口不一致（HTTPS %1，STUN %2）。请检查代理或多线路，已暂停公网映射。")
+                .arg(network.publicIp, network.stunIp.isEmpty() ? "无响应" : network.stunIp)
+                : QString("未找到可用的直连网卡或网络已切换，请重新检测。"));
+            portCheckResult = lines.last();
+            network.publicIp.clear();
+            pmpAvailable = igdAvailable = false;
+            automaticRoute = Undetected;
+        } else if (network.publicIp.isEmpty()) {
+            lines << "未确认公网 IPv4。可尝试 IPv6 或已配置的 FRP。";
+            portCheckResult = lines.last();
+            automaticRoute = Undetected;
+        } else {
+            if (!automatic) lines << "出口 IPv4 · " + network.publicIp;
+            automaticRoute = PublicIpv4;
+        }
+        if (!mismatch && !lan.isEmpty()) {
+            if (network.stunIp.isEmpty())
+                lines << "STUN UDP 未收到响应，暂时无法判断 P2P 条件。";
+            else if (network.stunIp != lan)
+                lines << "STUN 已发现 NAT 映射，直连能力仍需实测。";
+            else
+                lines << "STUN UDP 可达，网卡与出口 IPv4 一致。可先验证公网直连。";
+        }
+        if (addresses6->count() && automaticRoute==Undetected) automaticRoute=PublicIpv6;
+        automaticResult->setText(lines.join('\n'));
+        refreshSetup();
+        if (automatic && automaticRoute == PublicIpv4) checkPublicPorts(automaticMapping->isChecked());
+    }
+
+    void checkPublicPorts(bool allowMapping = false)
     {
         if (networkBusy || !verifyDirect->isEnabled()) return;
         const int tcpPort = cfg("mslink-host.ini", "tcp_port", "14738").toInt();
@@ -688,7 +722,7 @@ class Console final : public QMainWindow {
         verifiedRoute.clear();
         portCheckResult = "正在从外网校验 TCP 和 UDP…";
         refreshSetup();
-        networkProbe.check(network.publicIp, tcpPort, udpPort, [this, key, allowUpnp](const NetworkProbe::PortCheck &result) {
+        networkProbe.check(network.publicIp, tcpPort, udpPort, [this, key, allowMapping](const NetworkProbe::PortCheck &result) {
             networkBusy = false;
             if (!result.error.isEmpty()) portCheckResult = result.error;
             else {
@@ -703,7 +737,11 @@ class Console final : public QMainWindow {
                 }
             }
             refreshSetup();
-            if (allowUpnp && automaticUpnp->isChecked() && result.error.isEmpty() && (!result.tcp || !result.udp)) useUpnp();
+            // Only an opt-in detection run can write a mapping. Prefer IGD (it can
+            // inspect an existing rule). Never try a second protocol after a write.
+            if (allowMapping && automaticMapping->isChecked() && result.error.isEmpty() && (!result.tcp || !result.udp) &&
+                key == directRouteKey(connectionTcp,connectionUdp,mappingAddress()))
+                requestMapping(false, pmpAvailable && !igdAvailable, true);
         });
     }
 
@@ -749,7 +787,7 @@ class Console final : public QMainWindow {
         const auto mappingIp = direct ? mappingAddress() : QString();
         const auto routeKey = directRouteKey(localTcp, localUdp, mappingIp);
         const bool canCheck = direct && !networkBusy && localPortsValid && !connectionAddress.isEmpty() && !mappingIp.isEmpty();
-        const bool checked = direct && verifiedRoute == routeKey && verificationAge.isValid() && verificationAge.elapsed() <= 300000;
+        const bool checked = direct && !mappingIp.isEmpty() && verifiedRoute == routeKey && verificationAge.isValid() && verificationAge.elapsed() <= 300000;
         const auto selected6=addresses6->currentText();
         const auto bound6=cfg("mslink-host.ini","bind6","off");
         const bool ready6=!selected6.isEmpty() && bound6==selected6 && listening6(selected6,localTcp,localUdp);
@@ -760,26 +798,64 @@ class Console final : public QMainWindow {
             : selected6.isEmpty() ? "没有可用的公网 IPv6 地址。可选择局域网、IPv4 或 FRP。"
             : "公网 IPv6 候选 · 启用后分享邀请，由主控端实测。无需 IPv4 端口映射。");
         dualInvite->setVisible(direct && checked && ready6);
+        frp6Invite->setVisible(frp && ready6 && NetworkProbe::publicIpv4(parsed));
+        if (frp6Invite->isHidden()) frp6Invite->setChecked(false);
+        pickV6->setVisible(!selected6.isEmpty() && !v6);
+        pickV6->setText(ready6 ? "选用 IPv6" : "配置 IPv6");
+        routeArtwork->setVisible(width() >= 900 && !direct && !networkBusy);
+        templateMode->setEnabled(!networkBusy);
+        manualRoute->setEnabled(!networkBusy);
+        automaticMapping->setEnabled(!networkBusy && upnpLeaseKey.isEmpty());
+        bestPath->setText(mappingBusy ? "正在申请临时端口映射" :
+            networkBusy ? "正在检测可用线路…" :
+            checked && ready6 ? "可以分享双栈邀请，主控端会为你选线" :
+            checked ? "IPv4 外网校验已通过，可以分享邀请" :
+            ready6 && v6 ? "IPv6 已监听，可分享邀请让主控端验证" :
+            ready6 ? "建议试用 IPv6，无需配置 IPv4 端口映射" :
+            v6 ? "可尝试 IPv6，先启用本机监听" :
+            direct && !upnpLeaseKey.isEmpty() ? "临时映射已申请，请确认外网校验结果" :
+            direct && pmpAvailable && !igdAvailable ? "路由器支持 NAT-PMP，可申请临时映射" :
+            direct ? "尝试 UPnP 或手动转发下面两个端口" :
+            "从这里开始");
         const bool endpointReady = (!v6 || ready6) && localPortsValid && targetsMatch && !connectionAddress.isEmpty() && (!direct || checked);
+        for (auto *choice : automaticFields->findChildren<QPushButton*>()) choice->setEnabled(!networkBusy);
+        detectAutomatic->setText(networkBusy ? "检测中…" : !network.localIp.isEmpty() ? "重新检测" : "自动检测网络");
+        const auto emphasize = [](QPushButton *button,bool main) {
+            const QString style = main ? "primary" : "";
+            if (button->objectName()==style) return;
+            button->setObjectName(style);
+            button->style()->unpolish(button);
+            button->style()->polish(button);
+        };
+        emphasize(detectAutomatic, !direct && !v6 && !endpointReady);
+        emphasize(verifyDirect, direct && !checked && canCheck);
+        emphasize(enable6, v6 && !ready6);
         detectAutomatic->setEnabled(!networkBusy);
         detectDirect->setEnabled(!networkBusy);
         detectDirect->setVisible(!automatic);
         verifyDirect->setEnabled(canCheck);
-        mapWithUpnp->setEnabled(canCheck && mappingIp != connectionAddress && !checked);
+        const bool canMap = canCheck && mappingIp != connectionAddress && !checked && upnpLeaseKey.isEmpty();
+        mapWithUpnp->setEnabled(canMap);
+        mapWithUpnp->setVisible(upnpLeaseKey.isEmpty() && !checked && mappingIp != connectionAddress);
+        mapWithPmp->setVisible(pmpAvailable && upnpLeaseKey.isEmpty() && !checked && mappingIp != connectionAddress);
+        mapWithPmp->setEnabled(canMap && pmpAvailable);
+        stopUpnpRenewal->setText(pmpLease ? "停止 NAT-PMP 续租" : "停止 UPnP 续租");
         stopUpnpRenewal->setVisible(!upnpLeaseKey.isEmpty());
         stopUpnpRenewal->setEnabled(!networkBusy);
         upnpStatus->setVisible(direct && !upnpStatus->text().isEmpty());
         if (direct) {
             auto instructions = QString("公网 IPv4 · %1\n").arg(connectionAddress.isEmpty() ? "待检测" : connectionAddress);
-            if (mappingIp.isEmpty() || !localPortsValid) {
-                instructions += "等待网卡地址和有效的本机隧道端口。";
+            if (checked) {
+                instructions = QString("公网 IPv4 · %1    TCP %2    UDP %3").arg(connectionAddress).arg(localTcp).arg(localUdp);
+            } else if (connectionAddress.isEmpty() || mappingIp.isEmpty() || !localPortsValid) {
+                instructions += "请先完成直连网络检测，再配置端口映射。";
             } else if (mappingIp == connectionAddress) {
                 instructions += QString("本机拥有此公网 IPv4。请放行 TCP %1、UDP %2。\n").arg(localTcp).arg(localUdp);
             } else {
-                instructions += QString("在路由器分别转发到这台电脑\nTCP %1 → %2:%1\nUDP %3 → %2:%3\n")
+                instructions += QString("手动转发到本机 %2    TCP %1    UDP %3")
                     .arg(localTcp).arg(mappingIp).arg(localUdp);
             }
-            directMapping->setText(instructions);
+            directMapping->setText(instructions.trimmed());
         }
         stepHint->setVisible(route != Undetected);
         stepHint->setText(frp ? "使用自己的 FRP 服务，将两条代理加入现有 frpc 配置。"
@@ -799,17 +875,18 @@ class Console final : public QMainWindow {
         } else if (v6) {
             routeStatus->setText(ready6 ? "可生成 IPv6 待验证邀请。双端实测通过后才能连接。" : "请先检测并启用本机 IPv6 监听。");
         } else if (route == Undetected) {
-            routeStatus->setText("自动检测后按建议继续，或手动选择连接方式。");
+            routeStatus->setText("选好线路后，可在这里生成邀请链接。");
         } else {
             routeStatus->setText(endpointReady ? frp ? "请在主控端测试公网 TCP 和 UDP。" : "局域网地址已就绪。"
                 : connectionAddress.isEmpty() ? "请先确认连接地址。" : "请先核对本机隧道端口。");
         }
         summary->setVisible(route != Undetected && !direct);
+        copyConnection->setVisible(route != Undetected);
         summary->setText(QString("%1  ·  TCP %2  ·  UDP %3")
             .arg(connectionAddress.isEmpty() ? "待配置" : connectionAddress)
             .arg(connectionTcp).arg(connectionUdp));
         copyEndpoint->setEnabled(!connectionAddress.isEmpty());
-        copyConnection->setEnabled(endpointReady);
+        copyConnection->setEnabled(endpointReady && !networkBusy);
         mappingFields->setVisible(custom);
         frpCopy->setVisible(frp);
         const auto bind = cfg("mslink-host.ini", "bind", "0.0.0.0");
@@ -831,14 +908,22 @@ class Console final : public QMainWindow {
         if (!copyConnection->isEnabled()) return;
         const auto password = cfg("mslink-host.ini", "password", "");
         const auto route = selectedRoute();
-        if (!HostSetup::validPassword(password, (route == PublicIpv4 || route == PublicIpv6) ? 12 : 1)) {
-            setupNotice->setText((route == PublicIpv4 || route == PublicIpv6) ? "生成公网邀请前，请设置至少 12 位的独立隧道口令。" : "请先设置有效的隧道口令。");
+        const bool frpDual = route == Frp && !frp6Invite->isHidden() && frp6Invite->isChecked();
+        if (!HostSetup::validPassword(password, (frpDual || route == PublicIpv4 || route == PublicIpv6) ? 12 : 1)) {
+            setupNotice->setText((frpDual || route == PublicIpv4 || route == PublicIpv6) ? "生成公网邀请前，请设置至少 12 位的独立隧道口令。" : "请先设置有效的隧道口令。");
             return;
         }
         const auto ip = connectionAddress;
         const int tcpPort = connectionTcp, udpPort = connectionUdp;
         // Keep v1's cross-network transport value so existing browsers and clients can open the invitation.
         QJsonObject invite{{"v",1},{"mode",route == Lan ? "lan" : "frp"},{"ip",ip},{"tcp",tcpPort},{"udp",udpPort},{"key",password}};
+        if (route == PublicIpv4 || frpDual) invite.insert("probe",1);
+        if (frpDual) {
+            // The FRP public ports can differ from those on the local IPv6 listener.
+            invite.insert("alt6",QJsonObject{{"ip",addresses6->currentText()},
+                {"tcp",cfg("mslink-host.ini","tcp_port","14738").toInt()},
+                {"udp",cfg("mslink-host.ini","udp_port","14739").toInt()}});
+        }
         if (route == PublicIpv6) invite.insert("route","public-ipv6");
         if (route == PublicIpv4) {
             invite.insert("route", "public-ipv4");
@@ -872,7 +957,7 @@ class Console final : public QMainWindow {
         auto *card = new QFrame;
         card->setObjectName("connectionPanel");
         auto *form = new QVBoxLayout(card);
-        form->setContentsMargins(22, 16, 22, 16);
+        form->setContentsMargins(22, 19, 22, 19);
         form->setSpacing(10);
         templateMode = new QTabBar;
         templateMode->setObjectName("connectionTabs");
@@ -881,24 +966,43 @@ class Console final : public QMainWindow {
         templateMode->addTab("自动检测");
         templateMode->addTab("手动选择");
         templateMode->setAccessibleName("连接方式设置");
-        page->layout()->addWidget(templateMode);
+        qobject_cast<QVBoxLayout *>(page->layout())->addWidget(templateMode, 0, Qt::AlignLeft);
 
         automaticFields = new QWidget;
         automaticFields->setObjectName("connectionFields");
         auto *automaticForm = new QVBoxLayout(automaticFields);
         automaticForm->setContentsMargins(0, 0, 0, 0);
-        automaticResult = Ui::text("检测局域网、公网 IPv4 和 IPv6。公网检测会直接使用本机上联网卡。", "connectionHelp");
+        auto *welcome = new QHBoxLayout;
+        auto *introduction = new QVBoxLayout;
+        bestPath = Ui::text("", "routeTitle");
+        bestPath->setWordWrap(true);
+        introduction->addStretch();
+        introduction->addWidget(bestPath);
+        automaticResult = Ui::text("两台电脑在同一网络时，直接使用局域网。\n跨网连接时，先检测 IPv4、IPv6 和路由器支持的映射方式。", "connectionHelp");
         automaticResult->setWordWrap(true);
-        automaticForm->addWidget(automaticResult);
-        automaticUpnp = new QCheckBox("外网校验未通过时，自动尝试 UPnP 端口映射");
-        automaticUpnp->setToolTip("向路由器申请有限期的 TCP 与 UDP 映射，控制台运行时续租。");
-        automaticForm->addWidget(automaticUpnp);
+        introduction->addWidget(automaticResult);
+        introduction->addStretch();
+        introduction->setSpacing(8);
+        welcome->addLayout(introduction, 1);
+        routeArtwork = Ui::text("");
+        routeArtwork->setPixmap(QPixmap(":/stream.png").scaledToWidth(360,Qt::SmoothTransformation));
+        auto scene = routeArtwork->pixmap();
+        scene.setDevicePixelRatio(2);
+        routeArtwork->setPixmap(scene);
+        routeArtwork->setAccessibleName("同一画面串流到另一台电脑");
+        welcome->addWidget(routeArtwork);
+        automaticForm->addLayout(welcome);
+        automaticForm->setSpacing(12);
+        automaticMapping = new QCheckBox("外网校验未通过时，自动尝试 UPnP 或 NAT-PMP 临时映射");
+        automaticMapping->setToolTip("仅勾选后生效。优先 UPnP，未发现 UPnP 且网关支持 NAT-PMP 时使用后者。媒体流未加密，请只向可信设备分享。");
+        automaticForm->addWidget(automaticMapping);
         auto *automaticActions = new QHBoxLayout;
         detectAutomatic = button("自动检测网络", [this] { detectNetwork(true); }, "primary");
         automaticActions->addWidget(detectAutomatic);
         automaticActions->addWidget(button("使用局域网", [this] { selectManualRoute(Lan); }));
+        pickV6 = button("配置 IPv6", [this] { selectManualRoute(PublicIpv6); });
+        automaticActions->addWidget(pickV6);
         automaticActions->addWidget(button("配置 FRP", [this] { selectManualRoute(Frp); }));
-        automaticActions->addWidget(button("使用 IPv6", [this] { selectManualRoute(PublicIpv6); }));
         automaticActions->addStretch();
         automaticForm->addLayout(automaticActions);
         form->addWidget(automaticFields);
@@ -941,16 +1045,21 @@ class Console final : public QMainWindow {
         auto *directActions = new QHBoxLayout;
         detectDirect = button("检测公网 IPv4", [this] { detectNetwork(false); });
         verifyDirect = button("校验端口映射", [this] { checkPublicPorts(); }, "primary");
-        mapWithUpnp = button("用 UPnP 自动映射", [this] { useUpnp(); });
+        mapWithUpnp = button("用 UPnP 自动映射", [this] { requestMapping(); });
+        mapWithPmp = button("用 NAT-PMP 映射", [this] { requestMapping(false, true); });
+        mapWithPmp->setToolTip("向支持 NAT-PMP 的网关申请 5 分钟临时映射，再从外网校验。");
         stopUpnpRenewal = button("停止 UPnP 续租", [this] {
             upnpRenewal.stop();
             upnpLeaseKey.clear();
+            verifiedRoute.clear();
+            portCheckResult.clear();
             upnpStatus->setText("已停止续租，路由器映射将在租约结束后到期。");
             refreshSetup();
         });
         directActions->addWidget(detectDirect);
         directActions->addWidget(verifyDirect);
         directActions->addWidget(mapWithUpnp);
+        directActions->addWidget(mapWithPmp);
         directActions->addWidget(stopUpnpRenewal);
         directActions->addStretch();
         directForm->addLayout(directActions);
@@ -958,7 +1067,7 @@ class Console final : public QMainWindow {
         upnpStatus->setWordWrap(true);
         directForm->addWidget(upnpStatus);
         upnpRenewal.setSingleShot(true);
-        connect(&upnpRenewal, &QTimer::timeout, this, [this] { useUpnp(true); });
+        connect(&upnpRenewal, &QTimer::timeout, this, [this] { requestMapping(true); });
         dualInvite = new QCheckBox("邀请中同时提供 IPv6，允许主控端选择线路");
         dualInvite->setChecked(true);
         directForm->addWidget(dualInvite);
@@ -1056,6 +1165,9 @@ class Console final : public QMainWindow {
         mapping->addWidget(applyMapping, 5, 0, 1, 4, Qt::AlignLeft);
 
         form->addWidget(frp);
+        frp6Invite = new QCheckBox("同时分享本机公网 IPv6，主控端可在 IPv6 和 FRP 间选线");
+        frp6Invite->setToolTip("会把本机 IPv6 地址和监听端口写入邀请。仅向可信设备分享，媒体流未加密。");
+        form->addWidget(frp6Invite);
         stepHint = Ui::text("", "muted");
         stepHint->setWordWrap(true);
         form->addWidget(stepHint);
@@ -1077,7 +1189,7 @@ class Console final : public QMainWindow {
         summary->setWordWrap(true);
         details->addWidget(summary);
         copyConnection = button("生成并复制邀请链接", [this] { shareInvitation(); }, "inviteAction");
-        copyRow->addStretch();
+        copyRow->addWidget(routeStatus, 1);
         frpCopy = button("复制 frpc 代理段", [this] {
             copyText(frpTemplate, false, QStringLiteral("FRP 配置"));
             setupNotice->setText("已复制 TCP 和 UDP 代理段。请合并到现有 frpc 配置。");
@@ -1096,7 +1208,6 @@ class Console final : public QMainWindow {
         setupNotice = Ui::text("", "connectionHelp");
         setupNotice->setWordWrap(true);
         details->addLayout(copyRow);
-        details->addWidget(routeStatus);
         details->addWidget(setupNotice);
         page->layout()->addWidget(setupFooter);
         page->layout()->addWidget(hero("正在检查主机", "状态会自动刷新"));
@@ -1249,7 +1360,7 @@ class Console final : public QMainWindow {
         logKind->addItem("隧道启动错误", "run-tunnel-error.log");
         logKind->addItem("Sunshine 日志", "sunshine/config/sunshine.log");
         row->addWidget(logKind, 1);
-        row->addWidget(button("导出诊断", [this] { exportReport(); }, "primary"));
+        row->addWidget(button("导出诊断", [this] { exportReport(); }));
         logLayout->addLayout(row);
         logs = new QPlainTextEdit;
         logs->setReadOnly(true);
@@ -1298,7 +1409,21 @@ class Console final : public QMainWindow {
         const bool fresh = state.value("schema").toInt() == 1 && state.value("role").toString() == "host" && age >= 0 && age < 5000 && processMatches(qint64(state.value("pid").toDouble()));
         const bool up = fresh && state.value("tunnel_up").toBool();
         current = fresh ? state : QJsonObject();
-        if (addresses6 && (selectedRoute()==PublicIpv6 || cfg("mslink-host.ini","bind6","off")!="off"))
+        bool addressesChanged = false;
+        if (addresses6 && isVisible() && !networkBusy && addressRefresh.elapsed() >= 15000 && !addresses6->view()->isVisible()) {
+            addressRefresh.restart();
+            const auto candidates = NetworkProbe::ipv6Candidates();
+            QStringList shown;
+            for (int i=0; i<addresses6->count(); ++i) shown.append(addresses6->itemText(i));
+            if (shown != candidates) {
+                const auto previous = addresses6->currentText();
+                reloadV6();
+                const QSignalBlocker block(addresses6);
+                if (addresses6->findText(previous)>=0) addresses6->setCurrentText(previous);
+                addressesChanged = true;
+            }
+        }
+        if (addresses6 && (addressesChanged || selectedRoute()==PublicIpv6 || cfg("mslink-host.ini","bind6","off")!="off"))
             refreshSetup();
         QJsonObject peer;
         if (up && state.value("peer_report_age_ms").toDouble(1e20) < 5000) peer = QJsonDocument::fromJson(state.value("peer_report_json").toString().toUtf8()).object();
@@ -1369,7 +1494,11 @@ class Console final : public QMainWindow {
         queued->set(up ? Ui::bytes(qint64(state.value("queued_bytes").toDouble())) : "—", up ? QString::number(state.value("queued_bytes").toDouble() / 4194304 * 100, 'f', 1) + "% / 4 MiB" : "上限 4 MiB");
         reconnects->set(up ? QString::number(state.value("reconnects").toInt()) : "—");
         drops->set(up ? QString::number(state.value("udp_local_dropped").toDouble()) : "—");
-        probes->set(up ? QString("%1 / %2").arg(state.value("udp_probe_sent").toDouble()).arg(state.value("udp_probe_ack").toDouble()) : "—");
+        probes->set(peer.value("udp_probe_sent").isDouble() && peer.value("udp_probe_ack").isDouble()
+            ? QString("%1 / %2").arg(peer.value("udp_probe_sent").toInteger()).arg(peer.value("udp_probe_ack").toInteger()) : "—");
+        const auto review = linkHealth.update(up,state,peer,media);
+        qualitySummary->setText(review.summary);
+        qualityAdvice->setText(review.advice);
         errors->set(up ? QString("%1 / %2").arg(state.value("udp_auth_rejected").toDouble()).arg(state.value("udp_reply_errors").toDouble()) : "—");
         receivedFps->set(number(hasMedia ? media.value("received_fps") : absent, 1, " FPS"));
         bitrate->set(number(hasMedia ? media.value("video_mbps") : absent, 1, " Mbps"));
@@ -1383,7 +1512,7 @@ class Console final : public QMainWindow {
             health = "已连接 · 等待媒体数据";
             if (hasMedia) health = state.value("rtt_ms").toDouble() > 100 || media.value("network_frame_drop_percent").toDouble() > 2 || media.value("queue_ms").toDouble() > 30 ? "连接需关注" : "采样指标正常";
         }
-        pulse->setStatus(sun && tun, up);
+        devices->setVisible(up);
         if (trayStatus) {
             const QString state = up ? "设备已连接" : (sun && tun ? "本机服务运行中" : "需要检查本机服务");
             trayStatus->setText(state);
@@ -1392,7 +1521,7 @@ class Console final : public QMainWindow {
         quality->setText(health);
         quality->setToolTip("经验提示：隧道 RTT > 100 ms、媒体网络丢帧 > 2% 或帧排队 > 30 ms；并非完整体验评分。");
         devices->setRowCount(up ? 1 : 0);
-        sessionCount->setText(fresh ? QString::number(up ? 1 : 0) + " 个已认证隧道会话" : "会话数量未知");
+        sessionCount->setText(up ? "1 台在线" : "");
         if (up) {
             QString name = peer.value("device_name").toString("已认证客户端 · 旧版未上报设备名").left(128);
             QString mode = peer.value("transport").toString(state.value("transport").toString());
@@ -1405,9 +1534,9 @@ class Console final : public QMainWindow {
                 .arg(state.value("active_tcp_streams").toInt()).arg(state.value("active_udp_flows").toInt())
                 .arg(Ui::bytes(qint64(state.value("queued_bytes").toDouble()))).arg(state.value("udp_local_dropped").toDouble()).arg(state.value("reconnects").toInt())
                 .arg(hasMedia ? "媒体指标由主控端回传；网络丢帧包含最终无法恢复的视频帧，不等同于 UDP 丢包。" : "需新版主控端且开始串流，才有帧率、丢帧和解码数据。"));
-        } else deviceDetail->setText("mslink 当前支持单个已认证隧道客户端；配对设备列表与正在连接的设备是不同概念。");
+        } else deviceDetail->setText("暂无设备连接。主控端导入邀请后，这里会显示它的名称和连接时长。");
         lastUpdate->setToolTip(identityLimited ? "当前权限无法核验后台进程路径，已核对 PID 与进程名；采样来自所选安装目录。" : "进程路径与采样时间已校验。");
-        lastUpdate->setText(fresh ? "● 实时数据 · " + QDateTime::fromMSecsSinceEpoch(qint64(stamp)).toString("HH:mm:ss") : "○ 等待遥测");
+        lastUpdate->setText(fresh ? "● 实时数据 · " + QDateTime::fromMSecsSinceEpoch(qint64(stamp)).toString("HH:mm:ss") : "等待状态更新");
         populateEvents();
         if (pages->currentIndex() == 3) {
             const auto text = logText();
@@ -1424,6 +1553,19 @@ class Console final : public QMainWindow {
                 CloseHandle(actionHandle);
                 actionHandle = nullptr;
                 save->setEnabled(true);
+                if (pending == "shutdown") {
+                    if (result != 0) {
+                        notice->setText("未确认后台已停止，请重试。");
+                        openConsole();
+                        QMessageBox::warning(this, "未退出 MiniStream", "未能确认后台已停止，请检查服务与诊断后重试。");
+                        return;
+                    }
+                    exiting = true;
+                    upnpRenewal.stop();
+                    if (tray) tray->hide();
+                    qApp->quit();
+                    return;
+                }
                 if (pending == "ipv6") {
                     setupNotice->setText(result ? "IPv6 设置失败，请检查地址、监听端口和管理日志。" : "IPv6 设置已更新。");
                     reloadV6();
@@ -1450,59 +1592,16 @@ class Console final : public QMainWindow {
 
 public:
     explicit Console(const QString &folder) : root(QDir(folder).absolutePath()) {
-        setWindowTitle("MiniStream 被控端 · Powered by jianhx2026");
+        setWindowTitle("MiniStream 被控端");
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/ministream.ico"));
         const auto screen = QGuiApplication::primaryScreen()->availableGeometry();
         resize(qMin(1360, screen.width() - 32), qMin(920, screen.height() - 48));
         setMinimumSize(760, 560);
-        setStyleSheet(R"(
-            QWidget{font-family:'Microsoft YaHei UI';font-size:12px;color:#f0f5ff;background:#0b1020}
-            QMainWindow{background:#0b1020}QFrame#sidebar{background:#10182b;border-right:1px solid #20304b}
-            QFrame#card{background:#131e33;border:1px solid #20304b;border-radius:12px}
-            QLabel#brand{color:#f0f5ff;font-size:19px;font-weight:700;background:transparent}
-            QLabel#sidebarSmall{color:#7f95b7;font-size:10px;background:transparent}
-            QLabel#title{color:#f0f5ff;font-size:27px;font-weight:650;background:transparent}
-            QLabel#eyebrow{color:#66c9f2;font-size:10px;letter-spacing:2px;background:transparent}
-            QLabel#muted{color:#7f95b7;font-size:11px;background:transparent}
-            QLabel#small{color:#7f95b7;font-size:10px;background:transparent}
-            QLabel#metric{font-family:'Segoe UI';font-size:28px;font-weight:600;color:#f0f5ff;background:transparent}
-            QLabel#sectionTitle{font-size:14px;font-weight:600;color:#f0f5ff;background:transparent}
-            QLabel#heroTitle{font-size:20px;font-weight:600;color:#f0f5ff;background:transparent}
-            QLabel#pill{color:#66c9f2;font-size:11px;background:#182b40;border:1px solid #31556e;border-radius:13px;padding:7px 12px}
-            QPushButton{background:#1b2942;border:1px solid #2c3c5a;border-radius:7px;padding:7px 15px;color:#b1c2dd}
-            QPushButton:hover{background:#243653;border-color:#4a719b;color:#f0f5ff}
-            QPushButton#primary{background:#1d5167;color:#b7edff;border-color:#3786a8}
-            QPushButton#primary:hover{background:#28667f} QPushButton:pressed{background:#121e33;border-color:#66c9f2}QPushButton#danger{color:#ff8296}
-            QPushButton#nav{background:transparent;color:#7f95b7;border:0;text-align:left;padding:13px 18px;font-size:12px;border-radius:7px}
-            QPushButton#nav:checked{background:#1d3550;color:#b8edff;border-left:3px solid #66c9f2;font-weight:700}
-            QPushButton#nav:hover{background:#1b2942;color:#f0f5ff}QPushButton:disabled{color:#526580}
-            QPushButton:focus,QLineEdit:focus,QComboBox:focus,QSpinBox:focus{border-color:#66c9f2}
-            QLineEdit,QSpinBox,QComboBox{background:#1b2942;border:1px solid #2c3c5a;border-radius:6px;padding:9px;min-width:160px;color:#f0f5ff}
-            QTabBar#connectionTabs::tab{background:transparent;color:#8d9bb1;border:none;border-bottom:2px solid #243247;margin-right:8px;padding:8px 18px;font-size:13px}
-            QTabBar#connectionTabs::tab:selected{color:#bdf6e5;border-bottom-color:#69dfbd;font-weight:600}
-            QTabBar#connectionTabs::tab:hover{color:#f0f5ff}
-            QFrame#connectionPanel,QFrame#connectionFooter{background:#141e2d;border:1px solid #2a394b;border-radius:12px}
-            QWidget#connectionFields{background:transparent}
-            QWidget#mappingTable{background:#101926;border:1px solid #27384b;border-radius:8px}
-            QLabel#connectionLabel,QLabel#connectionSummary{background:transparent;color:#e7f1f6;font-size:14px;font-weight:600}
-            QLabel#connectionHelp{background:transparent;color:#9cafc0;font-size:11px}
-            QLineEdit#publicAddress,QSpinBox#mappingPort{background:#0e1725;border:1px solid #36475b;color:#edf8fe;border-radius:7px;padding:6px 10px}
-            QLineEdit#publicAddress:focus,QSpinBox#mappingPort:focus{border-color:#69dfbd}
-            QPushButton#inviteAction{background:#79e4c5;color:#102523;border:1px solid #79e4c5;border-radius:8px;font-weight:700;padding:8px 13px}
-            QPushButton#inviteAction:hover{background:#a5f2db}
-            QPushButton#inviteAction:disabled{background:#263646;border-color:#334658;color:#8496ab}
-            QCheckBox{background:transparent;spacing:9px;padding:3px 0;color:#d3e2f6}
-            QSpinBox#mappingPort{min-width:68px}
-            QToolButton{background:#1b2942;border:1px solid #2c3c5a;border-radius:7px;padding:7px 12px;color:#b1c2dd}
-            QToolButton:hover{background:#243653;color:#f0f5ff}
-            QAbstractItemView{background:#131e33;border:1px solid #20304b;color:#b1c2dd;selection-background-color:#243653}
-            QHeaderView::section{background:#18243a;color:#7f95b7;border:0;padding:9px;text-align:left}
-            QPlainTextEdit{background:#0d1628;color:#b1c2dd;border:1px solid #20304b;border-radius:8px;font-family:Consolas;font-size:11px;padding:14px}
-            QScrollArea,QWidget#qt_scrollarea_viewport{background:transparent;border:0}QScrollArea>QWidget>QWidget{background:transparent}
-            QScrollBar:vertical{background:transparent;width:8px}QScrollBar::handle:vertical{background:#2c3c5a;border-radius:4px;min-height:30px}
-            QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0}
-            QToolTip{background:#1b2942;color:#f0f5ff;border:1px solid #2c3c5a;padding:6px}
-        )");
+        setStyleSheet(Ui::styleSheet());
+        connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
+            setStyleSheet(Ui::styleSheet());
+            update();
+        });
         auto *base = new QWidget;
         setCentralWidget(base);
         auto *outer = new QHBoxLayout(base);
@@ -1510,29 +1609,29 @@ public:
         outer->setSpacing(0);
         auto *sidebar = new QFrame;
         sidebar->setObjectName("sidebar");
-        sidebar->setFixedWidth(184);
+        sideRail = sidebar;
+        sidebar->setFixedWidth(width()<900 ? 168 : 202);
         auto *side = new QVBoxLayout(sidebar);
-        side->setContentsMargins(14, 23, 14, 17);
+        side->setContentsMargins(12, 21, 12, 17);
         side->setSpacing(8);
         auto *brandRow = new QHBoxLayout;
         auto *logo = Ui::text("");
-        logo->setPixmap(QIcon(QCoreApplication::applicationDirPath() + "/ministream.ico").pixmap(32, 32));
+        logo->setPixmap(QIcon(":/ministream.ico").pixmap(32, 32));
         brandRow->addWidget(logo);
         brandRow->addWidget(Ui::text("MiniStream", "brand"));
         brandRow->addStretch();
         side->addLayout(brandRow);
-        side->addWidget(Ui::text("被控端控制台", "sidebarSmall"));
-        side->addSpacing(16);
+        side->addSpacing(20);
         pages = new QStackedWidget;
         auto *group = new QButtonGroup(this);
         const QStringList names{"连接", "串流质量", "服务与诊断"};
         const QStringList titles{"你要如何连接", "串流质量", "服务与诊断"};
-        const QStringList subtitles{"选择网络方式，生成发给主控端的邀请。", "查看当前媒体会话与连接趋势。", "检查本机服务、防火墙与登录自启。"};
+        const QStringList subtitles{"为主控端生成一份连接邀请。", "查看当前媒体会话与连接趋势。", "检查本机服务、防火墙与登录自启。"};
         for (int i = 0; i < names.size(); ++i) {
             auto *nav = button(names[i], [this, i, titles, subtitles] {
                 const bool changed = pages->currentIndex() != i;
                 pages->setCurrentIndex(i);
-                if (changed && QApplication::isEffectEnabled(Qt::UI_AnimateMenu) &&
+                if (changed && HostSetup::animationsEnabled() && QApplication::isEffectEnabled(Qt::UI_AnimateMenu) &&
                     pages->currentWidget()->graphicsEffect() == nullptr) {
                     auto *page = pages->currentWidget();
                     auto *fade = new QGraphicsOpacityEffect(page);
@@ -1552,6 +1651,11 @@ public:
                 refresh();
             }, "nav");
             nav->setCheckable(true);
+            nav->setIcon(Ui::navigationIcon(i));
+            nav->setIconSize(QSize(23,20));
+            nav->setMinimumHeight(42);
+            nav->setShortcut(QKeySequence(QString("Ctrl+%1").arg(i+1)));
+            nav->setToolTip(names[i] + QString("  Ctrl+%1").arg(i+1));
             group->addButton(nav);
             if (i == 0) nav->setChecked(true);
             if (i == 2) serviceNav = nav;
@@ -1563,26 +1667,30 @@ public:
         link("使用教程  ↗", QUrl("https://ministream.jianhx.com/tutorial.html"));
         link("安装目录  ↗", QUrl::fromLocalFile(root));
         side->addSpacing(12);
-        side->addWidget(Ui::text("MiniStream " + qApp->applicationVersion(), "sidebarSmall"));
+        side->addWidget(button("退出并停止服务", [this] { exitHost(); }, "danger"));
+        side->addWidget(Ui::text("被控端  " + qApp->applicationVersion(), "sidebarSmall"));
         side->addWidget(Ui::text("Powered by jianhx2026", "sidebarSmall"));
         outer->addWidget(sidebar);
         auto *content = new QWidget;
         auto *body = new QVBoxLayout(content);
         body->setContentsMargins(24, 20, 24, 16);
-        body->setSpacing(17);
+        body->setSpacing(15);
         auto *header = new QHBoxLayout;
         auto *titleColumn = new QVBoxLayout;
         titleColumn->setSpacing(5);
-        titleColumn->addWidget(Ui::text("MINISTREAM / HOST CONSOLE", "eyebrow"));
         headline = Ui::text(titles[0], "title");
         titleColumn->addWidget(headline);
         subtitle = Ui::text(subtitles[0], "muted");
+        subtitle->setWordWrap(true);
         titleColumn->addWidget(subtitle);
         header->addLayout(titleColumn, 1);
-        lastUpdate = Ui::text("○ 等待遥测", "small");
+        lastUpdate = Ui::text("等待状态更新", "small");
         header->addWidget(lastUpdate, 0, Qt::AlignTop);
         header->addSpacing(12);
-        header->addWidget(button("刷新", [this] { refresh(); }));
+        auto *reload = button("刷新", [this] { refresh(); });
+        reload->setShortcut(QKeySequence::Refresh);
+        reload->setToolTip("刷新状态  F5");
+        header->addWidget(reload);
         body->addLayout(header);
         const auto addPage = [this](QWidget *page) {
             auto *scroll = new QScrollArea;
@@ -1594,7 +1702,7 @@ public:
         addPage(qualityPage());
         addPage(servicePage());
         body->addWidget(pages, 1);
-        notice = Ui::text("关闭窗口后，Sunshine 和隧道继续运行。", "small");
+        notice = Ui::text("关闭窗口将收起到托盘。要结束后台运行，请选「退出并停止服务」。", "small");
         notice->setWordWrap(true);
         body->addWidget(notice);
         outer->addWidget(content, 1);
@@ -1634,12 +1742,8 @@ public:
             menu->addSeparator();
             menu->addAction("打开控制台", this, &Console::openConsole);
             menu->addAction("运行自检", this, [this] { openConsole(); serviceNav->click(); runSelfCheck(); });
-            menu->addAction("退出控制台（保留服务）", this, [this] {
-                exiting = true;
-                tray->hide();
-                close();
-                qApp->quit();
-            });
+            menu->addSeparator();
+            menu->addAction("退出并停止服务", this, &Console::exitHost);
             tray->setContextMenu(menu);
             connect(tray, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
                 if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick) openConsole();
@@ -1667,8 +1771,14 @@ public:
     }
 
 protected:
+    void resizeEvent(QResizeEvent *event) override {
+        QMainWindow::resizeEvent(event);
+        if (sideRail) sideRail->setFixedWidth(width() < 900 ? 168 : 202);
+        if (routeArtwork) routeArtwork->setVisible(width()>=900 && selectedRoute()!=PublicIpv4 && !networkBusy);
+    }
     void closeEvent(QCloseEvent *event) override {
-        if (exiting || !tray || qApp->isSavingSession()) { event->accept(); return; }
+        if (exiting || qApp->isSavingSession()) { event->accept(); return; }
+        if (!tray) { event->ignore(); exitHost(); return; }
         hide();
         event->ignore();
         if (!trayHintShown && QSystemTrayIcon::supportsMessages()) {
@@ -1682,7 +1792,9 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setOrganizationName("MiniStream");
     app.setApplicationName("MiniStreamHost");
-    app.setApplicationVersion("2.3.5");
+    app.setApplicationVersion("2.3.7");
+    QNetworkProxyFactory::setUseSystemConfiguration(false);
+    QNetworkProxy::setApplicationProxy(QNetworkProxy::NoProxy);
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addVersionOption();

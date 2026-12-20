@@ -18,6 +18,15 @@ QVersionNumber parseVersion(const QString &value)
     const auto match = pattern.match(value.trimmed());
     return match.hasMatch() ? QVersionNumber::fromString(match.captured(1)).normalized() : QVersionNumber();
 }
+
+bool isNewerStable(const QVersionNumber &offered, const QString &installed)
+{
+    static const QRegularExpression testSuffix(QStringLiteral("-test\\.[0-9]{1,6}\\z"));
+    const auto suffix = testSuffix.match(installed);
+    const auto current = parseVersion(suffix.hasMatch() ? installed.left(suffix.capturedStart()) : installed);
+    return !offered.isNull() && !current.isNull() &&
+        (offered > current || (offered == current && suffix.hasMatch()));
+}
 }
 
 AutoUpdateChecker::AutoUpdateChecker(QObject *parent) : QObject(parent) {}
@@ -27,8 +36,7 @@ QString AutoUpdateChecker::newerClientRelease(const QJsonObject &release, const 
     if (release.value("draft").toBool(true) || release.value("prerelease").toBool(true)) return {};
     const QString tag = release.value("tag_name").toString();
     const auto offered = parseVersion(tag);
-    const auto current = parseVersion(installed);
-    if (!tag.startsWith('v') || offered.isNull() || current.isNull() || offered <= current) return {};
+    if (!tag.startsWith('v') || !isNewerStable(offered,installed)) return {};
     for (const auto &entry : release.value("assets").toArray()) {
         const auto asset = entry.toObject();
         if (asset.value("name").toString() == "MiniStream-Client-Setup.exe" &&
@@ -41,7 +49,7 @@ QString AutoUpdateChecker::newerClientRelease(const QJsonObject &release, const 
 void AutoUpdateChecker::dismiss(const QString &version)
 {
     const auto offered = parseVersion(version);
-    if (offered.isNull() || offered <= parseVersion(QCoreApplication::applicationVersion())) return;
+    if (!isNewerStable(offered,QCoreApplication::applicationVersion())) return;
     QSettings().setValue(QStringLiteral("updates/dismissedClientVersion"), offered.toString());
     emit noUpdateAvailable();
 }

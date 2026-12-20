@@ -16,11 +16,13 @@ Item {
     property bool isResume : false
     property bool quitAfter : false
     property bool diagnostic: false
+    property bool resumingQuality: false
+    property bool waitingForCleanup: false
 
     function stageStarting(stage)
     {
         // Update the spinner text
-        stageText = qsTr("Starting %1...").arg(stage)
+        if (!resumingQuality) stageText = qsTr("Starting %1...").arg(stage)
     }
 
     function stageFailed(stage, errorCode, failingPorts)
@@ -35,6 +37,7 @@ Item {
 
     function connectionStarted()
     {
+        resumingQuality = false
         // Hide the UI contents so the user doesn't
         // see them briefly when we pop off the StackView
         stageSpinner.visible = false
@@ -66,6 +69,22 @@ Item {
     {
         if (portTestResult !== 0 && portTestResult !== -1 && streamSegueErrorDialog.text) {
             streamSegueErrorDialog.text += "\n\n" + qsTr("This PC's Internet connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.")
+        }
+
+        // Stay on this page until LiStopConnection has finished. The remote
+        // application is still running, so do not pop or restart host polling.
+        if (session && session.qualityPending() && !window.pendingInvitation && !streamSegueErrorDialog.text) {
+            waitingForCleanup = true
+            stageText = "正在应用画质并重新连接…"
+            stageSpinner.visible = true
+            stageLabel.visible = true
+            hintText.visible = false
+            window.visible = true
+            return
+        }
+        if (resumingQuality && !window.pendingInvitation) {
+            streamSegueErrorDialog.text = "未能恢复串流，已保留原画质设置。请重新连接。" +
+                    (streamSegueErrorDialog.text ? "\n\n" + streamSegueErrorDialog.text : "")
         }
 
         // Re-enable GUI gamepad usage now
@@ -102,6 +121,23 @@ Item {
     {
         // MiniStream：串流彻底结束后解除浮层菜单与会话的关联
         StreamMenu.detachSession()
+        if (waitingForCleanup) {
+            waitingForCleanup = false
+            const replacement = window.pendingInvitation ? null : session.takeQualitySession()
+            if (replacement) {
+                resumingQuality = true
+                streamLoader.active = false
+                stageSpinner.visible = false
+                session = replacement
+                window.activeStream = replacement
+                beginStream()
+                return
+            }
+            // A new invitation or an explicit exit takes priority over the resume.
+            SdlGamepadKeyNavigation.enable()
+            if (!quitAfter) stackView.pop()
+            window.visible = true
+        }
         window.releaseStream()
 
         // Garbage collect the Session object since it's pretty heavyweight
@@ -118,7 +154,9 @@ Item {
         SdlGamepadKeyNavigation.enable()
     }
 
-    StackView.onActivated: {
+    StackView.onActivated: beginStream()
+
+    function beginStream() {
         // Hide the toolbar before we start loading
         toolBar.visible = false
 
@@ -174,7 +212,7 @@ Item {
                                                   qsTr("Start+Select+L1+R1") : qsTr("Ctrl+Alt+Shift+Q"))
 
             // Stop GUI gamepad usage now
-            SdlGamepadKeyNavigation.disable()
+            if (!resumingQuality) SdlGamepadKeyNavigation.disable()
 
             // Initialize the session and probe for host/client capabilities
             if (!session.initialize(window)) {

@@ -5,7 +5,7 @@
 
 MiniStream combines **Sunshine and Moonlight-Qt** with a connection wizard, native applications for both ends, and **mslink**, a Windows tunnel that multiplexes streaming services over **one public TCP port and one public UDP port**. It is designed for your own Windows gaming or desktop PC, including FRP deployments with limited available ports.
 
-No MiniStream cloud account is required. You manage your host, credentials and network. Version 2.3.5 supports LAN, public IPv4 with optional UPnP, opt-in IPv6 and self-hosted FRP. Dual-stack invitations let the client choose IPv4 or IPv6 after testing the IPv6 TCP handshake and authenticated UDP response. The verifier provides STUN and IPv4 reachability checks. It does not relay media. IPv6 requires inbound access. Public IPv6 testing is still pending. Keep invitations private.
+No MiniStream cloud account is required. You manage your host, credentials and network. Version 2.3.7 supports LAN, public IPv4 with optional UPnP or NAT-PMP, opt-in IPv6 and self-hosted FRP. The controller compares TCP and UDP reachability on dual-path invitations and lets you select the route. Dual-stack invitations let the client choose IPv4 or IPv6 after testing the IPv6 TCP handshake and authenticated UDP response. The verifier provides STUN and IPv4 reachability checks. It does not relay media. IPv6 requires inbound access. Public IPv6 testing is still pending. Keep invitations private.
 
 ## MiniStream v2.3.3
 
@@ -64,7 +64,7 @@ These are actual MiniStream 2.2 program windows captured offline with no configu
 2. On a LAN, use the host's LAN address. Across networks configure separate TCP and UDP forwarding. Default local ports are **TCP 14738 / UDP 14739**; public ports may differ. Set the actual public ports on the host before copying its invitation.
 3. Install [Client](https://github.com/jianhx189/jianhx-game-stream/releases/latest) on the PC you operate, paste the host invitation and complete pairing, then launch a desktop or application.
 
-Sunshine management credentials enable optional automatic pairing. Otherwise follow the manual PIN flow. During a stream, the side tab or your configured shortcut (default `F12`) opens mouse mode, display, statistics and disconnect controls.
+Sunshine management credentials enable optional automatic pairing. Otherwise follow the manual PIN flow. During a stream, the side tab or your configured shortcut (default `F12`) opens quality, connection details and controls. Change resolution, frame rate or bitrate and apply to reconnect to the same app. The picture pauses briefly. Settings are saved once the new stream renders video.
 
 Verify SHA-256 against `SHA256SUMS.txt` from the same release. End active sessions before upgrading. Install over the existing host directory to preserve configuration/pairings and update both ends together. Older controller connections may need to be entered again: 2.1.3 and later migrate plaintext passwords to DPAPI, which 2.1.2 and earlier cannot read, so a downgrade requires re-entering them. Upgrade any 2.1.3 installation to 2.1.4 or later to fix first-save failures and leaked listening sockets. Use the v2.3.3 Release page and its `release-manifest.json` for downloads and hashes, and keep both ends on the same version.
 

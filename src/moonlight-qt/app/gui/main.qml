@@ -30,6 +30,7 @@ ApplicationWindow {
         pendingSwitchApproved = false
         switchStream.text = "正在串流的设备「" + (activeDeviceName || connectedDeviceName() || MslinkTunnel.server) +
                             "」将断开。要连接邀请中的设备吗？"
+        if (StreamMenu.menuOpen) StreamMenu.closeMenu()
         activeStream.setMenuOpen(true)
         window.show()
         window.raise()
@@ -102,7 +103,7 @@ ApplicationWindow {
     property bool clearOnBack: false
 
     id: window
-    title: "MiniStream · Workspace | Powered by jianhx2026"
+    title: "MiniStream 主控端"
     width: Math.min(1280, Screen.desktopAvailableWidth - 32)
     height: Math.min(800, Screen.desktopAvailableHeight - 48)
     minimumWidth: 640
@@ -111,8 +112,12 @@ ApplicationWindow {
 
     Theme { id: theme }
 
-    // ApplicationWindow 自己会画一层 style 的 background（浅色），
-    // 单设 color 不生效，必须显式覆盖 background，否则深色主题下窗口底色是浅灰。
+    font.family: theme.fontFamily
+    font.pixelSize: 14
+    Material.theme: theme.dark ? Material.Dark : Material.Light
+    Material.background: theme.canvas
+    Material.foreground: theme.text
+    Material.accent: theme.primary
     background: Rectangle { color: theme.canvas }
     palette.window: theme.canvas
     palette.windowText: theme.text
@@ -120,7 +125,7 @@ ApplicationWindow {
     palette.text: theme.text
     palette.button: theme.surfaceAlt
     palette.buttonText: theme.text
-    palette.highlight: theme.primary
+    palette.highlight: theme.action
     palette.highlightedText: "#ffffff"
 
     // MiniStream：点 X 不退出，只收进托盘（真正退出走托盘右键菜单）。
@@ -178,12 +183,6 @@ ApplicationWindow {
     readonly property bool tunnelRunning: MslinkTunnel.running
     // This function runs prior to creation of the initial StackView item
     function doEarlyInit() {
-        // 深色底：与 Theme.qml 的 canvas 保持一致
-        // MiniStream 深色主题：不再依赖 Material 3 检测结果，
-        // 固定深色底/浅色字（之前在某些系统上检测为 false，窗口底色会变成浅灰）。
-        Material.background = theme.canvas
-        Material.foreground = theme.text
-
         SdlGamepadKeyNavigation.enable()
     }
 
@@ -251,7 +250,7 @@ ApplicationWindow {
     }
 
 
-    readonly property bool compact: width < 980
+    readonly property bool compact: width < 820
     readonly property bool shortWindow: height < 620
     function showDevices() {
         if (stackView.depth > 1) stackView.pop(null)
@@ -260,22 +259,21 @@ ApplicationWindow {
     Rectangle {
         id: workspaceNav
         anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
-        width: window.compact ? 68 : 220; color: theme.toolbar
+        width: window.compact ? 68 : 202; color: theme.toolbar
         Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: theme.borderSoft }
         ColumnLayout {
-            anchors.fill: parent; anchors.margins: window.compact ? 10 : 20; spacing: 10
-            Text { visible: !window.compact; text: "CONTROL / 主控工作台"; color: theme.primary; font.pixelSize: 9; font.letterSpacing: 1.6; Layout.topMargin: 16; Layout.bottomMargin: 16 }
-            BrandButton { label: window.compact ? "" : "我的设备"; iconSource: "qrc:/res/devices.svg"; ToolTip.text: "我的设备"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: stackView.depth === 1; onClicked: window.showDevices() }
+            anchors.fill: parent; anchors.margins: 12; spacing: 5
+            BrandButton { label: window.compact ? "" : "我的设备"; iconSource: "qrc:/res/devices.svg"; ToolTip.text: "我的设备"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; navigation: true; selected: stackView.depth === 1; onClicked: window.showDevices() }
             RowLayout {
                 visible: window.releaseVersion !== ""
                 Layout.fillWidth: true
                 BrandButton {
                     label: window.compact ? "" : "更新 " + window.releaseVersion
-                    iconSource: "qrc:/res/activity.svg"
+                    iconSource: window.compact ? "qrc:/res/activity.svg" : ""
                     ToolTip.text: "发现正式版 " + window.releaseVersion
                     ToolTip.visible: hovered
                     Layout.fillWidth: true
-                    accent: true
+                    quiet: true
                     onClicked: Qt.openUrlExternally(window.releaseUrl)
                 }
                 BrandButton {
@@ -285,13 +283,12 @@ ApplicationWindow {
                     onClicked: releaseChecker.dismiss(window.releaseVersion)
                 }
             }
-            BrandButton { label: window.compact ? "" : "画质设置"; iconSource: "qrc:/res/sliders.svg"; ToolTip.text: "画质设置"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; accent: stackView.currentItem instanceof ClientPreferences; onClicked: window.openPreferences() }
+            BrandButton { label: window.compact ? "" : "偏好设置"; iconSource: "qrc:/res/sliders.svg"; ToolTip.text: "偏好设置"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; navigation: true; selected: stackView.currentItem instanceof ClientPreferences; onClicked: window.openPreferences() }
             Item { Layout.fillHeight: true }
             Rectangle { Layout.fillWidth: true; height: 1; color: theme.borderSoft }
-            BrandButton { label: window.compact ? "" : "使用教程"; iconSource: "qrc:/res/help.svg"; Layout.fillWidth: true; onClicked: Qt.openUrlExternally("https://ministream.jianhx.com/tutorial.html") }
-            Text { visible: !window.compact; text: "MiniStream " + window.clientVersion + " · 主控端"; color: theme.textTertiary; font.pixelSize: 10 }
-            Text { visible: !window.compact; text: "Powered by jianhx2026"; color: theme.textSecondary; font.pixelSize: 10 }
-            Text { visible: !window.compact; text: "Sunshine / Moonlight · GPLv3"; color: theme.textTertiary; font.pixelSize: 9 }
+            BrandButton { label: window.compact ? "" : "使用教程"; iconSource: "qrc:/res/help.svg"; navigation: true; ToolTip.text: "使用教程"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; onClicked: Qt.openUrlExternally("https://ministream.jianhx.com/tutorial.html") }
+            Text { visible: !window.compact; Layout.leftMargin: 12; text: "主控端  " + window.clientVersion; color: theme.textTertiary; font.pixelSize: 13 }
+            Text { visible: !window.compact; Layout.leftMargin: 12; text: "Powered by jianhx2026"; color: theme.textTertiary; font.pixelSize: 12 }
         }
     }
 
@@ -308,7 +305,7 @@ ApplicationWindow {
     palette.text: theme.text
     palette.button: theme.surfaceAlt
     palette.buttonText: theme.text
-    palette.highlight: theme.primary
+    palette.highlight: theme.action
     palette.highlightedText: "#ffffff"
 
         Component.onCompleted: {
@@ -344,14 +341,14 @@ ApplicationWindow {
         }
 
         Keys.onMenuPressed: {
-            settingsButton.clicked()
+            window.openPreferences()
         }
 
         // This is a keypress we've reserved for letting the
         // SdlGamepadKeyNavigation object tell us to show settings
         // when Menu is consumed by a focused control.
         Keys.onHangupPressed: {
-            settingsButton.clicked()
+            window.openPreferences()
         }
     }
 
@@ -439,100 +436,49 @@ ApplicationWindow {
     header: Rectangle {
         id: toolBar
         height: 76
-        color: theme.toolbar
-
+        color: theme.canvas
         Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            color: theme.border
+            width: workspaceNav.width; height: parent.height; color: theme.toolbar
+            Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: theme.borderSoft }
+            Row {
+                anchors.verticalCenter: parent.verticalCenter; x: window.compact ? 17 : 21; spacing: 10
+                Image { source: "qrc:/res/brand.svg"; sourceSize: Qt.size(34,34) }
+                Text { visible: !window.compact; anchors.verticalCenter: parent.verticalCenter
+                    text: "MiniStream"; font.pixelSize: 19; font.bold: true; color: theme.text }
+            }
         }
-
         RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 14
-            anchors.rightMargin: 12
-            spacing: 8
-
+            anchors.fill: parent; anchors.leftMargin: workspaceNav.width + 26; anchors.rightMargin: 26
+            spacing: 12
             BrandButton {
                 id: backButton
                 visible: stackView.depth > 1
                 iconSource: "qrc:/res/arrow_left.svg"
-                implicitWidth: 34
+                Accessible.name: "返回"
+                ToolTip.visible: hovered; ToolTip.text: "返回"
                 onClicked: goBack()
-
-                Keys.onDownPressed: {
-                    stackView.currentItem.forceActiveFocus(Qt.TabFocus)
-                }
+                Keys.onDownPressed: stackView.currentItem.forceActiveFocus(Qt.TabFocus)
             }
-
-            // ---- 品牌标 ----
-            Row {
-                id: brandRow
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 10
-
-                Image {
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: "qrc:/res/brand.svg"
-                    width: 30
-                    height: 30
-                    sourceSize.width: 30
-                    sourceSize.height: 30
-                }
-
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 0
-
-                    Text {
-                        visible: window.width >= 800
-                        text: "MiniStream"
-                        color: theme.text
-                        font.pixelSize: 20
-                        font.bold: true
-                        font.family: theme.fontFamily
-                    }
-
-                    Text {
-                        visible: window.width > 980
-                        text: "主控端 · 连接自己的电脑"
-                        color: theme.textTertiary
-                        font.pixelSize: 10
-                        font.family: theme.fontFamily
-                    }
-                }
-            }
-
-            // 当前页面名
             Text {
                 id: pageTitleLabel
-                Layout.leftMargin: 8
-                visible: !window.compact && stackView.depth > 1 && stackView.currentItem !== null
-                text: stackView.currentItem ? stackView.currentItem.objectName : ""
-                color: theme.textSecondary
-                font.pixelSize: 13
-                font.family: theme.fontFamily
+                Layout.fillWidth: true
+                text: stackView.currentItem ? (stackView.currentItem.objectName || "MiniStream") : "我的设备"
+                textFormat: Text.PlainText
+                color: theme.text
+                font.pixelSize: 25; font.bold: true
                 elide: Text.ElideRight
-                Layout.maximumWidth: window.compact ? 80 : 260
-                Layout.alignment: Qt.AlignVCenter
             }
-
-            Item { Layout.fillWidth: true }
-
             BrandButton {
                 visible: stackView.currentItem instanceof PcView && stackView.currentItem.count > 0
-                label: "导入邀请"
-                iconSource: "qrc:/res/plus.svg"
-                accent: true
+                label: "导入邀请"; accent: true
                 onClicked: window.importLink()
+                ToolTip.visible: hovered; ToolTip.text: "导入邀请  Ctrl+N"
             }
             Shortcut {
-                enabled: toolBar.visible
+                enabled: toolBar.visible && !mslinkSetupDialog.visible && !window.activeStream
                 sequence: StandardKey.New
                 onActivated: window.importLink()
             }
-
         }
     }
 

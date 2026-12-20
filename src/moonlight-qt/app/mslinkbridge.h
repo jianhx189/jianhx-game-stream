@@ -46,6 +46,7 @@ QVariantMap historySnapshot();
 // =============================================================================
 class MslinkTunnel : public QObject {
     Q_OBJECT
+    Q_PROPERTY(quint32 routesRevision MEMBER m_routesRevision NOTIFY routesChanged)
     Q_PROPERTY(QVariantMap telemetry READ telemetry NOTIFY stateChanged)
     Q_PROPERTY(QVariantList history READ history NOTIFY stateChanged)
     Q_PROPERTY(QVariantList events  READ events  NOTIFY stateChanged)
@@ -118,12 +119,14 @@ public:
     QString autoPairHost() const;
 
     Q_INVOKABLE bool hasDeviceRoute(const QString& endpoint) const;
-    Q_INVOKABLE void checkIPv6(const QVariantMap& invitation);
+    Q_INVOKABLE QVariantMap savedPaths(const QString& endpoint) const;
+    Q_INVOKABLE void checkPaths(const QVariantMap& invitation, const QString& endpoint);
+    Q_INVOKABLE void cancelPathChecks();
     Q_INVOKABLE bool matchesInvitation(const QVariantMap& invitation) const;
     Q_INVOKABLE QString connectInvitation(const QVariantMap& invitation);
-    Q_INVOKABLE QString connectDevice(const QString& endpoint);
+    Q_INVOKABLE QString connectDevice(const QString& endpoint, int family = 0);
     Q_INVOKABLE QString expectedDevice() const;
-    Q_INVOKABLE QString rememberDevice(const QString& deviceId);
+    Q_INVOKABLE QString rememberDevice(const QString& deviceId, const QVariantMap& offered = QVariantMap());
     Q_INVOKABLE void forgetDevice(const QString& endpoint);
 
     // QML 调用：连接。返回空字符串表示「本机已开始尝试连接」，**不代表远端已通**；
@@ -144,7 +147,8 @@ public:
     void loadConfigFromIni();
 
 signals:
-    void ipv6Checked(bool tcpOk, bool udpOk);
+    void routesChanged();
+    void pathChecked(bool ipv6, const QVariantMap& result);
     void configChanged();
     void stateChanged();
 
@@ -156,6 +160,8 @@ private:
                        const QString& endpoint, bool saveNow);
     QString iniPath() const;
 
+    quint32 m_routesRevision = 0;
+    QObject *m_pathChecks = nullptr;
     QString m_server;
     int     m_tcpPort = 0;
     int     m_udpPort = 0;

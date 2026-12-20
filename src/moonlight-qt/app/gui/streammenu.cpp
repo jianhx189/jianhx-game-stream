@@ -138,9 +138,16 @@ void StreamMenu::setMenuOpen(bool open)
     emit menuOpenChanged();
 }
 
-QString StreamMenu::connectionStatus() const
+QVariantMap StreamMenu::snapshot() const
 {
-    return session() && m_MenuOpen ? session()->menuStatus() : QString();
+    return session() && m_MenuOpen ? session()->menuSnapshot() : QVariantMap{};
+}
+
+bool StreamMenu::applyQuality(int width, int height, int fps, int kbps)
+{
+    if (!m_MenuOpen || !session() || !session()->requestQuality(width, height, fps, kbps)) return false;
+    closeMenu();
+    return true;
 }
 
 void StreamMenu::openMenu()

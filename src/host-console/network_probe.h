@@ -44,6 +44,15 @@ public:
         unsigned index = 0;
     };
 
+    static bool isTunnel(const QNetworkInterface &iface)
+    {
+        static const QRegularExpression virtualName(
+            R"(\b(flclash|clash|mihomo|wintun|tun\d*|tap\d*|wireguard|tailscale|sing-box)\b)",
+            QRegularExpression::CaseInsensitiveOption);
+        return (iface.type() == QNetworkInterface::Virtual && iface.flags().testFlag(QNetworkInterface::IsPointToPoint))
+            || virtualName.match(iface.humanReadableName()).hasMatch();
+    }
+
     // Prefer an on-link default gateway, not a more-specific TUN interception route.
     static Path uplink(const QString& bind = "0.0.0.0")
     {
@@ -59,7 +68,7 @@ public:
             const auto& row = table->table[i];
             if (row.dwForwardDest || row.dwForwardMask || row.dwForwardType == MIB_IPROUTE_TYPE_INVALID) continue;
             const auto iface = QNetworkInterface::interfaceFromIndex(int(row.dwForwardIfIndex));
-            if (!iface.flags().testFlag(QNetworkInterface::IsUp) || iface.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
+            if (isTunnel(iface) || !iface.flags().testFlag(QNetworkInterface::IsUp) || iface.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
             const QHostAddress next(ntohl(row.dwForwardNextHop));
             for (const auto& entry : iface.addressEntries()) {
                 const auto ip = entry.ip();
@@ -82,7 +91,7 @@ public:
     {
         QStringList result;
         for (const auto &iface : QNetworkInterface::allInterfaces()) {
-            if (!iface.flags().testFlag(QNetworkInterface::IsUp) || iface.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
+            if (isTunnel(iface) || !iface.flags().testFlag(QNetworkInterface::IsUp) || iface.flags().testFlag(QNetworkInterface::IsLoopBack)) continue;
             for (const auto &a : iface.addressEntries()) {
                 const auto ip=a.ip();
                 if (!ip.isInSubnet(QHostAddress("2000::"),3) || ip.isInSubnet(QHostAddress("2001:db8::"),32) ||
@@ -139,9 +148,6 @@ public:
                 const auto ip = mappedAddress(datagram.data(), query);
                 if (ip.isEmpty()) continue;
                 state->result.stunIp = ip;
-                const auto local = datagram.destinationAddress();
-                if (local.protocol() == QAbstractSocket::IPv4Protocol && local != QHostAddress::AnyIPv4)
-                    state->result.localIp = local.toString();
                 finishStun();
                 break;
             }

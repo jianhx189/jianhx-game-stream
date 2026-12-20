@@ -100,6 +100,7 @@ class Session : public QObject
     friend class SdlInputHandler;
     friend class DeferredSessionCleanupTask;
     friend class AsyncConnectionStartThread;
+    friend struct SessionQualityTest;
 
 public:
     explicit Session(NvComputer* computer, NvApp& app, StreamingPreferences *preferences = nullptr);
@@ -117,14 +118,17 @@ public:
     // ------------------------------------------------------------------
     // MiniStream：串流中的浮层菜单（app/gui/StreamMenuWindow.qml）
     //
-    // 这些入口都只是把已经存在的内部行为暴露出来，没有新增任何状态机：
+    // 切换画质须等旧会话释放后才可恢复同一应用。
     //   quitStream()        —— 与 Ctrl+Alt+Shift+Q 完全相同的退出路径（SDL_QUIT）
     //   setMenuOpen()       —— 菜单打开期间放开 SDL 输入捕获，让浮层能收到鼠标点击
     //   toggleStatsOverlay()—— 与 Ctrl+Alt+Shift+S 相同
     //   toggleFullScreenMode() —— 复用已有的 toggleFullscreen()（原 Ctrl+Alt+Shift+X 的行为）
     //   minimizeStreamWindow() —— SDL_MinimizeWindow()
     // ------------------------------------------------------------------
-    QString menuStatus() const;
+    QVariantMap menuSnapshot();
+    bool requestQuality(int width, int height, int fps, int kbps);
+    Q_INVOKABLE bool qualityPending() const;
+    Q_INVOKABLE Session* takeQualitySession();
     Q_INVOKABLE void quitStream();
     Q_INVOKABLE void setMenuOpen(bool open);
     Q_INVOKABLE void toggleStatsOverlay();
@@ -179,6 +183,16 @@ private:
     bool m_Diagnostic = false;
     bool m_DiagnosticCompleted = false;
     bool m_PreserveHostApp = false;
+    struct StreamQuality {
+        int width = 0, height = 0, fps = 0, kbps = 0;
+        bool valid() const { return width > 0; }
+    };
+    StreamQuality m_NextQuality, m_ResumeQuality;
+    std::atomic<bool> m_HasRenderedVideo{false};
+    bool m_QualitySaved = false;
+    void commitQuality();
+    QJsonObject m_LastMenuSample;
+    uint32_t m_LastMenuTick = 0;
     std::atomic<bool> m_DiagnosticSampling{false};
     std::atomic<unsigned> m_AudioPackets{0}, m_AudioConcealed{0}, m_AudioSubmitted{0};
     QMutex m_DiagnosticMutex;
@@ -312,7 +326,7 @@ private:
     bool m_AsyncConnectionSuccess;
     int m_PortTestResults;
 
-    int m_ActiveVideoFormat;
+    int m_ActiveVideoFormat = 0;
     int m_ActiveVideoWidth;
     int m_ActiveVideoHeight;
     int m_ActiveVideoFrameRate;

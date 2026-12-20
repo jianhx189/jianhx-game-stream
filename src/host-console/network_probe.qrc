@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>network_probe_ca.pem</file>
+        <file>stream.png</file>
+        <file>ministream.ico</file>
     </qresource>
 </RCC>

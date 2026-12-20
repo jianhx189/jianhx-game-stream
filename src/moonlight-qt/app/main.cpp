@@ -1093,7 +1093,7 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle("Basic");
 
     // Our icons are styled for a dark theme, so we do not allow the user to override this
-    qputenv("QT_QUICK_CONTROLS_MATERIAL_THEME", "Dark");
+    qputenv("QT_QUICK_CONTROLS_MATERIAL_THEME", "System");
 
     // These are defaults that we allow the user to override
     if (!qEnvironmentVariableIsSet("QT_QUICK_CONTROLS_MATERIAL_ACCENT")) {
@@ -1112,6 +1112,13 @@ int main(int argc, char *argv[])
     AutoUpdateChecker updateChecker;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("releaseChecker", &updateChecker);
+    bool reduceUiMotion = false;
+#ifdef Q_OS_WIN32
+    BOOL uiAnimations = TRUE;
+    if (SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &uiAnimations, 0))
+        reduceUiMotion = !uiAnimations;
+#endif
+    engine.rootContext()->setContextProperty("reduceUiMotion", reduceUiMotion);
     engine.rootContext()->setContextProperty("invitationStartup", fromLink);
     QString initialView;
     bool hasGUI = true;

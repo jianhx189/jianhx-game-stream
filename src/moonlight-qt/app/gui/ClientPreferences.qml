@@ -5,7 +5,7 @@ import StreamingPreferences 1.0
 
 ScrollView {
     id: page
-    objectName: "串流偏好"
+    objectName: "偏好设置"
     contentWidth: availableWidth
     clip: true
     property bool advanced: false
@@ -15,76 +15,78 @@ ScrollView {
     function setPref(key, value) { prefs[key] = value; prefs.save() }
     component Section: Label {
         Layout.topMargin: 12
-        color: theme.primary; font.bold: true; font.pixelSize: 14
+        color: theme.text; font.bold: true; font.pixelSize: 17
+        Layout.leftMargin: 3; Layout.bottomMargin: 4
     }
-    component SettingRow: RowLayout {
-        Layout.fillWidth: true
+    component SettingRow: Rectangle {
+        id: group
+        default property alias editors: fields.data
         property string title
-        Label { text: parent.title; Layout.fillWidth: true; color: theme.text; font.pixelSize: 14 }
+        Layout.fillWidth: true
+        implicitHeight: Math.max(54,fields.implicitHeight+16)
+        radius: 11; color: theme.surface
+        border.color: theme.borderSoft
+        property RowLayout row: RowLayout {
+            id: fields
+            parent: group
+            anchors.fill: parent
+            anchors.leftMargin: 16
+            anchors.rightMargin: 12
+            spacing: 8
+            Label {
+                text: group.title; Layout.fillWidth: true; Layout.minimumWidth: 70
+                color: group.enabled ? theme.text : theme.textTertiary
+                wrapMode: Text.Wrap; font.pixelSize: 14
+            }
+        }
     }
     component Option: ComboBox {
         id: choice
         Layout.preferredWidth: 208
+        implicitHeight: 36
+        Accessible.name: parent && parent.parent ? parent.parent.title : ""
         palette.button: theme.surfaceAlt
         background: Rectangle {
             radius: theme.radiusControl
             color: choice.hovered ? theme.surfaceHover : theme.surfaceAlt
             border.color: choice.activeFocus ? theme.primary : theme.border
         }
-        indicator: Text {
-            x: choice.width - width - 12
+        indicator: Image {
+            x: choice.width - width - 10
             y: (choice.height - height) / 2
-            text: "⌄"
-            color: theme.textSecondary
-            font.pixelSize: 17
+            source: "qrc:/res/chevron.svg"
+            sourceSize: Qt.size(16,16)
+            Accessible.ignored: true
         }
     }
     component PreferenceSwitch: Switch {
         id: toggle
+        Accessible.name: parent && parent.parent ? parent.parent.title : ""
         indicator: Rectangle {
             implicitWidth: 38; implicitHeight: 21
             x: toggle.leftPadding; y: (toggle.height - height) / 2
             radius: 11
-            color: toggle.checked ? theme.primary : theme.surfaceAlt
+            color: toggle.checked ? theme.action : theme.borderStrong
             border.color: toggle.activeFocus ? theme.text : theme.border
             Rectangle {
                 width: 15; height: 15; radius: 8
                 y: 3; x: toggle.checked ? 20 : 3
-                color: toggle.checked ? theme.canvas : theme.textSecondary
-                Behavior on x { NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
+                color: theme.actionText
+                Behavior on x { enabled: theme.motion; NumberAnimation { duration: 145; easing.type: Easing.OutCubic } }
             }
         }
     }
     ColumnLayout {
         id: options
-        x: 24; y: 16; width: Math.min(720, page.availableWidth - 48); spacing: 8
-        Label { text: "串流偏好"; font.pixelSize: 26; font.bold: true; color: theme.text }
+        x: Math.max(24, (page.availableWidth-width)/2); y: 2
+        width: Math.min(760, page.availableWidth - 48); spacing: 5
         Section { text: "画面与声音" }
-        SettingRow {
-            title: "分辨率"
-            Option {
-                readonly property string selected: page.prefs.width + " × " + page.prefs.height
-                readonly property var presets: ["1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160"]
-                model: presets.includes(selected) ? presets : presets.concat([selected])
-                currentIndex: model.indexOf(selected)
-                onActivated: {
-                    const size = currentText.split(" × ")
-                    page.prefs.width = Number(size[0]); page.prefs.height = Number(size[1]); page.prefs.save()
-                }
-            }
-        }
-        SettingRow {
-            title: "帧率"
-            Option {
-                readonly property var presets: [30, 60, 90, 120, 144]
-                model: presets.includes(page.prefs.fps) ? presets : presets.concat([page.prefs.fps])
-                currentIndex: model.indexOf(page.prefs.fps)
-                onActivated: page.setPref("fps", Number(currentText))
-            }
-        }
-        SettingRow {
-            title: "视频码率（Kbps）"
-            SpinBox { editable: true; from: 500; to: Math.max(500000, page.prefs.bitrateKbps); stepSize: 500; value: page.prefs.bitrateKbps; onValueModified: page.setPref("bitrateKbps", value) }
+        Label {
+            Layout.fillWidth: true; Layout.leftMargin: 3; Layout.bottomMargin: 6
+            font.pixelSize: 14; color: theme.textSecondary; wrapMode: Text.Wrap
+            text: !page.prefs.streamingMenuEnabled ? "开启下方的串流菜单，即可在连接时调整画质和帧率。" :
+                  ("串流时" + (page.prefs.showMenuTab ? "点左侧悬浮按钮或" : "") +
+                   "按 " + page.prefs.menuShortcut + "，可调整分辨率、帧率和码率，查看连接信息。")
         }
         SettingRow {
             title: "声道"
@@ -133,7 +135,7 @@ ScrollView {
                 onActivated: page.setPref("captureSysKeysMode", currentIndex)
             }
         }
-        Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: theme.textSecondary; text: "指针锁定时可按 " + page.prefs.menuShortcut + " 打开菜单。画面设置在下次串流时生效。" }
+        Label { Layout.topMargin: 8; Layout.bottomMargin: 8; Layout.fillWidth: true; wrapMode: Text.Wrap; color: theme.textSecondary; text: "指针锁定时可按 " + page.prefs.menuShortcut + " 打开菜单。画面设置在下次串流时生效。" }
         BrandButton { label: page.advanced ? "收起高级选项" : "展开高级选项"; onClicked: page.advanced = !page.advanced }
         ColumnLayout {
             visible: page.advanced

@@ -1,6 +1,6 @@
 ﻿param(
     [Parameter(Mandatory=$true)][string]$Root,
-    [ValidateSet('start','stop','restart','save','password','firewall','ipv6')][string]$Action,
+    [ValidateSet('start','stop','restart','save','password','firewall','ipv6','shutdown')][string]$Action,
     [ValidateSet('sunshine','tunnel','all')][string]$Component,
     [string]$Bind6='off',
     [ValidateRange(1,65535)][int]$TcpPort=14738,
@@ -193,6 +193,19 @@ try {
         'password' {
             $code = Update-TunnelPassword
             if ($code) { exit [int]$code }
+        }
+        'shutdown' {
+            if ($Component -ne 'all') { throw 'Shutdown requires all components' }
+            $failed = $false
+            foreach ($item in @('mslink.exe', 'sunshine\sunshine.exe')) {
+                $name = [IO.Path]::GetFileName($item)
+                try { Stop-ManagedProcess @(Get-ManagedProcess $name $item) }
+                catch { $failed = $true }
+            }
+            if ($failed -or @(Get-ManagedProcess 'mslink.exe' 'mslink.exe').Count -or
+                @(Get-ManagedProcess 'sunshine.exe' 'sunshine\sunshine.exe').Count) {
+                throw 'Unable to confirm service shutdown'
+            }
         }
         'ipv6' { Set-IPv6Listener }
         'save' { Save-PortsAndTimeout }

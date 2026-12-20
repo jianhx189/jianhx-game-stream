@@ -503,6 +503,7 @@ macx {
     }
 }
 VERSION = "$$cat(version.txt)"
+VERSION = $$section(VERSION, -, 0, 0)
 DEFINES += VERSION_STR=\\\"$$cat(version.txt)\\\"
 # MiniStream：mslink.ini 口令的 DPAPI 加解密（crypt32 只在 win32 链接；其它平台走降级桩）
 SOURCES += mslinkcredentials.cpp

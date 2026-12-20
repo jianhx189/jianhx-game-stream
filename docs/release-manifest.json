@@ -1,23 +1,23 @@
 {
   "product": "MiniStream",
-  "version": "2.3.5",
+  "version": "2.3.7",
   "channel": "stable",
-  "created_utc": "2026-12-12T03:53:01.997015+00:00",
+  "created_utc": "2026-12-20T15:21:32.530879+00:00",
   "files": [
     {
       "name": "MiniStream-Client-Setup.exe",
-      "size": 49465833,
-      "sha256": "fdad7def0cf689707ec0efa1981bef8e89dea03435722e0944873d6f358249e3"
+      "size": 49860370,
+      "sha256": "c5a6d43305abaae81feefab5fa5eb8fabce283efbc3098544eb142ea3c573f07"
     },
     {
       "name": "MiniStream-Host-Setup.exe",
-      "size": 65304448,
-      "sha256": "01e7c045c4fb28d44f676c728b11dcde71fe8dcc877888131096d91f3aaeb1db"
+      "size": 65559327,
+      "sha256": "d3d7ca3c0ac7490f5bbad3bac57e328d0bdfccc381e13b75a92f64a1a16d2f8a"
     },
     {
-      "name": "MiniStream-2.3.5-Source.zip",
-      "size": 3180366,
-      "sha256": "89d18338cead232e6c8c27352aa778bbe6738daaa8d9fa19b680faa9d046a36d"
+      "name": "MiniStream-2.3.7-Source.zip",
+      "size": 4249117,
+      "sha256": "25c404a8998a508e23a82ad1e9ac9b0b2b5d136d01bf901ecf08b4b014369cd1"
     }
   ],
   "sources": {
@@ -37,22 +37,20 @@
   },
   "compiler": "MSVC 14.44 x64 / Qt 6.9.3 / Inno Setup 6",
   "verification": {
-    "version": "2.3.5",
+    "version": "2.3.7",
     "passed": true,
     "scope": [
-      "Windows x64 release builds",
-      "IPv4 external TCP and UDP checks while FlClash active",
-      "STUN and pinned HTTPS",
-      "UPnP simulated router regression and live IPv4 mapping via test.3 module",
-      "IPv6 loopback TCP/UDP tunnel, authenticated probe and wrong-key rejection",
-      "IPv6 invitation rejection and dual-stack selection UI",
-      "host setup and rollback",
-      "browser invitation validation"
+      "Windows x64 release builds and version resources",
+      "Light and dark Qt previews, isolated installer UI fixtures",
+      "Isolated Session and StreamSegue quality flow, Esc, F12, settings saved only on rendered frame",
+      "Core CTest 7/7",
+      "IPv4 and IPv6 loopback TCP/UDP, negative paths, simulated NAT-PMP gateway and route selection",
+      "Browser invitation handoff for six route combinations"
     ]
   },
   "limits": [
-    "Public IPv6 across separate networks and extended gameplay unverified",
-    "Requires IPv6 inbound access; no coordinated NAT punching",
+    "Two-machine gameplay quality switching, public IPv6 across separate networks, physical NAT-PMP gateway and clean VM installation unverified",
+    "No coordinated UDP hole punching",
     "Media is not encrypted"
   ],
   "package_input_files": {
@@ -149,8 +147,8 @@
       },
       {
         "path": "MiniStream.exe",
-        "size": 3304960,
-        "sha256": "412433279f65fee1338c376a2a6659a5f4b6f6983e59611faae1a749f7404f2a"
+        "size": 3916800,
+        "sha256": "63c3ec157a5d56618e213962fa96d84168cfc2e9d0f010f499a9762127a996ec"
       },
       {
         "path": "ministream.ico",
@@ -1801,8 +1799,8 @@
     "host": [
       {
         "path": "_internal/gui-action.ps1",
-        "size": 10219,
-        "sha256": "f925e534655496bf36f6e3dd39b64f7d07cfe402372768fd2dcd5d58cad4cefd"
+        "size": 10880,
+        "sha256": "0a15dff0f0a251f96d79a82a792f0bca3cf5348158f0e35db91038168859267b"
       },
       {
         "path": "_internal/host-health.ps1",
@@ -1841,8 +1839,8 @@
       },
       {
         "path": "console/_internal/gui-action.ps1",
-        "size": 8592,
-        "sha256": "b96bf97e4af60f5ef3a2e05d6ae9dab60c67ff58f407e5f426587e8284fcb771"
+        "size": 10880,
+        "sha256": "0a15dff0f0a251f96d79a82a792f0bca3cf5348158f0e35db91038168859267b"
       },
       {
         "path": "console/concrt140.dll",
@@ -1901,8 +1899,8 @@
       },
       {
         "path": "console/MiniStreamHost.exe",
-        "size": 472576,
-        "sha256": "ef60a68f7a60d501354656ed56b908de34af51b766540fe03adcf8b89a6cb93f"
+        "size": 720896,
+        "sha256": "b586b5a806ecd0f7b10829b71acda8fa02862ca8a9e26cc26a84912bbc527024"
       },
       {
         "path": "console/msvcp140.dll",
@@ -2016,8 +2014,8 @@
       },
       {
         "path": "mslink.exe",
-        "size": 186368,
-        "sha256": "f7f8bce39a085f089266c523eda171ddad86285f6c7c508f7854b2ab91b2eee8"
+        "size": 186880,
+        "sha256": "3125332ad01781e5f07a81ce994ab65631a7c8f994d48e06ced79c09ce940346"
       },
       {
         "path": "sunshine/assets/apps.json",

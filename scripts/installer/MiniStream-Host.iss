@@ -8,13 +8,18 @@
 [Setup]
 AppId={{7F2A1C4E-9B3D-4E6A-A1F2-5A1B2C3D4E01}
 AppName=MiniStream 被控端
-AppVersion=2.3.5
-VersionInfoVersion=2.3.5.0
+AppVersion=2.3.7
+VersionInfoVersion=2.3.7.0
 AppPublisher=jianhx2026
 AppCopyright=Powered by jianhx2026
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-DisableWelcomePage=no
+DisableWelcomePage=yes
+DisableReadyPage=yes
+DisableFinishedPage=no
+DisableProgramGroupPage=yes
+DefaultGroupName=MiniStream
+SetupIconFile=ministream.ico
 DefaultDirName={code:GetHostInstallDir}
 DisableDirPage=no
 PrivilegesRequired=admin
@@ -27,6 +32,8 @@ UninstallDisplayName=MiniStream 被控端
 SetupLogging=yes
 
 [Files]
+Source: "host.bmp"; Flags: dontcopy
+Source: "host-dark.bmp"; Flags: dontcopy
 ; 整个被控端先解到 {tmp}\mspkg，再由 install.ps1 复制到安装目录
 Source: "{#HostSourceDir}\*"; DestDir: "{tmp}\mspkg"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.log,*.dmp,*.pdb,*.obj,mslink-status.json,mslink-status.jsonl,mslink-status.jsonl.previous,sunshine\config\*,mslink-host.ini,_internal\*.log"
 
@@ -128,6 +135,11 @@ begin
       PortPage.Edits[1].Enabled := False;
       PortPage.Edits[2].Enabled := False;
       PortPage.SubCaptionLabel.Caption := '检测到已有配置：升级保留原端口和口令。之后可在控制台调整。';
+    end else if not PortPage.Edits[0].Enabled then begin
+      PortPage.Values[0] := '14738';
+      PortPage.Values[1] := '14739';
+      PortPage.Values[2] := RandPwd(20);
+      for I := 0 to 2 do PortPage.Edits[I].Enabled := True;
     end;
   end;
   if CurPageID = PortPage.ID then begin
@@ -253,19 +265,6 @@ begin
   DeleteFile(ExpandConstant('{app}\配置指南.lnk'));
   DeleteFile(ExpandConstant('{app}\配置指南.html'));
   DeleteFile(ExpandConstant('{app}\mslink-host.ini.backup'));
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  if CurPageID <> wpFinished then exit;
-  if InstallOk then
-    WizardForm.FinishedLabel.Caption :=
-      'MiniStream 被控端安装完成。' + #13#10 + #13#10 +
-      '下一步：打开被控端控制台 → 连接设置 → 选择局域网或 FRP → 复制连接信息。' + #13#10 +
-      '再到另一台电脑打开主控端，填写信息并完成配对。' + #13#10 + #13#10 +
-      '服务状态和 Windows 防火墙可以在「服务与诊断」中一键自检。'
-  else
-    WizardForm.FinishedLabel.Caption := '安装未完全成功，请查看安装目录下的 install.log。';
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

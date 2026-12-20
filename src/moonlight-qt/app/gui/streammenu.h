@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QVariantMap>
 
 class Session;
 
@@ -41,7 +42,8 @@ public:
     void setAbsoluteMouseMode(bool absolute);
 
     // ---- 菜单开关 ----
-    Q_INVOKABLE QString connectionStatus() const;
+    Q_INVOKABLE QVariantMap snapshot() const;
+    Q_INVOKABLE bool applyQuality(int width, int height, int fps, int kbps);
     Q_INVOKABLE void openMenu();
     Q_INVOKABLE void closeMenu();
     Q_INVOKABLE void toggleMenu();

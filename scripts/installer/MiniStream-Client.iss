@@ -8,13 +8,18 @@
 [Setup]
 AppId={{3C8E5A2B-1D4F-4B7C-9E2A-6D8F0A1B2C02}
 AppName=MiniStream 主控端
-AppVersion=2.3.5
-VersionInfoVersion=2.3.5.0
+AppVersion=2.3.7
+VersionInfoVersion=2.3.7.0
 AppPublisher=jianhx2026
 AppCopyright=Powered by jianhx2026
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-DisableWelcomePage=no
+DisableWelcomePage=yes
+DisableReadyPage=yes
+DisableFinishedPage=no
+DisableProgramGroupPage=yes
+DefaultGroupName=MiniStream
+SetupIconFile=ministream.ico
 DefaultDirName={autopf}\MiniStream
 DisableDirPage=no
 PrivilegesRequired=admin
@@ -27,6 +32,8 @@ UninstallDisplayName=MiniStream 主控端
 SetupLogging=yes
 
 [Files]
+Source: "client.bmp"; Flags: dontcopy
+Source: "client-dark.bmp"; Flags: dontcopy
 Source: "{#ClientSourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "Moonlight.exe,*.log,*.dmp,*.pdb,*.obj,mslink-status.json,mslink-status.jsonl,mslink-status.jsonl.previous,mslink.ini,_launcher\*.log"
 
 [Registry]
@@ -40,6 +47,9 @@ Name: "{commondesktop}\MiniStream 主控端"; Filename: "{app}\MiniStream.exe"; 
 
 Name: "{group}\MiniStream 主控端"; Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"
 
+[Run]
+Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"; Description: "打开 MiniStream 主控端"; Flags: nowait postinstall skipifsilent runasoriginaluser
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 
@@ -49,8 +59,8 @@ Type: filesandordirs; Name: "{app}"
 
 [Code]
 function InitializeSetup: Boolean;
-var Installed, VersionPart, RegPath: String;
-    Suffix: Integer;
+var Installed, VersionPart, RegPath, Incoming: String;
+    Suffix, IncomingSuffix: Integer;
     Previous, Candidate: Int64;
 begin
   Result := True;
@@ -60,11 +70,12 @@ begin
   VersionPart := Installed;
   Suffix := Pos('-', VersionPart);
   if Suffix > 0 then VersionPart := Copy(VersionPart, 1, Suffix - 1);
-  if not StrToVersion(VersionPart, Previous) or not StrToVersion('{#SetupSetting("AppVersion")}', Candidate) then exit;
-  if (ComparePackedVersion(Previous, Candidate) < 0) or ((Previous = Candidate) and (Suffix > 0)) then
-    Result := SuppressibleMsgBox('发现旧版 MiniStream 主控端 ' + Installed + '。' + #13#10 +
-      '是否更新到 {#SetupSetting("AppVersion")}？已有连接配置将保留。', mbConfirmation, MB_YESNO, IDYES) = IDYES
-  else if ComparePackedVersion(Previous, Candidate) > 0 then begin
+  Incoming := '{#SetupSetting("AppVersion")}';
+  IncomingSuffix := Pos('-', Incoming);
+  if IncomingSuffix > 0 then Incoming := Copy(Incoming, 1, IncomingSuffix - 1);
+  if not StrToVersion(VersionPart, Previous) or not StrToVersion(Incoming, Candidate) then exit;
+  if (ComparePackedVersion(Previous, Candidate) > 0) or
+    ((ComparePackedVersion(Previous, Candidate) = 0) and (IncomingSuffix > 0) and (Suffix = 0)) then begin
     SuppressibleMsgBox('已安装更新的主控端 ' + Installed + '。请使用对应版本或更新的安装包。', mbInformation, MB_OK, IDOK);
     Result := False;
   end;

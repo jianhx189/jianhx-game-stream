@@ -684,16 +684,54 @@ bool MslinkTunnel::hasDeviceRoute(const QString& endpoint) const {
            (configured() && endpoint == m_listen);
 }
 
-void MslinkTunnel::checkIPv6(const QVariantMap& invitation) {
-    const QString ip = invitation.value("ip6", invitation.value("ip")).toString();
-    const int tcp = invitation.value("tcp").toInt(), udp = invitation.value("udp").toInt();
-    const auto key = invitation.value("key").toString().toLatin1();
-    if (!publicV6(ip) || key.size() < 12 || tcp < 1 || tcp > 65535 || udp < 1 || udp > 65535) {
-        emit ipv6Checked(false,false);
-        return;
+QVariantMap MslinkTunnel::savedPaths(const QString& endpoint) const {
+    return invitationPaths(QSettings().value(routeKey(endpoint)).toMap().value("paths").toMap());
+}
+
+void MslinkTunnel::cancelPathChecks() {
+    if (!m_pathChecks) return;
+    m_pathChecks->deleteLater();
+    m_pathChecks = nullptr;
+}
+
+void MslinkTunnel::checkPaths(const QVariantMap& invitation, const QString& endpoint) {
+    cancelPathChecks();
+    auto *batch = m_pathChecks = new QObject(this);
+    auto key = invitation.value("key").toString().toLatin1();
+    if (!endpoint.isEmpty()) {
+        const auto saved = QSettings().value(routeKey(endpoint)).toMap();
+        QString password, error;
+        if (invitationPaths(saved.value("paths").toMap()) != invitation ||
+            !MslinkCredentials::decodeSecret(saved.value("secret").toString(), &password, &error)) {
+            const QVariantMap failed{{"ready",false},{"credentialError",true}};
+            if (invitation.value("route") != "public-ipv6") emit pathChecked(false,failed);
+            if (m_pathChecks==batch && !invitationPath(invitation,true).isEmpty()) emit pathChecked(true,failed);
+            return;
+        }
+        key = password.toLatin1();
     }
-    checkV6Peer(this,QHostAddress(ip),quint16(tcp),quint16(udp),key,
-                [this](bool okTcp,bool okUdp) { emit ipv6Checked(okTcp,okUdp); });
+    const auto check = [this,batch,key](bool ipv6, const QVariantMap& route, bool testUdp) {
+        if (m_pathChecks != batch) return;
+        const auto ip = route.value("ip").toString();
+        const int tcp = route.value("tcp").toInt(), udp = route.value("udp").toInt();
+        const auto report = [this,batch,ipv6](QVariantMap result) {
+            if (m_pathChecks == batch) emit pathChecked(ipv6,result);
+        };
+        if (key.size()<12 || tcp<1 || tcp>65535 || udp<1 || udp>65535 ||
+            !(ipv6 ? publicV6(ip) : publicV4(QHostAddress(ip)))) {
+            report({{"ready",false},{"invalid",true}});
+            return;
+        }
+        if (tunnelUp() && m_server == ip && tcp == m_tcpPort && udp == m_udpPort && key == m_password.toLatin1()) {
+            report({{"ready",true},{"connected",true},{"udpOk",udpDirectOk()}});
+            return;
+        }
+        checkPeerPath(batch,QHostAddress(ip),quint16(tcp),quint16(udp),key,testUdp,report);
+    };
+    for (const bool ipv6 : {false,true}) {
+        const auto path = invitationPath(invitation,ipv6);
+        if (!path.isEmpty()) check(ipv6,path,ipv6 || invitation.value("probe").toInt()==1);
+    }
 }
 
 bool MslinkTunnel::matchesInvitation(const QVariantMap& invitation) const {
@@ -712,8 +750,11 @@ QString MslinkTunnel::connectInvitation(const QVariantMap& invitation) {
     QString endpoint;
     for (const auto& key : settings.childKeys()) {
         const auto route = settings.value(key).toMap();
-        if (route.value("ip") == address && route.value("tcp").toInt() == tcp &&
-            route.value("udp").toInt() == udp) {
+        const auto matches = [&](const QVariantMap &path) {
+            return path.value("ip") == address && path.value("tcp").toInt() == tcp && path.value("udp").toInt() == udp;
+        };
+        const auto paths = route.value("paths").toMap();
+        if (matches(route) || matches(invitationPath(paths,false)) || matches(invitationPath(paths,true))) {
             endpoint = key;
             break;
         }
@@ -733,36 +774,50 @@ QString MslinkTunnel::connectInvitation(const QVariantMap& invitation) {
     return startRoute(address, tcp, udp, password, endpoint, false);
 }
 
-QString MslinkTunnel::connectDevice(const QString& endpoint) {
+QString MslinkTunnel::connectDevice(const QString& endpoint, int family) {
     const auto route = QSettings().value(routeKey(endpoint)).toMap();
-    if (route.isEmpty() && endpoint == m_listen && configured())
+    if (!family && route.isEmpty() && endpoint == m_listen && configured())
         return startRoute(m_server, m_tcpPort, m_udpPort, m_password, m_listen, false);
     QString error;
     QString password;
     if (!MslinkCredentials::decodeSecret(route.value("secret").toString(), &password, &error) || password.isEmpty()) return QStringLiteral("无法读取此设备的连接口令，请重新导入邀请。");
-    return startRoute(route.value("ip").toString(), route.value("tcp").toInt(),
-                      route.value("udp").toInt(), password, endpoint, false);
+    const auto path = family ? invitationPath(route.value("paths").toMap(),family==6) : route;
+    if (path.isEmpty()) return QStringLiteral("这条线路已失效，请重新导入邀请。");
+    return startRoute(path.value("ip").toString(), path.value("tcp").toInt(),
+                      path.value("udp").toInt(), password, endpoint, false);
 }
 
 QString MslinkTunnel::expectedDevice() const {
     return QSettings().value(routeKey(m_listen)).toMap().value("id").toString();
 }
 
-QString MslinkTunnel::rememberDevice(const QString& deviceId) {
+QString MslinkTunnel::rememberDevice(const QString& deviceId, const QVariantMap& offered) {
     QString cipher, error;
     if (!MslinkCredentials::encodeSecret(m_password, &cipher, &error)) return error;
     QSettings settings;
-    settings.setValue(routeKey(m_listen), QVariantMap{{"ip", m_server}, {"tcp", m_tcpPort},
-                      {"udp", m_udpPort}, {"secret", cipher}, {"id", deviceId}});
+    const auto previous = settings.value(routeKey(m_listen)).toMap();
+    QVariantMap route{{"ip", m_server}, {"tcp", m_tcpPort}, {"udp", m_udpPort}, {"secret", cipher}, {"id", deviceId}};
+    const auto paths = invitationPaths(!offered.isEmpty() ? offered :
+        (previous.value("id")==deviceId ? previous.value("paths").toMap() : QVariantMap{}));
+    for (const bool ipv6 : {false,true}) {
+        const auto path = invitationPath(paths,ipv6);
+        if (path.value("ip")==m_server && path.value("tcp").toInt()==m_tcpPort && path.value("udp").toInt()==m_udpPort)
+            route.insert("paths",paths);
+    }
+    settings.setValue(routeKey(m_listen), route);
     settings.sync();
     if (settings.status() != QSettings::NoError)
         return QStringLiteral("无法保存此设备的连接配置。");
+    ++m_routesRevision;
+    emit routesChanged();
     if (!persistConfig()) return m_lastError;
     return {};
 }
 
 void MslinkTunnel::forgetDevice(const QString& endpoint) {
     QSettings().remove(routeKey(endpoint));
+    ++m_routesRevision;
+    emit routesChanged();
     if (endpoint == m_listen && configured()) {
         disconnectTunnel();
         if (QFile::exists(iniPath()) && !QFile::remove(iniPath())) {

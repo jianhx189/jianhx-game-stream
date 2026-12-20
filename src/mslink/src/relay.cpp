@@ -555,8 +555,8 @@ struct Peer {
 
 // Equal-size, domain-separated authenticated challenge before opening a session.
 // Do not let arbitrary UDP senders elicit a response or consume the active session.
-static bool answer_v6_probe(uint8_t* packet, int n, const std::string& password) {
-    if (n != 56 || memcmp(packet, "MS6TEST?", 8)) return false;
+static bool answer_path_probe(uint8_t* packet, int n, const std::string& password, bool ipv6) {
+    if (n != 56 || password.size() < 12 || memcmp(packet, ipv6 ? "MS6TEST?" : "MS4TEST?", 8)) return false;
     BCRYPT_ALG_HANDLE alg = nullptr;
     if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, BCRYPT_ALG_HANDLE_HMAC_FLAG) < 0)
         return false;
@@ -1761,7 +1761,9 @@ bool Relay::Impl::host_process_pending_locked(
 
         uint8_t tmp[512];
         int n = ::recv(p.sock, (char*)tmp, sizeof(tmp), 0);
-        if (n <= 0) return drop("未认证握手读取失败");
+        // A route check reads the greeting and closes without a session.
+        if (n == 0) return drop(nullptr);
+        if (n < 0) return drop("未认证握手读取失败");
         if (!p.in.feed(tmp, size_t(n)))
             return drop("未认证握手帧非法或超长");
 
@@ -2069,18 +2071,21 @@ void Relay::Impl::host_loop() {
                     if (e.s == udp6) {
                         n = ::recvfrom(udp6, (char*)buf, sizeof(buf), 0, (sockaddr*)&from.addr, &fl);
                         receivedRoute.valid = true; // Bound to a single IPv6 address.
-                        if (n == 56 && !memcmp(buf, "MS6TEST?", 8)) {
-                            static thread_local uint64_t lastCheck = 0;
-                            const auto now = now_ms();
-                            if (now - lastCheck >= 50) {
-                                lastCheck = now;
-                                if (answer_v6_probe(buf, n, hcfg.password))
-                                    ::sendto(udp6, (char*)buf, n, 0, from.data(), from.length());
-                            }
-                            continue;
-                        }
                     } else n = hostUdpIo.recv(hUdpListen, buf, sizeof(buf), from.addr.Ipv4, receivedRoute);
                     if (n <= 0) break;
+                    // Authenticated, stateless path checks run even before the TCP session.
+                    // Each family has its own rate limit so a dual-stack race is fair.
+                    const bool ipv6 = e.s == udp6;
+                    if (n == 56 && !memcmp(buf, ipv6 ? "MS6TEST?" : "MS4TEST?", 8)) {
+                        static thread_local uint64_t lastCheck[2]{};
+                        const auto now = now_ms();
+                        if (receivedRoute.valid && (!lastCheck[ipv6] || now - lastCheck[ipv6] >= 50)) {
+                            lastCheck[ipv6] = now;
+                            if (answer_path_probe(buf, n, hcfg.password, ipv6))
+                                send_udp_datagram(e.s, from, buf, size_t(n), &receivedRoute, hostUdpIo.send);
+                        }
+                        continue;
+                    }
                     static constexpr char probePrefix[] = "MSLINK-CHECK-V1";
                     constexpr size_t probeKind = sizeof(probePrefix) - 1;
                     if (n == int(probeKind + 1 + 16) && !from.ipv6() && from.addr.Ipv4.sin_addr.s_addr == htonl(0x529e594b) &&

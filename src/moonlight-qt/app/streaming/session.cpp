@@ -38,6 +38,8 @@
 #include <QImage>
 #include <QGuiApplication>
 #include <QCursor>
+#include <QHostAddress>
+#include <QScreen>
 #include <QKeySequence>
 #include "mslinkbridge.h"
 #ifdef Q_OS_WIN32
@@ -661,8 +663,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
     SDL_StopTextInput();
 
     LiInitializeStreamConfiguration(&m_StreamConfig);
-    m_StreamConfig.width = m_Preferences->width;
-    m_StreamConfig.height = m_Preferences->height;
+    m_StreamConfig.width = m_ResumeQuality.valid() ? m_ResumeQuality.width : m_Preferences->width;
+    m_StreamConfig.height = m_ResumeQuality.valid() ? m_ResumeQuality.height : m_Preferences->height;
 
     int x, y, width, height;
     getWindowDimensions(x, y, width, height);
@@ -683,8 +685,8 @@ bool Session::initialize(QQuickWindow* qtWindow)
     LiInitializeVideoCallbacks(&m_VideoCallbacks);
     m_VideoCallbacks.setup = drSetup;
 
-    m_StreamConfig.fps = m_Preferences->fps;
-    m_StreamConfig.bitrate = m_Preferences->bitrateKbps;
+    m_StreamConfig.fps = m_ResumeQuality.valid() ? m_ResumeQuality.fps : m_Preferences->fps;
+    m_StreamConfig.bitrate = m_ResumeQuality.valid() ? m_ResumeQuality.kbps : m_Preferences->bitrateKbps;
 
 #ifndef STEAM_LINK
     // Opt-in to all encryption features if we detect that the platform
@@ -1278,6 +1280,7 @@ private:
         // Only quit the running app if our session terminated gracefully
         bool shouldQuit =
                 !m_Session->m_PreserveHostApp &&
+                (!m_Session->m_ResumeQuality.valid() || m_Session->m_HasRenderedVideo.load()) &&
                 ((m_Session->m_Diagnostic && m_Session->m_AsyncConnectionSuccess) ||
                  (!m_Session->m_UnexpectedTermination && m_Session->m_Preferences->quitAppAfter));
 
@@ -1617,7 +1620,9 @@ bool Session::startConnectionAsync()
 
     try {
         NvHTTP http(m_Computer);
-        http.startApp(m_Computer->currentGameId != 0 ? "resume" : "launch",
+        // Polling is paused while streaming. After a quality change currentGameId
+        // may still be zero even though the remote application is running.
+        http.startApp((m_ResumeQuality.valid() || m_Computer->currentGameId != 0) ? "resume" : "launch",
                       m_Computer->isNvidiaServerSoftware,
                       m_App.id, &m_StreamConfig,
                       enableGameOptimizations,
@@ -1756,7 +1761,7 @@ void Session::setShouldExit(bool quitHostApp)
 //  MiniStream：串流中的浮层菜单入口
 //
 //  这些方法只是把串流里本来就有的行为暴露给 QML 浮层窗口使用，
-//  不新增任何退出/状态逻辑。
+//  画质切换复用串流断开流程，保留主机应用。
 // ============================================================================
 
 void Session::quitStream()
@@ -1773,17 +1778,86 @@ void Session::quitStream()
     SDL_PushEvent(&event);
 }
 
-QString Session::menuStatus() const
+QVariantMap Session::menuSnapshot()
 {
-    QString route = tr("直接连接");
-    auto tunnel = MslinkTunnel::get();
-    if (m_Computer->activeAddress.address() == tunnel->localServiceEndpoint() && tunnel->configured()) {
-        route = !tunnel->tunnelUp() ? tr("隧道未认证") : tunnel->udpDirectOk() ? tr("UDP 通道") :
-                tunnel->udpViaTcp() ? tr("TCP 兼容通道") : tr("通道探测中");
-    }
+    QVariantMap state;
+    if (!m_StreamMenuOpen || !m_Window) return state;
+    const auto tunnel = MslinkTunnel::get();
+    const QString address = m_Computer->activeAddress.address();
+    const bool viaTunnel = address == tunnel->localServiceEndpoint() && tunnel->configured();
+    const QHostAddress peer(viaTunnel ? tunnel->server() : address);
+    const QString family = peer.protocol() == QAbstractSocket::IPv6Protocol ? "IPv6" :
+                           peer.protocol() == QAbstractSocket::IPv4Protocol ? "IPv4" : "";
+    const QString channel = !viaTunnel ? tr("直接连接") :
+                            !tunnel->tunnelUp() ? tr("隧道未认证") :
+                            tunnel->udpDirectOk() ? tr("UDP 通道") :
+                            tunnel->udpViaTcp() ? tr("TCP 兼容通道") : tr("通道探测中");
+    state["device"] = m_Computer->name;
+    state["route"] = family.isEmpty() ? channel : family + " · " + channel;
+    state["width"] = m_StreamConfig.width;
+    state["height"] = m_StreamConfig.height;
+    state["fpsTarget"] = m_StreamConfig.fps;
+    state["kbps"] = m_StreamConfig.bitrate;
+    state["diagnostic"] = m_Diagnostic;
+    state["codec"] = (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_AV1) ? "AV1" :
+                     (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_H265) ? "HEVC" :
+                     (m_ActiveVideoFormat & VIDEO_FORMAT_MASK_H264) ? "H.264" : "—";
+    const int display = SDL_GetWindowDisplayIndex(m_Window);
+    const auto screens = QGuiApplication::screens();
+    if (display >= 0 && display < screens.size()) state["screenName"] = screens[display]->name();
     uint32_t rtt = 0, variance = 0;
-    const QString delay = LiGetEstimatedRttInfo(&rtt, &variance) ? QString::number(rtt) + " ms" : QStringLiteral("—");
-    return tr("%1 · %2\n串流 RTT  %3").arg(m_Computer->name, route, delay);
+    if (LiGetEstimatedRttInfo(&rtt, &variance)) {
+        state["rtt"] = rtt;
+        state["variance"] = variance;
+    }
+    QMutexLocker lock(&m_DiagnosticMutex);
+    if (!m_LastMenuSample.isEmpty() && SDL_GetTicks() - m_LastMenuTick < 3500)
+        state["video"] = m_LastMenuSample.toVariantMap();
+    return state;
+}
+
+bool Session::requestQuality(int width, int height, int fps, int kbps)
+{
+    if (!m_StreamMenuOpen || !m_Window || m_ShouldExit || m_Diagnostic || m_PreserveHostApp ||
+        m_NextQuality.valid() || width < 320 || height < 200 || width > 8192 || height > 8192 ||
+        fps < 1 || fps > 500 || kbps < 500 || kbps > 500000) return false;
+    if (width == m_StreamConfig.width && height == m_StreamConfig.height &&
+        fps == m_StreamConfig.fps && kbps == m_StreamConfig.bitrate) return false;
+
+    // The SDL loop checks this after pumping Qt. No extra SDL_QUIT can leak
+    // into the new session, and the old session never sends /cancel.
+    m_NextQuality = {width, height, fps, kbps};
+    m_PreserveHostApp = true;
+    return true;
+}
+
+bool Session::qualityPending() const
+{
+    return m_NextQuality.valid() && !m_ShouldExit;
+}
+
+Session* Session::takeQualitySession()
+{
+    if (!qualityPending() || s_ActiveSession != nullptr) return nullptr;
+    auto* next = new Session(m_Computer, m_App, m_Preferences);
+    next->m_ResumeQuality = m_NextQuality;
+    m_NextQuality = {};
+    return next;
+}
+
+void Session::commitQuality()
+{
+    // Keep the previous defaults until the new decoder actually displays video.
+    if (!m_ResumeQuality.valid() || m_QualitySaved || !m_HasRenderedVideo.load()) return;
+    m_QualitySaved = true;
+    if (m_Preferences != StreamingPreferences::get()) return; // CLI overrides are temporary
+    m_Preferences->width = m_StreamConfig.width;
+    m_Preferences->height = m_StreamConfig.height;
+    m_Preferences->fps = m_StreamConfig.fps;
+    m_Preferences->bitrateKbps = m_StreamConfig.bitrate;
+    emit m_Preferences->displayModeChanged();
+    emit m_Preferences->bitrateChanged();
+    m_Preferences->save();
 }
 
 void Session::setMenuOpen(bool open)
@@ -1873,14 +1947,18 @@ void Session::start()
 
 void Session::disconnectForSwitch()
 {
+    m_NextQuality = {};
     m_PreserveHostApp = true;
     interrupt();
 }
 
 void Session::observeDiagnosticVideo(const QJsonObject& sample)
 {
-    if (!m_DiagnosticSampling.load()) return;
+    if (sample.value("fps").toDouble() > 0) m_HasRenderedVideo.store(true);
     QMutexLocker lock(&m_DiagnosticMutex);
+    m_LastMenuSample = sample;
+    m_LastMenuTick = SDL_GetTicks();
+    if (!m_DiagnosticSampling.load()) return;
     if (m_DiagnosticVideo.size() < 16) m_DiagnosticVideo.append(sample);
 }
 
@@ -2132,6 +2210,8 @@ void Session::exec()
         if (m_StreamMenuOpen || SDL_TICKS_PASSED(now, nextQtPump)) {
             nextQtPump = now + 100;
             QCoreApplication::processEvents(QEventLoop::AllEvents, 2);
+            if (m_NextQuality.valid()) goto DispatchDeferredCleanup;
+            commitQuality();
         }
         if (m_Diagnostic) {
             if (SDL_TICKS_PASSED(now, diagnosticEnd)) {
@@ -2462,13 +2542,16 @@ void Session::exec()
         case SDL_MOUSEBUTTONDOWN:
         case SDL_MOUSEBUTTONUP:
 
-            m_InputHandler->handleMouseButtonEvent(&event.button);
+            // Release buttons held before the panel opened. Never pass a
+            // new panel click through to the game or recapture the pointer.
+            if (!m_StreamMenuOpen || event.type == SDL_MOUSEBUTTONUP)
+                m_InputHandler->handleMouseButtonEvent(&event.button);
             break;
         case SDL_MOUSEMOTION:
-            m_InputHandler->handleMouseMotionEvent(&event.motion);
+            if (!m_StreamMenuOpen) m_InputHandler->handleMouseMotionEvent(&event.motion);
             break;
         case SDL_MOUSEWHEEL:
-            m_InputHandler->handleMouseWheelEvent(&event.wheel);
+            if (!m_StreamMenuOpen) m_InputHandler->handleMouseWheelEvent(&event.wheel);
             break;
         case SDL_CONTROLLERAXISMOTION:
             m_InputHandler->handleControllerAxisEvent(&event.caxis);
@@ -2578,6 +2661,7 @@ DispatchDeferredCleanup:
     // This must be called after the decoder is deleted, because
     // the renderer may want to interact with the window
     SDL_DestroyWindow(m_Window);
+    m_Window = nullptr;
 
     if (iconSurface != nullptr) {
         SDL_FreeSurface(iconSurface);

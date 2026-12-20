@@ -11,9 +11,12 @@
         <file>res/no_app_image.png</file>
         <file>res/settings.svg</file>
         <file>res/arrow_left.svg</file>
+        <file>res/chevron.svg</file>
         <file>res/refresh.svg</file>
         <file>res/plus.svg</file>
         <file>res/brand.svg</file>
+        <file>res/stream.png</file>
+        <file>res/display.png</file>
         <file>res/devices.svg</file>
         <file>res/network.svg</file>
         <file>res/sliders.svg</file>
