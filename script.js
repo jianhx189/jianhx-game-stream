@@ -270,6 +270,30 @@
       } catch { window.prompt(tr('复制 SHA-256 校验值','Copy the SHA-256 checksum'),hash) }
     });
   }
+  const film=$('#film');
+  if (film && typeof film.showModal==='function') {
+    const video=$('video',film), fallback=$('a',film);
+    let trigger;
+    for (const link of $$('[data-film]')) link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+      event.preventDefault();
+      trigger=link;
+      fallback.hidden=true;
+      film.showModal();
+      video.poster='assets/film-poster.jpg';
+      video.src=link.href;
+      video.play().catch(()=>{ /* Native controls remain available. */ });
+    });
+    video.addEventListener('error',()=>{if(film.open)fallback.hidden=false});
+    $('button',film).addEventListener('click',()=>film.close());
+    film.addEventListener('click',e=>{if(e.target===film)film.close()});
+    film.addEventListener('close',()=>{
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      trigger?.focus({preventScroll:true});
+    });
+  }
   const links=$$('[data-file]');
   if(!links.length)return;
   const tag='v2.3.7', info=$('#release-info');
