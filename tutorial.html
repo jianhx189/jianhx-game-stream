@@ -3,28 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MiniStream 2.3 使用教程：安装被控端与主控端、配置局域网或跨网连接，理解遥测指标并排查弱网问题。">
+  <meta name="description" content="LumiRelay 光跃 2.3 使用教程：安装被控端与主控端、配置局域网或跨网连接，理解遥测指标并排查弱网问题。">
   <meta name="theme-color" content="#cbe9ff">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://ministream.jianhx.com/tutorial.html">
-  <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=sky237">
-  <script src="script.js?v=sky237" defer></script>
-  <title>MiniStream 2.3 使用教程 — 安装、连接与弱网排查</title>
+  <link rel="icon" href="assets/lumirelay.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=lumi237">
+  <script src="script.js?v=lumi237" defer></script>
+  <title>LumiRelay 光跃 2.3 使用教程 — 安装、连接与弱网排查</title>
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="MiniStream">
-  <meta property="og:title" content="MiniStream 2.3 使用教程">
+  <meta property="og:site_name" content="LumiRelay 光跃">
+  <meta property="og:title" content="LumiRelay 光跃 2.3 使用教程">
   <meta property="og:description" content="安装、连接、指标解释与弱网排查。">
   <meta property="og:url" content="https://ministream.jianhx.com/tutorial.html">
-  <meta property="og:image" content="https://ministream.jianhx.com/assets/social-card.svg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MiniStream 2.3 使用教程：安装、连接与弱网排查","url":"https://ministream.jianhx.com/tutorial.html","inLanguage":"zh-CN","dateModified":"2026-12-20","about":{"@type":"SoftwareApplication","name":"MiniStream","version":"2.3.7","operatingSystem":"Windows"}}</script>
+  <meta property="og:image" content="https://ministream.jianhx.com/assets/lumi-share.svg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"LumiRelay 光跃 2.3 使用教程：安装、连接与弱网排查","url":"https://ministream.jianhx.com/tutorial.html","inLanguage":"zh-CN","dateModified":"2026-12-20","about":{"@type":"SoftwareApplication","name":"LumiRelay 光跃","version":"2.3.7","operatingSystem":"Windows"}}</script>
 </head>
 <body class="docs">
 <a class="skip" href="#main">跳至正文</a>
 <header class="site-header">
  <div class="header-inner">
-  <a href="index.html#main" class="brand" aria-label="MiniStream 首页"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a>
+  <a href="index.html#main" class="brand" aria-label="LumiRelay 光跃 首页"><img src="assets/lumirelay.svg" alt="" width="34" height="34">LumiRelay 光跃</a>
   <nav class="site-nav" id="navigation" aria-label="主导航">
    <a href="index.html#workspaces">产品体验</a><a href="index.html#validation">实测记录</a>
    <a href="tutorial.html" aria-current="page">使用教程</a><a href="changelog.html">更新日志</a>
@@ -39,16 +39,16 @@
  <div class="progress" aria-hidden="true"></div>
 </header>
 <main id="main">
-    <section class="wrap page-hero"><div class="eyebrow">GUIDE / MINISTREAM 2.3</div><h1>第一次连接</h1><p>适用于 <a href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.7">MiniStream 2.3.7</a>。先确认两端角色，再验证隧道认证、UDP 通路与实际媒体。请只连接自己拥有或获授权的设备。</p><p class="release-meta">下载目标 v2.3.7 · 安装包与校验清单以对应 GitHub Release 为准</p></section>
+    <section class="wrap page-hero"><div class="eyebrow">GUIDE / MINISTREAM 2.3</div><h1>第一次连接</h1><p>适用于 <a href="https://github.com/jianhx189/jianhx-game-stream/releases/tag/v2.3.7">LumiRelay 光跃 2.3.7</a>。先确认两端角色，再验证隧道认证、UDP 通路与实际媒体。请只连接自己拥有或获授权的设备。</p><p class="release-meta">下载目标 v2.3.7 · 安装包与校验清单以对应 GitHub Release 为准</p></section>
     <div class="wrap tutorial">
       <nav class="toc" aria-label="教程目录"><a href="#prepare">01 准备</a><a href="#host">02 被控端</a><a href="#client">03 主控端</a><a href="#quality">串流画质</a><a href="#network">04 网络</a><a href="#metrics">05 指标</a><a href="#repair">06 排障</a><a href="#upgrade">07 升级与范围</a></nav>
 
       <article id="prepare"><h2>01 / 先确认两台电脑的角色</h2><p><strong>被控端（Host）</strong>是实际运行游戏和桌面的主机；<strong>主控端（Client）</strong>是你用来查看画面、操作鼠标键盘的电脑。两端使用分端工作台，不要在被控端与主控端之间混淆安装包。</p><p>准备两台 Windows 电脑、实际可达的网络路径、隧道凭据和 Sunshine 管理信息。Windows 需要与程序架构匹配的微软 Visual C++ v14 运行库；请从微软官方页面获取，不要下载散装 DLL 替换系统文件。</p><p><a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener noreferrer">微软运行库说明 ↗</a></p><div class="callout"><p>服务管理和安装可能需要 Windows 管理员授权。当前尚未完成“没有 ISO 或管理员权限”的限制环境验收，不能据此宣称此类环境可用。</p></div></article>
 
-      <article id="host"><h2>02 / 在主机安装被控端</h2><p>安装 Host 后打开控制台。点「运行本机自检」，按结果启动 Sunshine、启动隧道或修复 Windows 防火墙规则。在「你要如何连接」中选择「自动检测」或「手动选择」。同一网络选局域网，跨网可检测公网 IPv4、IPv6 或配置自建 FRP。生成并复制邀请后，私发给主控端。</p><figure><a href="assets/ms-237-host.png"><img src="assets/ms-237-host.png" alt="MiniStream 2.3 被控端真实程序概览，离线测试状态" loading="lazy"></a><figcaption>新版真实被控端程序 / 离线或测试状态。截图不表示真实游戏性能。</figcaption></figure><p>“本机已监听”只说明本机端口存在监听，不等于 FRP、公网或 UDP 通路已验证。首次使用还需在主控端测试连接与配对；需要 PIN 时，从被控端打开 Sunshine 管理页面完成授权。</p><p>新安装的隧道口令为 12–64 个字母、数字或 <code>_ . @ -</code>；可在「连接设置 → 更换隧道口令」修改。运行中的隧道会短暂重启；请重新生成并导入邀请。覆盖升级保留已有口令。隧道口令经标准输入交给后台，不进入命令行、计划任务或安装日志。配置与日志 ACL 用于限制本机文件访问，不是端到端加密。</p><p>关闭窗口会收起到系统托盘，后台服务继续运行。点击托盘图标或再次打开快捷方式可恢复窗口。需要停止后台时，选择「退出并停止服务」。</p></article>
+      <article id="host"><h2>02 / 在主机安装被控端</h2><p>安装 Host 后打开控制台。点「运行本机自检」，按结果启动 Sunshine、启动隧道或修复 Windows 防火墙规则。在「你要如何连接」中选择「自动检测」或「手动选择」。同一网络选局域网，跨网可检测公网 IPv4、IPv6 或配置自建 FRP。生成并复制邀请后，私发给主控端。</p><figure><a href="assets/lumi-host.png"><img src="assets/lumi-host.png" alt="LumiRelay 光跃 2.3 被控端真实程序概览，离线测试状态" loading="lazy"></a><figcaption>新版真实被控端程序 / 离线或测试状态。截图不表示真实游戏性能。</figcaption></figure><p>“本机已监听”只说明本机端口存在监听，不等于 FRP、公网或 UDP 通路已验证。首次使用还需在主控端测试连接与配对；需要 PIN 时，从被控端打开 Sunshine 管理页面完成授权。</p><p>新安装的隧道口令为 12–64 个字母、数字或 <code>_ . @ -</code>；可在「连接设置 → 更换隧道口令」修改。运行中的隧道会短暂重启；请重新生成并导入邀请。覆盖升级保留已有口令。隧道口令经标准输入交给后台，不进入命令行、计划任务或安装日志。配置与日志 ACL 用于限制本机文件访问，不是端到端加密。</p><p>关闭窗口会收起到系统托盘，后台服务继续运行。点击托盘图标或再次打开快捷方式可恢复窗口。需要停止后台时，选择「退出并停止服务」。</p></article>
 
-      <figure><img src="assets/host-frp-settings.png" alt="MiniStream 2.3.1 被控端 FRP 设置，TCP 和 UDP 公网到本机端口分别填写" loading="lazy"><figcaption>2.3.1 早期界面的 FRP 端口映射示例</figcaption></figure>
-      <article id="client"><h2>03 / 在另一台电脑导入链接</h2><ol><li>在主控端点「导入邀请」，粘贴完整链接。也可以在浏览器中打开邀请，再允许启动 MiniStream。</li><li>主控端检查可用线路并给出建议，也可以手动选择。首次配对会尝试使用一次性授权，若提示 PIN 请在被控端输入。</li></ol><h3 id="quality">串流中调整画质</h3><p>进入桌面或游戏后点画面左侧悬浮按钮，或按 F12。在「偏好设置」可修改快捷键和侧边按钮。</p><ol><li>在「画质与帧率」选择分辨率和帧率。拖动滑块调整码率，或点击建议值。</li><li>点「应用并重连」，画面会短暂中断，主控端请求恢复原应用。新画面开始渲染后才保存设置。直接关窗会丢弃草稿。</li><li>切到「连接信息」对比接收与渲染帧率，查看网络丢帧、往返延迟、解码和排队耗时。暂无有效样本时显示「—」。</li><li>在「快捷控制」切换鼠标模式、性能统计或全屏。按 Esc 返回。</li></ol><figure style="display:flex;flex-wrap:wrap;gap:12px"><img style="width:min(100%,424px);height:auto" src="assets/ms-237-quality.png" alt="画质与帧率悬浮窗" loading="lazy"><img style="width:min(100%,424px);height:auto" src="assets/ms-237-info.png" alt="串流连接信息" loading="lazy"></figure><p>2.3.7 界面预览，帧率和延迟为测试样本。</p><p>邀请包含隧道口令，请仅私发。更换隧道口令或公网端口后，请从被控端复制新链接并重新导入。</p></article>
+      <figure><img src="assets/host-frp-settings.png" alt="LumiRelay 光跃 2.3.1 被控端 FRP 设置，TCP 和 UDP 公网到本机端口分别填写" loading="lazy"><figcaption>2.3.1 早期界面的 FRP 端口映射示例</figcaption></figure>
+      <article id="client"><h2>03 / 在另一台电脑导入链接</h2><ol><li>在主控端点「导入邀请」，粘贴完整链接。也可以在浏览器中打开邀请，再允许启动 LumiRelay 光跃。</li><li>主控端检查可用线路并给出建议，也可以手动选择。首次配对会尝试使用一次性授权，若提示 PIN 请在被控端输入。</li></ol><h3 id="quality">串流中调整画质</h3><p>进入桌面或游戏后点画面左侧悬浮按钮，或按 F12。在「偏好设置」可修改快捷键和侧边按钮。</p><ol><li>在「画质与帧率」选择分辨率和帧率。拖动滑块调整码率，或点击建议值。</li><li>点「应用并重连」，画面会短暂中断，主控端请求恢复原应用。新画面开始渲染后才保存设置。直接关窗会丢弃草稿。</li><li>切到「连接信息」对比接收与渲染帧率，查看网络丢帧、往返延迟、解码和排队耗时。暂无有效样本时显示「—」。</li><li>在「快捷控制」切换鼠标模式、性能统计或全屏。按 Esc 返回。</li></ol><figure style="display:flex;flex-wrap:wrap;gap:12px"><img style="width:min(100%,424px);height:auto" src="assets/ms-237-quality.png" alt="画质与帧率悬浮窗" loading="lazy"><img style="width:min(100%,424px);height:auto" src="assets/ms-237-info.png" alt="串流连接信息" loading="lazy"></figure><p>2.3.7 界面预览，帧率和延迟为测试样本。</p><p>邀请包含隧道口令，请仅私发。更换隧道口令或公网端口后，请从被控端复制新链接并重新导入。</p></article>
 
       <article id="network"><h2>04 / 局域网与跨网络连接</h2><p>同一网络先使用主机局域网 IPv4 验证。跨网络再配置自己的 FRP 或其他可信网络。mslink 默认对外提供 TCP 14738 与 UDP 14739，实际端口以安装配置为准。</p><ol><li>先确认被控端服务正在监听，主控端可以通过局域网完成认证与配对。</li><li>在被控端选 FRP，按 TCP、UDP 分别核对公网端口和本机隧道端口。把复制的两条代理段合并到自己的 frpc 配置。frps 地址、管理端口和认证由你自行设置。</li><li>在被控端更新公网映射后，重新生成链接并在主控端导入，再次测试连接和双向 UDP。</li><li>最后启动实际媒体，结合双端历史与事件判断问题发生在认证、隧道还是媒体阶段。</li></ol><p>FRP 的 UDP 代理可能由其他传输协议承载，请核对服务端、客户端和服务商的实际设置。不要公开转发 Sunshine 管理页面作为日常串流入口。修改被控端端口后，还需同步修改主控端、映射与防火墙；本机自检可核对规则和监听，公网双向 UDP 仍需在另一台电脑测试。</p></article>
       <article id="upnp-setup"><h2>UPnP、NAT-PMP 与公网 IPv6</h2><p>被控端「自动检测网络」会通过上联网卡直接访问校验服务。勾选临时映射后，公网 IPv4 校验失败时会优先尝试 UPnP。未发现 UPnP 且路由器支持 NAT-PMP 时可用后者。请保持控制台运行和公网 IPv4 模式，以便续租。双层 NAT 下可改用 FRP。</p><ol><li>两端升级至 2.3.7。被控端点击「自动检测网络」。公网 IPv4 校验和 STUN 会直接走上联网卡，系统代理和路由保持原样。</li><li>如果有公网 IPv6，选择本机地址并点击「启用 IPv6 监听」。确认后只重启隧道，当前会话会断开。可通过「关闭 IPv6 监听」撤销。运营商更换前缀后，请重新检测、启用新地址并重新邀请。</li><li>只用 IPv6 时选「手动选择 → 公网 IPv6 直连」。要同时提供两种公网线路，先确认 IPv6 已监听，再通过 IPv4 外网校验，保留「邀请中同时提供 IPv6」勾选并生成邀请。</li><li>主控端收到邀请后直接测试被控端的两个 IPv6 端口。TCP 握手和带认证的 UDP 回包都通过才可选择 IPv6。邀请可附带公网 IPv4 或自建 FRP，主控端实测后可手选线路。若被控端已有另一条已认证会话，请先结束该会话。</li><li>公网 IPv6 通常无需端口映射，仍需允许对应 TCP、UDP 入站。只有链路本地 IPv6、运营商过滤或路由器阻止入站时可使用 IPv4 或 FRP。此功能检测直接可达性，不会修改路由器 IPv6 防火墙。媒体未加密，邀请请仅私发。</li></ol></article>
@@ -61,7 +61,7 @@
     </div>
   </main>
 <footer class="wrap site-footer">
- <a class="brand" href="#main"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a><span>© 2026 jianhx2026 · GPLv3</span>
+ <a class="brand" href="#main"><img src="assets/lumirelay.svg" alt="" width="34" height="34">LumiRelay 光跃</a><span>© 2026 jianhx2026 · GPLv3</span>
  <nav aria-label="相关链接"><a href="tutorial.html">使用教程</a><a href="https://github.com/jianhx189/jianhx-game-stream/blob/main/SECURITY.md">安全说明</a><a href="https://github.com/jianhx189/jianhx-game-stream">GitHub <svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
 </footer>
 <dialog id="viewer" aria-labelledby="image-title">
