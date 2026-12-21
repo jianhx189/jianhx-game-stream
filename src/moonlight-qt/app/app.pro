@@ -479,9 +479,9 @@ unix:!macx: {
 }
 win32 {
     RC_ICONS = ministream.ico
-    QMAKE_TARGET_COMPANY = MiniStream
-    QMAKE_TARGET_DESCRIPTION = MiniStream Client (based on Moonlight)
-    QMAKE_TARGET_PRODUCT = MiniStream
+    QMAKE_TARGET_COMPANY = LumiRelay
+    QMAKE_TARGET_DESCRIPTION = LumiRelay Client (based on Moonlight)
+    QMAKE_TARGET_PRODUCT = LumiRelay
     CONFIG -= embed_manifest_exe
     QMAKE_LFLAGS += /MANIFEST:embed /MANIFESTINPUT:$${PWD}/Moonlight.exe.manifest
 }

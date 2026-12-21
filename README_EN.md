@@ -1,11 +1,11 @@
-<p align="center"><img src="web/assets/brand.svg" width="76" alt="MiniStream"></p>
-<h1 align="center">MiniStream</h1>
-<p align="center"><strong>Smoother remote gaming, built with players in China in mind.</strong><br>Powered by jianhx2026</p>
+<p align="center"><img src="web/assets/lumirelay.svg" width="76" alt="LumiRelay 光跃"></p>
+<h1 align="center">LumiRelay 光跃</h1>
+<p align="center"><strong>Your PC. Anywhere.</strong><br>Formerly MiniStream. Existing invitation links continue to work. The Windows 2.3.7 installers still carry the previous name.<br>Powered by jianhx2026</p>
 <p align="center"><a href="README.md">简体中文</a> · English · <a href="https://ministream.jianhx.com/en.html">Website</a> · <a href="https://jianhx189.github.io/jianhx-game-stream/">GitHub Pages</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest">Download</a></p>
 
-MiniStream combines **Sunshine and Moonlight-Qt** with a connection wizard, native applications for both ends, and **mslink**, a Windows tunnel that multiplexes streaming services over **one public TCP port and one public UDP port**. It is designed for your own Windows gaming or desktop PC, including FRP deployments with limited available ports.
+LumiRelay combines **Sunshine and Moonlight-Qt** with a connection wizard, native applications for both ends, and **mslink**, a Windows tunnel that multiplexes streaming services over **one public TCP port and one public UDP port**. It is designed for your own Windows gaming or desktop PC, including FRP deployments with limited available ports.
 
-No MiniStream cloud account is required. You manage your host, credentials and network. Version 2.3.7 supports LAN, public IPv4 with optional UPnP or NAT-PMP, opt-in IPv6 and self-hosted FRP. The controller compares TCP and UDP reachability on dual-path invitations and lets you select the route. Dual-stack invitations let the client choose IPv4 or IPv6 after testing the IPv6 TCP handshake and authenticated UDP response. The verifier provides STUN and IPv4 reachability checks. It does not relay media. IPv6 requires inbound access. Public IPv6 testing is still pending. Keep invitations private.
+No LumiRelay cloud account is required. You manage your host, credentials and network. Version 2.3.7 supports LAN, public IPv4 with optional UPnP or NAT-PMP, opt-in IPv6 and self-hosted FRP. The controller compares TCP and UDP reachability on dual-path invitations and lets you select the route. Dual-stack invitations let the client choose IPv4 or IPv6 after testing the IPv6 TCP handshake and authenticated UDP response. The verifier provides STUN and IPv4 reachability checks. It does not relay media. IPv6 requires inbound access. Public IPv6 testing is still pending. Keep invitations private.
 
 ## MiniStream v2.3.3
 
@@ -82,9 +82,9 @@ The tunnel multiplexes services; it does not recompress video. Fewer public port
 
 The current tunnel supports **one authenticated controller session** at a time. Paired devices and active sessions are different concepts.
 
-## Where MiniStream fits
+## Where LumiRelay fits
 
-MiniStream focuses on personal Windows game/desktop streaming with Sunshine/Moonlight and constrained-port deployments. [RustDesk](https://github.com/rustdesk/rustdesk) addresses broader remote-support workflows; [Windows RDP](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/overview) focuses on remote Windows sessions and administration. These are differences in purpose, not claims that MiniStream outperforms either product.
+LumiRelay focuses on personal Windows game/desktop streaming with Sunshine/Moonlight and constrained-port deployments. [RustDesk](https://github.com/rustdesk/rustdesk) addresses broader remote-support workflows; [Windows RDP](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/overview) focuses on remote Windows sessions and administration. These are differences in purpose, not claims that LumiRelay outperforms either product.
 
 ## Diagnose a connection
 

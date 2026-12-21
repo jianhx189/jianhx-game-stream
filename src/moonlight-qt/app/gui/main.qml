@@ -103,7 +103,7 @@ ApplicationWindow {
     property bool clearOnBack: false
 
     id: window
-    title: "MiniStream 主控端"
+    title: "LumiRelay 光跃 · 主控端"
     width: Math.min(1280, Screen.desktopAvailableWidth - 32)
     height: Math.min(800, Screen.desktopAvailableHeight - 48)
     minimumWidth: 640
@@ -143,7 +143,7 @@ ApplicationWindow {
         id: trayIcon
         visible: true
         icon.source: "qrc:/res/brand.svg"
-        tooltip: "MiniStream 主控端"
+        tooltip: "LumiRelay 光跃 · 主控端"
 
         menu: LabPlatform.Menu {
             LabPlatform.MenuItem {
@@ -156,7 +156,7 @@ ApplicationWindow {
             }
             LabPlatform.MenuSeparator {}
             LabPlatform.MenuItem {
-                text: "退出 MiniStream"
+                text: "退出 LumiRelay 光跃"
                 onTriggered: {
                     window.forceQuit = true
                     Qt.quit()
@@ -444,7 +444,7 @@ ApplicationWindow {
                 anchors.verticalCenter: parent.verticalCenter; x: window.compact ? 17 : 21; spacing: 10
                 Image { source: "qrc:/res/brand.svg"; sourceSize: Qt.size(34,34) }
                 Text { visible: !window.compact; anchors.verticalCenter: parent.verticalCenter
-                    text: "MiniStream"; font.pixelSize: 19; font.bold: true; color: theme.text }
+                    text: "LumiRelay 光跃"; font.pixelSize: 17; font.bold: true; color: theme.text }
             }
         }
         RowLayout {
@@ -462,7 +462,7 @@ ApplicationWindow {
             Text {
                 id: pageTitleLabel
                 Layout.fillWidth: true
-                text: stackView.currentItem ? (stackView.currentItem.objectName || "MiniStream") : "我的设备"
+                text: stackView.currentItem ? (stackView.currentItem.objectName || "LumiRelay") : "我的设备"
                 textFormat: Text.PlainText
                 color: theme.text
                 font.pixelSize: 25; font.bold: true
@@ -512,7 +512,7 @@ ApplicationWindow {
     NavigableMessageDialog {
         id: quitConfirmationDialog
         standardButtons: Dialog.Yes | Dialog.No
-        text: "确定要退出 MiniStream 吗？"
+        text: "确定要退出光跃吗？"
         // For keyboard/gamepad navigation
         onAccepted: Qt.quit()
     }

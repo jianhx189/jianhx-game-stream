@@ -181,7 +181,7 @@ class Console final : public QMainWindow {
     void exitHost() {
         if (!isVisible()) openConsole();
         if (actionHandle || mappingBusy) {
-            QMessageBox::information(this, "MiniStream", "请等待当前服务操作或端口映射完成后再退出。");
+            QMessageBox::information(this, "LumiRelay 光跃", "请等待当前服务操作或端口映射完成后再退出。");
             return;
         }
         action("shutdown", "all");
@@ -211,7 +211,7 @@ class Console final : public QMainWindow {
                 + "将重启隧道并中断当前连接，是否继续？";
         }
         if (verb == "firewall") prompt = "将为 mslink 更新当前配置端口对应的 TCP 与 UDP 入站放行规则。是否继续？";
-        if (!prompt.isEmpty() && QMessageBox::question(this, "MiniStream", prompt) != QMessageBox::Yes) return;
+        if (!prompt.isEmpty() && QMessageBox::question(this, "LumiRelay 光跃", prompt) != QMessageBox::Yes) return;
         const auto owner = reinterpret_cast<HWND>(winId());
         if (verb == "password") {
             actionHandle = HostSetup::elevate(QCoreApplication::applicationFilePath(),
@@ -227,7 +227,7 @@ class Console final : public QMainWindow {
         if (!actionHandle) {
             const auto message = GetLastError() == ERROR_CANCELLED ? "已取消管理员授权。" : "无法启动管理操作，请检查 Windows 权限。";
             notice->setText(message);
-            if (verb == "shutdown") QMessageBox::warning(this, "未退出 MiniStream", message);
+            if (verb == "shutdown") QMessageBox::warning(this, "未退出 LumiRelay", message);
             if (verb == "password" || verb == "ipv6") setupNotice->setText(message);
             return;
         }
@@ -244,7 +244,7 @@ class Console final : public QMainWindow {
     }
 
     void exportReport() {
-        const auto path = QFileDialog::getSaveFileName(this, "导出诊断报告", QDir::homePath() + "/MiniStream-diagnostics.txt", "Text (*.txt)");
+        const auto path = QFileDialog::getSaveFileName(this, "导出诊断报告", QDir::homePath() + "/LumiRelay-diagnostics.txt", "Text (*.txt)");
         if (path.isEmpty()) return;
         QJsonObject safe = current;
         safe.remove("device_name");
@@ -631,7 +631,7 @@ class Console final : public QMainWindow {
         if (upnpLeaseKey.isEmpty()) upnpStatus->clear();
         networkBusy = true;
         if (automatic) automaticRoute = Undetected;
-        automaticResult->setText("正在向 MiniStream 检测服务查询出口 IPv4 和 STUN UDP 响应…");
+        automaticResult->setText("正在向 LumiRelay 检测服务查询出口 IPv4 和 STUN UDP 响应…");
         refreshSetup();
         networkProbe.discover([this, automatic](const NetworkProbe::Discovery &result) {
             const QHostAddress local(result.localIp);
@@ -862,7 +862,7 @@ class Console final : public QMainWindow {
             : v6 ? "主控端需升级到 2.3.5。路由器须允许对应 IPv6 入站流量，媒体流未加密。"
             : direct ? "只开放上述 mslink 端口。公网直连沿用现有串流协议，媒体流未加密。"
                      : "主控端和本机使用同一个网络时，分享此地址。");
-        mappingStatus->setText(!distinctTargets ? "MiniStream 的 TCP 和 UDP 内网监听端口必须不同。"
+        mappingStatus->setText(!distinctTargets ? "LumiRelay 的 TCP 和 UDP 内网监听端口必须不同。"
             : !targetsMatch ? QString("当前主机监听配置为 TCP %1 / UDP %2。请应用内网端口后再生成邀请。").arg(localTcp).arg(localUdp)
             : QString());
         mappingStatus->setVisible(!distinctTargets || !targetsMatch);
@@ -1262,7 +1262,7 @@ class Console final : public QMainWindow {
         };
         const auto rule = [](const QString &value) -> QString {
             if (value == "ready") return "通过 · 已找到匹配的启用入站规则";
-            if (value == "missing") return "待处理 · 未匹配 MiniStream 规则，可点「修复防火墙规则」";
+            if (value == "missing") return "待处理 · 未匹配 光跃规则，可点「修复防火墙规则」";
             return "无法核验 · 请检查 Windows 防火墙服务与权限";
         };
         const auto v = [&](const char *key) { return result.value(key).toString(); };
@@ -1516,7 +1516,7 @@ class Console final : public QMainWindow {
         if (trayStatus) {
             const QString state = up ? "设备已连接" : (sun && tun ? "本机服务运行中" : "需要检查本机服务");
             trayStatus->setText(state);
-            tray->setToolTip("MiniStream 被控端 · " + state);
+            tray->setToolTip("LumiRelay 光跃 · 被控端 · " + state);
         }
         quality->setText(health);
         quality->setToolTip("经验提示：隧道 RTT > 100 ms、媒体网络丢帧 > 2% 或帧排队 > 30 ms；并非完整体验评分。");
@@ -1557,7 +1557,7 @@ class Console final : public QMainWindow {
                     if (result != 0) {
                         notice->setText("未确认后台已停止，请重试。");
                         openConsole();
-                        QMessageBox::warning(this, "未退出 MiniStream", "未能确认后台已停止，请检查服务与诊断后重试。");
+                        QMessageBox::warning(this, "未退出 LumiRelay", "未能确认后台已停止，请检查服务与诊断后重试。");
                         return;
                     }
                     exiting = true;
@@ -1592,7 +1592,7 @@ class Console final : public QMainWindow {
 
 public:
     explicit Console(const QString &folder) : root(QDir(folder).absolutePath()) {
-        setWindowTitle("MiniStream 被控端");
+        setWindowTitle("LumiRelay 光跃 · 被控端");
         setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/ministream.ico"));
         const auto screen = QGuiApplication::primaryScreen()->availableGeometry();
         resize(qMin(1360, screen.width() - 32), qMin(920, screen.height() - 48));
@@ -1618,7 +1618,7 @@ public:
         auto *logo = Ui::text("");
         logo->setPixmap(QIcon(":/ministream.ico").pixmap(32, 32));
         brandRow->addWidget(logo);
-        brandRow->addWidget(Ui::text("MiniStream", "brand"));
+        brandRow->addWidget(Ui::text("LumiRelay 光跃", "brand"));
         brandRow->addStretch();
         side->addLayout(brandRow);
         side->addSpacing(20);
@@ -1783,7 +1783,7 @@ protected:
         event->ignore();
         if (!trayHintShown && QSystemTrayIcon::supportsMessages()) {
             trayHintShown = true;
-            tray->showMessage("MiniStream 已最小化到托盘", "Sunshine 和隧道继续在后台运行。点击托盘图标可重新打开。");
+            tray->showMessage("LumiRelay 已最小化到托盘", "Sunshine 和隧道继续在后台运行。点击托盘图标可重新打开。");
         }
     }
 };
@@ -1798,7 +1798,7 @@ int main(int argc, char **argv) {
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addVersionOption();
-    const QCommandLineOption rootOption("root", "MiniStream Host installation directory.", "path");
+    const QCommandLineOption rootOption("root", "LumiRelay Host installation directory.", "path");
     const QCommandLineOption passwordOption("change-password", "Open the tunnel password settings dialog.");
     parser.addOptions({rootOption, passwordOption});
     parser.process(app);
@@ -1825,7 +1825,7 @@ int main(int argc, char **argv) {
             if (existing.waitForConnected(120)) return 0;
             QThread::msleep(35);
         } while (timeout.elapsed() < 1500);
-        QMessageBox::information(nullptr, "MiniStream", "控制台已经在运行，请通过系统托盘打开。");
+        QMessageBox::information(nullptr, "LumiRelay 光跃", "控制台已经在运行，请通过系统托盘打开。");
         return 0;
     }
 

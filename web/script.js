@@ -280,7 +280,7 @@
       trigger=link;
       fallback.hidden=true;
       film.showModal();
-      video.poster='assets/film-poster.jpg';
+      video.poster='assets/lumirelay.jpg';
       video.src=link.href;
       video.play().catch(()=>{ /* Native controls remain available. */ });
     });
@@ -309,6 +309,6 @@
         (!el.parentElement.querySelector('[data-hash]') || el.parentElement.querySelector('[data-hash]').dataset.hash===a.sha256)))return;
       for(const [link,asset] of pairs)link.href=asset.browser_download_url;
       const date=(data.published_at||'').slice(0,10);
-      if(info)info.textContent='MiniStream '+tag+(date?' · '+date:'');
+      if(info)info.textContent='LumiRelay '+tag+(date?' · '+date:'');
     }).catch(()=>{});
 })();

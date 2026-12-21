@@ -11,7 +11,7 @@ Window {
     visible: StreamMenu.menuOpen
     transientParent: null
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
-    title: "MiniStream 串流控制"
+    title: "LumiRelay 光跃 · 串流控制"
     color: "transparent"
     width: Math.min(424, screen ? screen.width - 16 : 424)
     height: Math.min(484, screen ? screen.height - 32 : 484)

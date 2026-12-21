@@ -1,5 +1,5 @@
 ﻿; =============================================================================
-; MiniStream-Client.iss —— MiniStream 主控端（Moonlight）Inno Setup 安装包
+; MiniStream-Client.iss —— LumiRelay 光跃 主控端（Moonlight）Inno Setup 安装包
 ; 用 ISCC.exe 编译（本文件保存为 UTF-8 带 BOM）
 ; =============================================================================
 
@@ -7,7 +7,7 @@
 
 [Setup]
 AppId={{3C8E5A2B-1D4F-4B7C-9E2A-6D8F0A1B2C02}
-AppName=MiniStream 主控端
+AppName=LumiRelay 光跃 主控端
 AppVersion=2.3.7
 VersionInfoVersion=2.3.7.0
 AppPublisher=jianhx2026
@@ -18,7 +18,7 @@ DisableWelcomePage=yes
 DisableReadyPage=yes
 DisableFinishedPage=no
 DisableProgramGroupPage=yes
-DefaultGroupName=MiniStream
+DefaultGroupName=LumiRelay 光跃
 SetupIconFile=ministream.ico
 DefaultDirName={autopf}\MiniStream
 DisableDirPage=no
@@ -28,7 +28,7 @@ OutputBaseFilename=MiniStream-Client-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayName=MiniStream 主控端
+UninstallDisplayName=LumiRelay 光跃 主控端
 SetupLogging=yes
 
 [Files]
@@ -37,18 +37,18 @@ Source: "client-dark.bmp"; Flags: dontcopy
 Source: "{#ClientSourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "Moonlight.exe,*.log,*.dmp,*.pdb,*.obj,mslink-status.json,mslink-status.jsonl,mslink-status.jsonl.previous,mslink.ini,_launcher\*.log"
 
 [Registry]
-Root: HKLM; Subkey: "Software\Classes\ministream"; ValueType: string; ValueData: "URL:MiniStream"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "Software\Classes\ministream"; ValueType: string; ValueData: "URL:LumiRelay 光跃"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "Software\Classes\ministream"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKLM; Subkey: "Software\Classes\ministream\shell\open\command"; ValueType: string; ValueData: """{app}\MiniStream.exe"" --open-link ""%1"""
 
 [Icons]
 ; 客户端将配置保存到当前用户 AppLocalDataLocation，不向 Program Files 写入用户配置。
-Name: "{commondesktop}\MiniStream 主控端"; Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"; Comment: "MiniStream 主控端（Moonlight 串流客户端）"
+Name: "{commondesktop}\LumiRelay 光跃 主控端"; Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"; Comment: "LumiRelay 光跃 主控端（Moonlight 串流客户端）"
 
-Name: "{group}\MiniStream 主控端"; Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"
+Name: "{group}\LumiRelay 光跃 主控端"; Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"; Description: "打开 MiniStream 主控端"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\MiniStream.exe"; WorkingDir: "{app}"; Description: "打开 LumiRelay 光跃 主控端"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

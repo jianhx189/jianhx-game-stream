@@ -451,7 +451,7 @@ int main(int argc, char *argv[])
     // 注意：applicationName 保持 "Moonlight"，以兼容老用户的 QSettings/缓存路径
     // （主机列表、配对证书、偏好设置都不会丢）。界面标题/关于页使用 MiniStream。
     QCoreApplication::setApplicationName("Moonlight");
-    QGuiApplication::setApplicationDisplayName("MiniStream");
+    QGuiApplication::setApplicationDisplayName("LumiRelay 光跃");
     QQuickStyle::setStyle("Basic");
 
     if (QFile(QDir::currentPath() + "/portable.dat").exists()) {

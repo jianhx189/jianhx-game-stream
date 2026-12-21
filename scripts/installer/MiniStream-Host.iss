@@ -1,5 +1,5 @@
 ﻿; =============================================================================
-; MiniStream-Host.iss —— MiniStream 被控端 Inno Setup 安装包
+; MiniStream-Host.iss —— LumiRelay 光跃 被控端 Inno Setup 安装包
 ; 用 ISCC.exe 编译（本文件必须保存为 UTF-8 带 BOM）
 ; =============================================================================
 
@@ -7,7 +7,7 @@
 
 [Setup]
 AppId={{7F2A1C4E-9B3D-4E6A-A1F2-5A1B2C3D4E01}
-AppName=MiniStream 被控端
+AppName=LumiRelay 光跃 被控端
 AppVersion=2.3.7
 VersionInfoVersion=2.3.7.0
 AppPublisher=jianhx2026
@@ -18,7 +18,7 @@ DisableWelcomePage=yes
 DisableReadyPage=yes
 DisableFinishedPage=no
 DisableProgramGroupPage=yes
-DefaultGroupName=MiniStream
+DefaultGroupName=LumiRelay 光跃
 SetupIconFile=ministream.ico
 DefaultDirName={code:GetHostInstallDir}
 DisableDirPage=no
@@ -28,7 +28,7 @@ OutputBaseFilename=MiniStream-Host-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayName=MiniStream 被控端
+UninstallDisplayName=LumiRelay 光跃 被控端
 SetupLogging=yes
 
 [Files]
@@ -38,10 +38,10 @@ Source: "host-dark.bmp"; Flags: dontcopy
 Source: "{#HostSourceDir}\*"; DestDir: "{tmp}\mspkg"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.log,*.dmp,*.pdb,*.obj,mslink-status.json,mslink-status.jsonl,mslink-status.jsonl.previous,sunshine\config\*,mslink-host.ini,_internal\*.log"
 
 [Icons]
-Name: "{commondesktop}\MiniStream 被控端"; Filename: "{app}\console\MiniStreamHost.exe"; Parameters: "--root ""{app}"""; WorkingDir: "{app}\console"
-Name: "{group}\MiniStream 被控端"; Filename: "{app}\console\MiniStreamHost.exe"; Parameters: "--root ""{app}"""; WorkingDir: "{app}\console"
+Name: "{commondesktop}\LumiRelay 光跃 被控端"; Filename: "{app}\console\MiniStreamHost.exe"; Parameters: "--root ""{app}"""; WorkingDir: "{app}\console"
+Name: "{group}\LumiRelay 光跃 被控端"; Filename: "{app}\console\MiniStreamHost.exe"; Parameters: "--root ""{app}"""; WorkingDir: "{app}\console"
 [Run]
-Filename: "{app}\console\MiniStreamHost.exe"; Parameters: "--root ""{app}"""; WorkingDir: "{app}\console"; Description: "打开 MiniStream 被控端控制台"; Flags: nowait postinstall skipifsilent runasoriginaluser; Check: CanOpenConsole
+Filename: "{app}\console\MiniStreamHost.exe"; Parameters: "--root ""{app}"""; WorkingDir: "{app}\console"; Description: "打开 LumiRelay 光跃 被控端控制台"; Flags: nowait postinstall skipifsilent runasoriginaluser; Check: CanOpenConsole
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
@@ -98,7 +98,7 @@ procedure InitializeWizard;
 begin
   InstallOk := False;
   PortPage := CreateInputQueryPage(wpSelectDir,
-    '隧道端口与口令', 'MiniStream 被控端网络配置',
+    '隧道端口与口令', 'LumiRelay 光跃 被控端网络配置',
     '设置本机监听端口和访问口令。装完后可在被控端「连接设置」复制或更换口令。');
   PortPage.Add('隧道 TCP 端口：', False);
   PortPage.Add('隧道 UDP 端口：', False);

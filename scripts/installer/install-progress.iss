@@ -1,6 +1,6 @@
 ﻿[Messages]
-SetupAppTitle=MiniStream 安装程序
-SetupWindowTitle=MiniStream 安装程序
+SetupAppTitle=LumiRelay 光跃 安装程序
+SetupWindowTitle=LumiRelay 光跃 安装程序
 ButtonNext=下一步
 ButtonBack=返回
 ButtonInstall=开始安装
@@ -101,7 +101,7 @@ procedure FolderClick(Sender: TObject);
 var Folder: String;
 begin
   Folder := WizardForm.DirEdit.Text;
-  if BrowseForFolder('选择 MiniStream ' + RoleName + '安装目录', Folder, True) then
+  if BrowseForFolder('选择 LumiRelay 光跃 ' + RoleName + '安装目录', Folder, True) then
     WizardForm.DirEdit.Text := Folder;
 end;
 
@@ -204,7 +204,7 @@ begin
   StartupLabel.Cursor := crHand;
   StartupLabel.OnClick := @ToggleStartup;
 #else
-  LabelAt(LocationView,0,92,548,60,10,Muted,False,'支持打开 MiniStream 邀请链接。升级时会保留设备列表和画质偏好。');
+  LabelAt(LocationView,0,92,548,60,10,Muted,False,'支持打开光跃邀请链接。升级时会保留设备列表和画质偏好。');
 #endif
   ProgressView := Box(Frame,52,265,552,148,Paper);
   Percentage := LabelAt(ProgressView,0,0,552,54,24,Ink,True,'0%');
@@ -261,8 +261,8 @@ begin
   Secondary.Caption := '取消';
   Primary.Caption := '开始安装';
   if PageID = wpSelectDir then begin
-    StageLabel.Caption := 'MiniStream  {#SetupSetting("AppVersion")}   ·   Windows x64';
-    Heading.Caption := '安装 MiniStream ' + RoleName;
+    StageLabel.Caption := 'LumiRelay 光跃  {#SetupSetting("AppVersion")}   ·   Windows x64';
+    Heading.Caption := '安装 LumiRelay ' + RoleName;
 #ifdef HostSourceDir
     Primary.Caption := '下一步';
     Subtitle.Caption := '在运行游戏的电脑上安装，生成邀请后即可从其他设备连接。';
@@ -282,15 +282,15 @@ begin
   end;
 #endif
   if PageID = wpInstalling then begin
-    StageLabel.Caption := 'MiniStream   ·   正在安装';
+    StageLabel.Caption := 'LumiRelay 光跃   ·   正在安装';
     Heading.Caption := '正在安装' + RoleName;
-    Subtitle.Caption := '请稍候，安装完成后可直接打开 MiniStream。';
+    Subtitle.Caption := '请稍候，安装完成后可直接打开 LumiRelay 光跃。';
   end;
   if PageID = wpFinished then begin
-    StageLabel.Caption := 'MiniStream  {#SetupSetting("AppVersion")}';
+    StageLabel.Caption := 'LumiRelay 光跃  {#SetupSetting("AppVersion")}';
     Heading.Caption := RoleName + '已就绪';
     Primary.Caption := '完成';
-    Subtitle.Caption := 'MiniStream 已安装到这台电脑。';
+    Subtitle.Caption := 'LumiRelay 光跃 已安装到这台电脑。';
 #ifdef HostSourceDir
     DoneHint.Caption := '在控制台中选择「自动检测网络」，按提示生成邀请链接，发给你信任的主控端。';
     if not InstallOk then begin

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="sky" x2=".78" y2="1"><stop stop-color="#d2faff"/><stop offset="1" stop-color="#99b5ff"/></linearGradient></defs><rect width="1200" height="630" fill="url(#sky)"/><g transform="translate(78 76) scale(1.5)">
+ <defs><linearGradient id="b" x1="0" y1="0" x2="0.92" y2="1"><stop stop-color="#208aff"/><stop offset=".58" stop-color="#214eeb"/><stop offset="1" stop-color="#3620b2"/></linearGradient></defs>
+ <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#b)"/>
+ <path fill="#9edbff" d="M15 51 30 15h-6L9 51z" opacity=".5"/>
+ <path fill="white" d="M13 51 28 14h10L26 42l25-9-6 12-21 6Z"/>
+ <path fill="#72ffe5" d="M49 8c-.3 9 1.6 11.2 9 13-8.7 1-11.7 4-15 12 .4-8.5-1-10.8-9-13 9-1 11.5-3.3 15-12Z"/>
+</g><g fill="#102456" font-family="sans-serif" font-weight="bold"><text x="204" y="145" font-size="58">LumiRelay 光跃</text><text x="72" y="349" font-size="108">主机在家，精彩随行。</text><text x="80" y="468" font-size="54" fill="#234fe6">Your PC. Anywhere.</text></g></svg>

@@ -1,4 +1,4 @@
-/* MiniStream | Cloud Sea */
+/* LumiRelay | Cloud Sea */
 :root {
  --ink:#0b2044; --text:#1b355d; --muted:#536986; --blue:#0756cb; --line:#dce5f1;
  --curve:cubic-bezier(.21,.8,.27,1); --w:1152px; --sky:#cfeaff;
@@ -493,3 +493,20 @@ html.still .intro{display:none!important}
 html:has(#film[open]){overflow:hidden}
 @media(max-width:430px){#film{border-radius:15px}#film header{gap:8px;font-size:13px}#film header span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#film[open]{animation:none}}
+
+/* LumiRelay */
+.hero .period{display:inline-block;margin-right:-.56em}
+html:lang(en) .hero h1{font-size:clamp(48px,min(7.7vw,11svh),120px);line-height:1.12}
+.mobile-lab{overflow:hidden;background:radial-gradient(ellipse at 76% 54%,#c9eaff,transparent 46%),linear-gradient(#fff,#eef5ff 75%,#fff);padding-block:clamp(76px,8vw,135px)}
+.phone-layout{display:grid;grid-template-columns:.97fr 1.03fr;align-items:center;gap:5%}
+.phone-copy h2{font-size:clamp(38px,4.7vw,72px);letter-spacing:-.052em;line-height:1.12;margin:19px 0 26px}
+.phone-copy p{font-size:clamp(16px,1.38vw,21px);color:#384f6e;max-width:26em;line-height:1.85}
+.phone-copy small{display:block;margin-top:23px;max-width:34em;color:#536985;line-height:1.75;font-size:13px}
+.phones{position:relative;aspect-ratio:1/1.16;isolation:isolate}
+.phones img{position:absolute;display:block;height:auto;width:53%;border:clamp(5px,.65vw,9px) solid #101829;outline:2px solid #8b9aad;border-radius:13%/7.6%;box-shadow:0 25px 56px -21px #142e6480;transition:transform .68s var(--curve)}
+.phone-front{top:3%;left:3%;transform:rotate(-7deg)}
+.phone-back{top:14%;right:0;transform:rotate(8deg)}
+@media(hover:hover){html:not(.still) .phones:hover .phone-back{z-index:3;transform:translate(3%,-5%) rotate(4deg)}html:not(.still) .phones:hover .phone-front{transform:translate(-5%,3%) rotate(-11deg)}}
+@media(max-width:850px){.phone-layout{grid-template-columns:1fr;gap:35px}.phone-copy{text-align:center}.phone-copy p,.phone-copy small{margin-inline:auto}.phones{width:min(94%,490px);margin:auto}.phone-copy h2 br{display:none}}
+@media(max-width:580px){.brand{font-size:17px;letter-spacing:-.65px;gap:5px}.hero .period{margin-right:-.96em}.phone-copy h2 br{display:block}html:lang(en) .hero h1{font-size:clamp(47px,12vw,64px)}.hero h1 em{overflow:visible}}
+@media(max-width:362px){.brand{font-size:15px}.brand img{width:24px;height:24px}.nav-tools{gap:4px}.nav-download{padding-inline:11px}}

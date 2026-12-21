@@ -1,12 +1,12 @@
-<p align="center"><img src="web/assets/brand.svg" width="76" alt="MiniStream"></p>
-<h1 align="center">MiniStream</h1>
-<p align="center"><strong>为中国玩家打造，让远程游戏串流更流畅。</strong><br>Windows game & desktop streaming · Powered by jianhx2026</p>
+<p align="center"><img src="web/assets/lumirelay.svg" width="76" alt="LumiRelay 光跃"></p>
+<h1 align="center">LumiRelay 光跃</h1>
+<p align="center"><strong>主机在家，精彩随行。</strong><br>MiniStream 现已更名为 LumiRelay 光跃。原有邀请链接可继续使用，Windows 2.3.7 正式安装包保留旧名称。<br>Windows game & desktop streaming · Powered by jianhx2026</p>
 <p align="center">简体中文 · <a href="README_EN.md">English</a> · <a href="https://ministream.jianhx.com/">官网</a> · <a href="https://jianhx189.github.io/jianhx-game-stream/">GitHub Pages</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest">下载正式版</a></p>
 <p align="center"><a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/jianhx189/jianhx-game-stream"></a> <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a> <img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4"></p>
 
-MiniStream 基于 **Sunshine + Moonlight-Qt**，为个人游戏与桌面串流提供连接向导、两端原生界面和 **mslink 隧道**：把多路服务复用到 **1 个 TCP + 1 个 UDP 对外端口**，适合端口受限的 FRP 部署。
+LumiRelay 光跃基于 **Sunshine + Moonlight-Qt**，为个人游戏与桌面串流提供连接向导、两端原生界面和 **mslink 隧道**：把多路服务复用到 **1 个 TCP + 1 个 UDP 对外端口**，适合端口受限的 FRP 部署。
 
-不需要 MiniStream 云账号。你管理自己的主机、凭据和网络；跨网可选公网 IPv4、IPv6 或自建 FRP。检测服务器只做公网地址识别、STUN 和 IPv4 外网校验，不中转串流。
+不需要 光跃云账号。你管理自己的主机、凭据和网络；跨网可选公网 IPv4、IPv6 或自建 FRP。检测服务器只做公网地址识别、STUN 和 IPv4 外网校验，不中转串流。
 
 ## v2.3.7
 
@@ -29,7 +29,7 @@ MiniStream 基于 **Sunshine + Moonlight-Qt**，为个人游戏与桌面串流�
 ## v2.3.1 被控端控制台
 
 - **局域网连接**自动选取网卡地址。**FRP 穿透连接**支持分别设置 TCP 与 UDP 的公网端口和本机隧道端口。被控端生成 frpc 代理段与邀请，frps 由用户管理。请从外网主控端验证公网通路。
-- 在装有主控端的 Windows 电脑上打开私有邀请，允许浏览器启动 MiniStream，即可建立隧道。首次 Sunshine 配对仍需授权。邀请含隧道口令，请通过可信渠道传递。
+- 在装有主控端的 Windows 电脑上打开私有邀请，允许浏览器启动 光跃，即可建立隧道。首次 Sunshine 配对仍需授权。邀请含隧道口令，请通过可信渠道传递。
 - 主控端启动后和持续运行期间每 24 小时检查 GitHub 正式版。旧版用户运行新版安装器时会看到版本和升级确认，安装时显示文件部署进度。
 - **口令更换**在被控端完成。运行中的隧道会短暂重启，随后到主控端更新口令并重新连接。
 - **一键自检**核对 Sunshine 响应、隧道监听、防火墙和登录自启。可修复本机 MiniStream 规则，公网可达性请在另一台电脑测试。
@@ -94,7 +94,7 @@ TCP 处理认证、信令、复用流和可选遥测；UDP 优先承载实时媒
 
 | 需求 | 项目定位 |
 | --- | --- |
-| 自有 Windows 游戏主机、Sunshine/Moonlight 体验、少量 FRP 端口 | MiniStream |
+| 自有 Windows 游戏主机、Sunshine/Moonlight 体验、少量 FRP 端口 | LumiRelay 光跃 |
 | 通用远程支持、跨平台协助和远程管理工作流 | 可参考 [RustDesk](https://github.com/rustdesk/rustdesk) |
 | Windows 远程登录、办公会话与企业管理集成 | 可参考 [Windows RDP](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/overview) |
 

@@ -35,7 +35,7 @@ inline QString styleSheet() {
         QMainWindow,QDialog,QMenu{background:@canvas}
         QFrame#sidebar{background:@rail;border-right:1px solid @line}
         QFrame#card,QFrame#connectionPanel,QFrame#connectionFooter{background:@paper;border:1px solid @line;border-radius:16px}
-        QLabel#brand{font-size:19px;font-weight:700}
+        QLabel#brand{font-size:17px;font-weight:700}
         QLabel#title{font-size:25px;font-weight:700}
         QLabel#sidebarSmall,QLabel#small{color:@muted;font-size:12px}
         QLabel#muted,QLabel#connectionHelp{color:@muted;font-size:13px}
