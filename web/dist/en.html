@@ -11,8 +11,8 @@
   <link rel="alternate" hreflang="en" href="https://ministream.jianhx.com/en.html">
   <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/cloudsea.webp">
-  <link rel="stylesheet" href="styles.css?v=sky237">
-  <script src="script.js?v=sky237" defer></script>
+  <link rel="stylesheet" href="styles.css?v=film237">
+  <script src="script.js?v=film237" defer></script>
   <title>MiniStream · Windows game and desktop streaming</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en">
@@ -50,7 +50,7 @@
   <h1 id="hero-title">Your PC at home.<br><em>Your games anywhere.</em></h1>
   <p>Stream games and your desktop to another Windows PC.</p>
   <div class="actions"><a class="button primary fx" href="#download"><svg class="i i-win" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M2 4.8 10.5 3.6v7.6H2zm10-1.4L22 2v9.2H12zM2 12.6h8.5v7.7L2 19.1zm10 0h10V22l-10-1.5z"/></svg>Get MiniStream</a>
-   <a href="#screenshots" class="button glass fx"><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg>Explore controls</a>
+   <a href="assets/ministream-play.mp4" class="button glass fx" data-film aria-haspopup="dialog"><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg>Watch film</a>
   </div>
  </div>
  <div class="flight" aria-hidden="true">
@@ -62,7 +62,7 @@
   <div class="motes"></div>
  </div>
  <a href="#screenshots" class="float-piece left-cap" aria-label="View F12 stream menu"><span>F12</span></a>
- <a href="#workspaces" class="float-piece right-cap" aria-label="Explore connection steps"><span><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg></span></a>
+ <a href="assets/ministream-play.mp4" class="float-piece right-cap" data-film aria-haspopup="dialog" aria-label="Watch film"><span><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6.5 4.6a1 1 0 0 1 1.52-.85l12.1 7.4a1 1 0 0 1 0 1.7l-12.1 7.4a1 1 0 0 1-1.52-.85z"/></svg></span></a>
  <div class="pad-pivot"><button class="pad" aria-label="Tap the controller to animate it"><img src="assets/gamepad.webp" fetchpriority="high" width="928" height="619" draggable="false" alt=""></button></div>
  <div class="hero-foot">
   <a href="#workspaces" class="scroll-cue">Explore<svg class="i i-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
@@ -136,6 +136,13 @@
  <a class="brand" href="#main"><img src="assets/brand.svg" alt="" width="34" height="34">MiniStream</a><span>© 2026 jianhx2026 · GPLv3</span>
  <nav aria-label="More links"><a href="tutorial.html">Guide</a><a href="https://github.com/jianhx189/jianhx-game-stream/blob/main/SECURITY.md">Security</a><a href="https://github.com/jianhx189/jianhx-game-stream">GitHub <svg class="i i-up" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></nav>
 </footer>
+<dialog id="film" aria-label="MiniStream product film">
+ <div class="cinema">
+  <header><b>MiniStream product film</b><span>00:24　·　1080p</span><button aria-label="Close video" autofocus>×</button></header>
+  <video controls playsinline preload="none" aria-label="MiniStream product film"></video>
+  <a href="assets/ministream-play.mp4" hidden>Open video file</a>
+ </div>
+</dialog>
 <dialog id="viewer" aria-labelledby="image-title">
  <div class="viewer-bar"><span id="image-title"></span><button class="close-image circle" aria-label="Close preview" autofocus><svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
  <div class="viewer-content"><button class="zoom" aria-label="Toggle actual size" aria-pressed="false"><img alt=""></button></div>

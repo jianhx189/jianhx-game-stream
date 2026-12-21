@@ -480,3 +480,16 @@ html.still .intro{display:none!important}
  .hero-copy{padding-top:116px}
  .pad-pivot{width:min(45vw,48svh);bottom:9.3%}
 }
+
+#film{position:fixed;inset:0;padding:0;margin:auto;width:min(1160px,94vw,calc((96dvh - 60px)*16/9));max-height:98dvh;border:1px solid #fff3;border-radius:22px;background:#050d21;color:white;box-shadow:0 26px 90px #030d2d9c}
+#film::backdrop{background:#050d21ca;backdrop-filter:blur(16px)}
+#film[open]{animation:panel .38s var(--curve)}
+#film header{display:flex;align-items:center;gap:15px;padding:7px 12px 7px 20px;font-size:15px}
+#film header span{font-size:11px;letter-spacing:.06em;color:#c4d4f0}
+#film header button{margin-left:auto;width:42px;height:42px;border-radius:100%;background:#ffffff1c;color:#fff;font-size:26px;line-height:1}
+#film header button:hover{background:#ffffff3c}
+#film a{padding:12px 20px;color:#c1e8ff}
+#film video{width:100%;aspect-ratio:16/9;display:block;background:#000}
+html:has(#film[open]){overflow:hidden}
+@media(max-width:430px){#film{border-radius:15px}#film header{gap:8px;font-size:13px}#film header span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#film[open]{animation:none}}

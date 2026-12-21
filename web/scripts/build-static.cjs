@@ -17,7 +17,7 @@ const siteFiles = [
   'robots.txt',
   'sitemap.xml'
 ];
-const assetPattern = /\.(?:svg|jpg|jpeg|png|webp|gif|ico|woff2?)$/i;
+const assetPattern = /\.(?:svg|jpg|jpeg|png|webp|mp4|gif|ico|woff2?)$/i;
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
