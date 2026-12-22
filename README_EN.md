@@ -1,7 +1,7 @@
 <p align="center"><img src="web/assets/lumirelay.svg" width="76" alt="LumiRelay 光跃"></p>
 <h1 align="center">LumiRelay 光跃</h1>
 <p align="center"><strong>Your PC. Anywhere.</strong><br>Formerly MiniStream. Existing invitation links continue to work. The Windows 2.3.7 installers still carry the previous name.<br>Powered by jianhx2026</p>
-<p align="center"><a href="README.md">简体中文</a> · English · <a href="https://ministream.jianhx.com/en.html">Website</a> · <a href="https://jianhx189.github.io/jianhx-game-stream/">GitHub Pages</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest">Download</a></p>
+<p align="center"><a href="README.md">简体中文</a> · English · <a href="https://lumirelay.jianhx.com/en.html">Website</a> · <a href="https://jianhx189.github.io/jianhx-game-stream/">GitHub Pages</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest">Download</a></p>
 
 LumiRelay combines **Sunshine and Moonlight-Qt** with a connection wizard, native applications for both ends, and **mslink**, a Windows tunnel that multiplexes streaming services over **one public TCP port and one public UDP port**. It is designed for your own Windows gaming or desktop PC, including FRP deployments with limited available ports.
 
