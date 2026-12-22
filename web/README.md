@@ -1,6 +1,6 @@
-# MiniStream 官网
+# LumiRelay 光跃 官网
 
-静态 HTML、CSS 与原生 JavaScript。主站为 [ministream.jianhx.com](https://ministream.jianhx.com/)，同步站点为 [GitHub Pages](https://jianhx189.github.io/jianhx-game-stream/)。
+静态 HTML、CSS 与原生 JavaScript。主站为 [lumirelay.jianhx.com](https://lumirelay.jianhx.com/)，同步站点为 [GitHub Pages](https://jianhx189.github.io/jianhx-game-stream/)。
 
 ## 页面与交互
 

@@ -84,7 +84,7 @@ public:
     QVariantList events() const;
     Q_INVOKABLE QVariantMap parseInvitation(const QString& input) const {
         const auto link = input.trimmed();
-        const QString web = QStringLiteral("https://ministream.jianhx.com/connect.html#");
+        const QString web = QStringLiteral("https://lumirelay.jianhx.com/connect.html#");
         return decodeInvitation(link.startsWith(web) ? QStringLiteral("ministream://connect/#") + link.mid(web.size()) : link);
     }
     Q_INVOKABLE QVariantMap metricsSnapshot() const;

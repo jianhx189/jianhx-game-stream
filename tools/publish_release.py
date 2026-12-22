@@ -101,12 +101,12 @@ def commit_files(items,message):
     return commit['sha']
 
 items=gather()
-source_commit=commit_files({k:v for k,v in items.items() if not k.startswith('web/dist/')},'release: MiniStream '+args.version+' host console and setup')
+source_commit=commit_files({k:v for k,v in items.items() if not k.startswith('web/dist/')},'release: LumiRelay 光跃 '+args.version+' host console and setup')
 notes=(ROOT/'docs/RELEASE_NOTES.md').read_text(encoding='utf-8')
 notes+='\n\n### SHA-256\n'+''.join(f"- `{x['name']}` ({x['size']} bytes): `{x['sha256']}`\n" for x in manifest['files'])
 release=next((r for r in api('/releases?per_page=100') if r['tag_name']==TAG),None)
 if not release:
-    release=api('/releases','POST',{'tag_name':TAG,'target_commitish':source_commit,'name':'MiniStream '+args.version+' · 正式版 / Release','body':notes,'draft':True,'prerelease':False,'make_latest':'false'})
+    release=api('/releases','POST',{'tag_name':TAG,'target_commitish':source_commit,'name':'LumiRelay 光跃 '+args.version+' · 正式版 / Release','body':notes,'draft':True,'prerelease':False,'make_latest':'false'})
 for name in [x['name'] for x in manifest['files']]+['SHA256SUMS.txt','release-manifest.json']:
     file=release_dir/name;data=file.read_bytes();digest='sha256:'+hashlib.sha256(data).hexdigest()
     old=next((x for x in api(f"/releases/{release['id']}/assets") if x['name']==name),None)
@@ -119,9 +119,9 @@ for name in [x['name'] for x in manifest['files']]+['SHA256SUMS.txt','release-ma
     asset=request(upload,'POST',data,ctype='application/octet-stream')
     if asset.get('digest')!=digest:raise RuntimeError('Remote asset digest mismatch: '+name)
     print('ASSET_UPLOADED_VERIFIED',name,flush=True)
-release=api('/releases/'+str(release['id']),'PATCH',{'draft':False,'prerelease':False,'make_latest':'true','name':'MiniStream '+args.version+' · 正式版 / Release','body':notes})
-api('','PATCH',{'description':'MiniStream · 为中国玩家打造，让远程游戏串流更流畅。 Open-source Windows game streaming with Sunshine, Moonlight, LAN and FRP.','homepage':'https://ministream.jianhx.com/'})
-api('/topics','PUT',{'names':['game-streaming','remote-gaming','remote-desktop','windows','sunshine','moonlight','qt','cpp','frp','self-hosted','low-latency','udp','tcp']})
+release=api('/releases/'+str(release['id']),'PATCH',{'draft':False,'prerelease':False,'make_latest':'true','name':'LumiRelay 光跃 '+args.version+' · 正式版 / Release','body':notes})
+api('','PATCH',{'description':'LumiRelay 光跃（原 MiniStream）· 为中国玩家打造的低延迟远程游戏/桌面串流：Sunshine + Moonlight，自托管 Windows 端，支持 LAN、IPv6、UPnP 与 FRP。','homepage':'https://lumirelay.jianhx.com/'})
+api('/topics','PUT',{'names':['game-streaming','remote-gaming','remote-desktop','windows','sunshine','moonlight','qt','cpp','frp','self-hosted','low-latency','udp','tcp','lumirelay','remote-streaming']})
 print('REGULAR_RELEASE_PUBLISHED',release['html_url'],flush=True)
 
 website_commit=commit_files({k:v for k,v in items.items() if k.startswith('web/dist/')},'site: publish '+args.version+' downloads, English introduction and guides')
@@ -146,13 +146,13 @@ for file in (ROOT/'web/dist').rglob('*'):
     payload.append({'key':digest,'value':base64.b64encode(content).decode(),'base64':True,'metadata':{'contentType':mime}})
 cf('/pages/assets/upload','POST',payload,jwt)
 boundary='----MiniStream'+uuid.uuid4().hex
-fields={'manifest':json.dumps(mapping),'branch':'main','commit_hash':website_commit,'commit_message':'MiniStream '+args.version+' regular release'}
+fields={'manifest':json.dumps(mapping),'branch':'main','commit_hash':website_commit,'commit_message':'LumiRelay 光跃 '+args.version+' regular release'}
 body=b''.join((f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n').encode() for k,v in fields.items())+f'--{boundary}--\r\n'.encode()
 deployment=cf(project_path+'/deployments','POST',body,ctype='multipart/form-data; boundary='+boundary)
 for _ in range(30):
     if deployment.get('latest_stage',{}).get('status') in ('success','failure','canceled'):break
     time.sleep(2);deployment=cf(project_path+'/deployments/'+deployment['id'])
-result={'version':args.version,'source_commit':source_commit,'website_commit':website_commit,'release':release['html_url'],'cloudflare_deployment':deployment['id'],'cloudflare_stage':deployment.get('latest_stage'),'website':'https://ministream.jianhx.com/','github_pages':'https://jianhx189.github.io/jianhx-game-stream/'}
+result={'version':args.version,'source_commit':source_commit,'website_commit':website_commit,'release':release['html_url'],'cloudflare_deployment':deployment['id'],'cloudflare_stage':deployment.get('latest_stage'),'website':'https://lumirelay.jianhx.com/','github_pages':'https://jianhx189.github.io/jianhx-game-stream/'}
 (ROOT/'构建产物/publication-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PUBLICATION_RESULT',json.dumps(result,ensure_ascii=False),flush=True)
 if deployment.get('latest_stage',{}).get('status')!='success':raise RuntimeError('Cloudflare deployment did not finish successfully')

@@ -286,7 +286,7 @@ ApplicationWindow {
             BrandButton { label: window.compact ? "" : "偏好设置"; iconSource: "qrc:/res/sliders.svg"; ToolTip.text: "偏好设置"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; navigation: true; selected: stackView.currentItem instanceof ClientPreferences; onClicked: window.openPreferences() }
             Item { Layout.fillHeight: true }
             Rectangle { Layout.fillWidth: true; height: 1; color: theme.borderSoft }
-            BrandButton { label: window.compact ? "" : "使用教程"; iconSource: "qrc:/res/help.svg"; navigation: true; ToolTip.text: "使用教程"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; onClicked: Qt.openUrlExternally("https://ministream.jianhx.com/tutorial.html") }
+            BrandButton { label: window.compact ? "" : "使用教程"; iconSource: "qrc:/res/help.svg"; navigation: true; ToolTip.text: "使用教程"; ToolTip.visible: hovered && window.compact; Layout.fillWidth: true; onClicked: Qt.openUrlExternally("https://lumirelay.jianhx.com/tutorial.html") }
             Text { visible: !window.compact; Layout.leftMargin: 12; text: "主控端  " + window.clientVersion; color: theme.textTertiary; font.pixelSize: 13 }
             Text { visible: !window.compact; Layout.leftMargin: 12; text: "Powered by jianhx2026"; color: theme.textTertiary; font.pixelSize: 12 }
         }

@@ -934,7 +934,7 @@ class Console final : public QMainWindow {
             ? pairing.issue(root) : QJsonObject();
         for (auto item = approval.begin(); item != approval.end(); ++item) invite.insert(item.key(), item.value());
         const auto payload = QJsonDocument(invite).toJson(QJsonDocument::Compact).toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-        copyText("https://ministream.jianhx.com/connect.html#" + QString::fromLatin1(payload), true, QStringLiteral("邀请链接"));
+        copyText("https://lumirelay.jianhx.com/connect.html#" + QString::fromLatin1(payload), true, QStringLiteral("邀请链接"));
         if (clipboardSequence) setupNotice->setText(approval.isEmpty()
             ? "邀请已复制。首次配对时需要在 Sunshine 输入 PIN。"
             : "邀请已复制。自动配对授权 10 分钟内可使用一次，请保持控制台在托盘运行。");
@@ -1664,7 +1664,7 @@ public:
         side->addStretch();
         auto link = [&](const QString &text, const QUrl &url) { side->addWidget(button(text, [url] { QDesktopServices::openUrl(url); }, "nav")); };
         link("Sunshine 管理  ↗", QUrl("https://localhost:47990"));
-        link("使用教程  ↗", QUrl("https://ministream.jianhx.com/tutorial.html"));
+        link("使用教程  ↗", QUrl("https://lumirelay.jianhx.com/tutorial.html"));
         link("安装目录  ↗", QUrl::fromLocalFile(root));
         side->addSpacing(12);
         side->addWidget(button("退出并停止服务", [this] { exitHost(); }, "danger"));
