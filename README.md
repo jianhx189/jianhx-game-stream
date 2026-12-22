@@ -1,7 +1,7 @@
 <p align="center"><img src="web/assets/lumirelay.svg" width="76" alt="LumiRelay 光跃"></p>
 <h1 align="center">LumiRelay 光跃</h1>
 <p align="center"><strong>主机在家，精彩随行。</strong><br>MiniStream 现已更名为 LumiRelay 光跃。原有邀请链接可继续使用，Windows 2.3.7 正式安装包保留旧名称。<br>Windows game & desktop streaming · Powered by jianhx2026</p>
-<p align="center">简体中文 · <a href="README_EN.md">English</a> · <a href="https://ministream.jianhx.com/">官网</a> · <a href="https://jianhx189.github.io/jianhx-game-stream/">GitHub Pages</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest">下载正式版</a></p>
+<p align="center">简体中文 · <a href="README_EN.md">English</a> · <a href="https://lumirelay.jianhx.com/">官网</a> · <a href="https://jianhx189.github.io/jianhx-game-stream/">GitHub Pages</a> · <a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest">下载正式版</a></p>
 <p align="center"><a href="https://github.com/jianhx189/jianhx-game-stream/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/jianhx189/jianhx-game-stream"></a> <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a> <img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4"></p>
 
 LumiRelay 光跃基于 **Sunshine + Moonlight-Qt**，为个人游戏与桌面串流提供连接向导、两端原生界面和 **mslink 隧道**：把多路服务复用到 **1 个 TCP + 1 个 UDP 对外端口**，适合端口受限的 FRP 部署。
