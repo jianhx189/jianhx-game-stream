@@ -148,7 +148,7 @@ Sunshine 与隧道由登录计划任务 `MiniStreamSunshine` / `MiniStreamTunnel
 
 发布流程：重建应用 → 同步安装输入 → 脱敏清单检查 → 编译两端安装包 → 生成 SHA256/manifest/源码包 → 创建 draft Release → 上传并核对 GitHub digest → 发布正式版 → 提交网站输出并部署 Cloudflare/GitHub Pages → 核对线上页面与下载。
 
-`tools/publish_release.py` 负责受控清单提交与上传，凭据从隐藏输入/环境变量获取，不保存到仓库。沿用本机代理 `http://127.0.0.1:7897` 可由参数指定。Cloudflare 项目名 `jianhx-game-stream`，自定义域名 `ministream.jianhx.com`；账号和 token 不写入本文。
+`tools/publish_release.py` 负责受控清单提交与上传，凭据从隐藏输入/环境变量获取，不保存到仓库。沿用本机代理 `http://127.0.0.1:7897` 可由参数指定。Cloudflare 项目名 `jianhx-game-stream`，自定义域名 `lumirelay.jianhx.com`；账号和 token 不写入本文。
 
 GitHub Pages 由远端仓库的工作流负责（此前交接记为 `.github/workflows/pages.yml`：main 的 `web/dist/**` 变更后同步 gh-pages，再由 GitHub 的 Pages 构建发布）。本地工作区不是 Git checkout 且没有该工作流文件，本轮无法核对远端实际内容；发布时先在 GitHub Actions 确认触发路径与运行结果，再声称两站均已更新。不能只部署 Cloudflare 就声称两站均已更新。
 
